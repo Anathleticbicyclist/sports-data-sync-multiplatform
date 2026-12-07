@@ -202,12 +202,18 @@ final class LoginPageStore: ObservableObject {
     @Published var checking: Bool = false
     @Published var lastCheckText = "尚未检测"
     @Published var oauthMessage: String?
-    @Published var autoCheck = UserDefaults.standard.bool(forKey: "login_auto_check")
+    @Published var autoCheck: Bool
 
     private let platformProvider: (DataSource) -> (any PlatformAPI)?
 
     init(platformProvider: @escaping (DataSource) -> (any PlatformAPI)? = PlatformRegistry.platform) {
         self.platformProvider = platformProvider
+        // 安卓默认自动检查登录态；用户关过以后尊重用户选择。
+        if UserDefaults.standard.object(forKey: "login_auto_check") == nil {
+            self.autoCheck = true
+        } else {
+            self.autoCheck = UserDefaults.standard.bool(forKey: "login_auto_check")
+        }
     }
 
     func platform(for ds: DataSource) -> (any PlatformAPI)? { platformProvider(ds) }
@@ -261,25 +267,61 @@ final class LoginPageStore: ObservableObject {
 
 struct LoginView: View {
     @EnvironmentObject private var engine: SyncEngine
-    @StateObject private var store = LoginPageStore()
+    @ObservedObject var store: LoginPageStore
     @State private var webLoginPlatform: DataSource?
     @State private var formLoginPlatform: DataSource?
-    @State private var showOutbase = false
+    @State private var showUnlogged = false
     // OAuth 登录共用流程（松拓 / Strava）：会话与锚点由 helper 持有，见文件上方。
     @State private var oauthHelper = OAuthLoginHelper()
 
+    private func isLoggedIn(_ ds: DataSource) -> Bool {
+        if let checked = store.loggedIn[ds.rawValue] {
+            return checked
+        }
+        return LoginStore.isLoggedIn(ds)
+    }
+
+    private var outbaseLoggedIn: Bool { isLoggedIn(.outbase) }
+
+    private var loggedPlatforms: [DataSource] {
+        DataSource.allCases.filter { $0 != .outbase && isLoggedIn($0) }
+    }
+
+    private var unloggedPlatforms: [DataSource] {
+        DataSource.allCases.filter { !isLoggedIn($0) }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
                 brandBanner
                 checkCard
-                outbaseSection
-                platformCards
+                if outbaseLoggedIn {
+                    platformCard(.outbase)
+                }
+                if !loggedPlatforms.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("已登录平台 (\(loggedPlatforms.count))")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.textPrimary)
+                        LazyVGrid(
+                            columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                            spacing: 12
+                        ) {
+                            ForEach(loggedPlatforms) { ds in
+                                platformCard(ds)
+                            }
+                        }
+                    }
+                }
+                unloggedSection
             }
-            .padding()
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
         }
-        .navigationTitle("登录")
-        .navigationBarTitleDisplayMode(.inline)
+        .background(Color.appBackground)
+        .navigationBarHidden(true)
         .task {
             if store.autoCheck {
                 await store.checkAll()
@@ -311,112 +353,134 @@ struct LoginView: View {
         }
     }
 
-    // MARK: 顶部品牌横幅
+    private func platformCard(_ ds: DataSource) -> some View {
+        PlatformLoginCard(
+            platform: ds,
+            isLoggedIn: isLoggedIn(ds),
+            hasImplementation: store.platform(for: ds) != nil,
+            stats: engine.statsByPlatform[ds.rawValue] ?? PlatformStats(),
+            onWebLogin: { webLoginPlatform = ds },
+            onFormLogin: { formLoginPlatform = ds },
+            onOAuthLogin: { startOAuth(for: ds) },
+            onLogout: { logout(ds) }
+        )
+    }
+
+    // MARK: 顶部品牌横幅（安卓同款蓝渐变）
     private var brandBanner: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "bicycle.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.brandBlue)
-            Text("鸡翅幸哲迈进Ob")
-                .font(.title2.bold())
-            Text("21 个平台运动数据互传 · 免费开源")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        VStack(spacing: 5) {
+            Text("鸡翅幸哲迈进OB")
+                .font(.system(size: 25, weight: .bold))
+            Text("让运动数据自由流动")
+                .font(.system(size: 16))
+            Text("选择平台登录，即可跨平台同步骑行数据")
+                .font(.system(size: 13))
+                .opacity(0.88)
         }
+        .foregroundStyle(Color.white)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color.brandBlue.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .padding(.vertical, 22)
+        .background(
+            LinearGradient(
+                colors: [
+                    Color(red: 0.55, green: 0.77, blue: 1.0),
+                    Color.brandBlue,
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 
     // MARK: 一键登录检测
     private var checkCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("登录检测").font(.headline)
+                Text("一键登录检测")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Toggle("自动检查", isOn: Binding(
+                Button {
+                    Task { await store.checkAll() }
+                } label: {
+                    HStack(spacing: 6) {
+                        if store.checking {
+                            ProgressView().tint(.white)
+                        }
+                        Text(store.checking ? "检测中" : "检测")
+                            .font(.system(size: 15, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 8)
+                    .background(Color.brandBlue)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+                .disabled(store.checking)
+            }
+            Text("检测全部已登录平台的登录态（网络请求，约几秒）")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.textSecondary)
+            HStack {
+                Text("自动检查登录态（会话内一次，后台静默）")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.textSecondary)
+                Spacer()
+                Toggle("", isOn: Binding(
                     get: { store.autoCheck },
                     set: { store.setAutoCheck($0) }
                 ))
                 .labelsHidden()
-                Text("自动检查").font(.caption).foregroundStyle(.secondary)
+                .tint(.brandBlue)
             }
+            if store.lastCheckText != "尚未检测" {
+                Text(store.lastCheckText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    // MARK: 未登录平台（安卓同款折叠入口）
+    private var unloggedSection: some View {
+        VStack(spacing: 12) {
             Button {
-                Task { await store.checkAll() }
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showUnlogged.toggle()
+                }
             } label: {
                 HStack {
-                    if store.checking { ProgressView().tint(.white) }
-                    Text(store.checking ? "正在检测…" : "一键检测全部平台登录状态")
+                    Text("未登录平台 (\(unloggedPlatforms.count))")
+                        .font(.system(size: 18, weight: .semibold))
+                    Spacer()
+                    Text(showUnlogged ? "▴ 点击收起" : "▾ 点击展开")
+                        .font(.system(size: 16, weight: .semibold))
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.brandBlue)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-            }
-            .disabled(store.checking)
-            Text(store.lastCheckText).font(.caption).foregroundStyle(.secondary)
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
-    // MARK: Outbase 独立专区（手机号验证码，在 WebView 里完成）
-    private var outbaseSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Outbase 专区").font(.headline)
-                Spacer()
-                Text("手机号验证码登录").font(.caption).foregroundStyle(.secondary)
-            }
-            Text("Outbase 用手机号 + 短信验证码登录，在网页里完成，与其他平台的账号密码登录分开。登录成功后 App 会从页面取 Sessionid 保存。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button(showOutbase ? "收起" : "手机号验证码登录") {
-                showOutbase.toggle()
-            }
-            .font(.subheadline.bold())
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(Color.brandBlue.opacity(0.12))
-            .foregroundStyle(Color.brandBlue)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            if showOutbase {
-                Button("打开 Outbase 登录页") {
-                    webLoginPlatform = .outbase
-                }
-                .font(.subheadline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.brandBlue)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                Text("在打开的网页里输入手机号、收短信验证码登录；登录成功后 App 自动保存登录态。")
-                    .font(.caption2).foregroundStyle(.tertiary)
-            }
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
-    // MARK: 平台卡片
-    private var platformCards: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("全部平台").font(.headline)
-            ForEach(DataSource.allCases) { ds in
-                PlatformLoginCard(
-                    platform: ds,
-                    isLoggedIn: store.loggedIn[ds.rawValue] ?? false,
-                    hasImplementation: store.platform(for: ds) != nil,
-                    stats: engine.statsByPlatform[ds.rawValue] ?? PlatformStats(),
-                    onWebLogin: { webLoginPlatform = ds },
-                    onFormLogin: { formLoginPlatform = ds },
-                    onOAuthLogin: { startOAuth(for: ds) },
-                    onLogout: { logout(ds) }
+                .foregroundStyle(Color.brandBlue)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 16)
+                .background(Color.primaryLight.opacity(0.55))
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(Color.brandBlue.opacity(0.35), lineWidth: 1)
                 )
+            }
+            .buttonStyle(.plain)
+
+            if showUnlogged {
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                    spacing: 12
+                ) {
+                    ForEach(unloggedPlatforms) { ds in
+                        platformCard(ds)
+                    }
+                }
             }
         }
     }
@@ -459,90 +523,117 @@ private struct PlatformLoginCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 7) {
                 Circle()
-                    .fill(isLoggedIn ? Color.green : (canLogin ? Color.gray : Color.orange))
-                    .frame(width: 10, height: 10)
-                Text(platform.displayName).font(.headline)
-                Spacer()
-                if !canLogin {
-                    Text("待接入").font(.caption).foregroundStyle(.orange)
-                } else if isLoggedIn {
-                    Text("已登录").font(.caption).foregroundStyle(.green)
-                } else {
-                    Text("未登录").font(.caption).foregroundStyle(.secondary)
+                    .fill(platform.brandColor)
+                    .frame(width: 11, height: 11)
+                Text(platform.displayName)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 4)
+                if isLoggedIn {
+                    Text("\(stats.downloaded + stats.uploaded) 条")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Color.brandBlue)
+                        .clipShape(Capsule())
+                } else if !canLogin {
+                    Text("待接入")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.orange)
                 }
             }
-            Text("登录方式：\(platform.loginMethod.displayName)")
-                .font(.caption).foregroundStyle(.secondary)
+
             if isLoggedIn {
-                HStack(spacing: 16) {
-                    Label("下载 \(stats.downloaded) 条", systemImage: "arrow.down.circle")
-                    Label("上传 \(stats.uploaded) 条", systemImage: "arrow.up.circle")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Text("✅ 已登录")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.successGreen)
+                Text("↑ \(stats.uploaded)  ↓ \(stats.downloaded)")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+                loginButton("重新登录", action: loginAction)
+                Button("退出登录", action: onLogout)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.errorRed)
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.plain)
+            } else {
+                Text("登录方式：\(platform.loginMethod.displayName)")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+                loginButtons
             }
-            HStack(spacing: 8) {
-                if !canLogin {
-                    Text("该平台正在接入中，登录入口稍后开放。")
-                        .font(.caption).foregroundStyle(.secondary)
-                } else if isLoggedIn {
-                    Button("重新登录", action: loginAction)
-                    Button("退出登录", action: onLogout)
-                        .foregroundStyle(.red)
-                } else {
-                    switch platform.loginMethod {
-                    case .account:
-                        // 百锐腾没有账号密码直登接口（BrytonAPI.login 直接抛错），
-                        // 只给网页登录一个按钮，不摆一个点进去就报错的表单入口。
-                        if platform == .bryton {
-                            Button("网页登录", action: onWebLogin)
-                        } else {
-                            Button("账号密码登录", action: onFormLogin)
-                            // 只给真能取到凭证的平台摆“网页登录”按钮（见 WebLoginURL.supportsWebLogin）：
-                            // 迈金/捷安特/佳明/Intervals.icu 取凭证走默认返回空，点了也登不上。
-                            if WebLoginURL.supportsWebLogin(platform) {
-                                Button("网页登录", action: onWebLogin)
-                            }
-                        }
-                    case .web:
-                        // 目前只有 Strava 是网页登录方式：走浏览器授权，不走 WKWebView。
-                        if platform == .strava {
-                            oauthButton
-                        } else {
-                            Button("网页登录", action: onWebLogin)
-                            Button("账号密码", action: onFormLogin)
-                        }
-                    case .oauth2:
-                        oauthButton
-                    case .smsCode:
-                        Button("手机号验证码登录", action: onWebLogin)
-                    case .apiKey:
-                        Button("填写 API Key 登录", action: onFormLogin)
-                    }
-                }
-            }
-            .font(.subheadline)
-            .buttonStyle(.bordered)
-            .tint(.brandBlue)
         }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard(padding: 14, cornerRadius: 18)
     }
 
-    /// 浏览器授权登录按钮：授权地址有了就显示按钮；缺 clientId 就告诉用户先去填，
-    /// 不显示一句没头没尾的“待接入”。
+    @ViewBuilder
+    private var loginButtons: some View {
+        if !canLogin {
+            Text("该平台正在接入中，登录入口稍后开放。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+        } else {
+            switch platform.loginMethod {
+            case .account:
+                // 百锐腾没有账号密码直登接口，只给网页登录一个按钮。
+                if platform == .bryton {
+                    loginButton("网页登录", action: onWebLogin)
+                } else {
+                    loginButton("账号密码登录", action: onFormLogin)
+                    // 只给真能取到凭证的平台摆“网页登录”按钮。
+                    if WebLoginURL.supportsWebLogin(platform) {
+                        loginButton("网页登录", action: onWebLogin)
+                    }
+                }
+            case .web:
+                if platform == .strava {
+                    oauthButton
+                } else {
+                    loginButton("网页登录", action: onWebLogin)
+                    loginButton("账号密码", action: onFormLogin)
+                }
+            case .oauth2:
+                oauthButton
+            case .smsCode:
+                loginButton("手机号验证码登录", action: onWebLogin)
+            case .apiKey:
+                loginButton("填写 API Key 登录", action: onFormLogin)
+            }
+        }
+    }
+
+    private func loginButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.successGreen)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(Color.primaryLight.opacity(0.65))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 浏览器授权登录按钮：授权地址有了就显示按钮；缺 clientId 就告诉用户先去填。
     private var oauthButton: some View {
         Group {
             if WebLoginURL.oauthURL(for: platform) != nil {
-                Button("浏览器授权登录", action: onOAuthLogin)
+                loginButton("浏览器授权登录", action: onOAuthLogin)
             } else if let reason = WebLoginURL.oauthUnavailableReason(for: platform) {
-                Text(reason).font(.caption).foregroundStyle(.secondary)
+                Text(reason)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
             } else {
                 Text("OAuth 授权地址待接入")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
             }
         }
     }

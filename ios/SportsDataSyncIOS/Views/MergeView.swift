@@ -106,6 +106,9 @@ struct MergeView: View {
             .padding()
             .background(Color(.secondarySystemBackground))
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.appBackground)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle("轨迹合并")
         .navigationBarTitleDisplayMode(.inline)
     }

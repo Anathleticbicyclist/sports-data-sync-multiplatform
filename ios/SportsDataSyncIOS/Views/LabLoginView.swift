@@ -44,6 +44,9 @@ struct LabLoginView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.appBackground)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle("实验室")
         .navigationBarTitleDisplayMode(.inline)
         .task {

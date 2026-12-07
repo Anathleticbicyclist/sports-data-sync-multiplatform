@@ -83,6 +83,8 @@ struct BikeComputerView: View {
                 .multilineTextAlignment(.center)
         }
         .padding()
+        .background(Color.appBackground)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle("临时码表")
         .navigationBarTitleDisplayMode(.inline)
         .alert("提示", isPresented: Binding(

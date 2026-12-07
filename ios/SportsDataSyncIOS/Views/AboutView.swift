@@ -19,218 +19,373 @@
 import SwiftUI
 
 struct AboutView: View {
-@EnvironmentObject private var engine: SyncEngine
-@EnvironmentObject private var license: TrialLicense
-@EnvironmentObject private var updateChecker: UpdateCheckerStore
+    @EnvironmentObject private var engine: SyncEngine
+    @EnvironmentObject private var license: TrialLicense
+    @EnvironmentObject private var updateChecker: UpdateCheckerStore
 
-@State private var navigateToMerge = false
-@State private var navigateToHeatmap = false
-@State private var navigateToBikeComputer = false
-@State private var showChangelog = false
-@State private var showCredentials = false
-@State private var showDisclaimer = false
+    @State private var navigateToMerge = false
+    @State private var navigateToHeatmap = false
+    @State private var navigateToBikeComputer = false
+    @State private var showChangelog = false
+    @State private var showCredentials = false
+    @State private var showDisclaimer = false
 
-private static let projectURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform")!
-private static let releaseURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/tag/v9.6.9")!
-// 开发者俱乐部：安卓 AboutFragment.kt 原文链接（Outbase 俱乐部页）。
-private static let clubURL = URL(string: "https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f")!
+    private static let projectURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform")!
+    private static let releaseURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/tag/v9.6.9")!
+    // 开发者俱乐部：安卓 AboutFragment.kt 原文链接（Outbase 俱乐部页）。
+    private static let clubURL = URL(string: "https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f")!
 
-var body: some View {
-List {
-logoSection
-toolsSection
-licenseSection
-updateSection
-linksSection
-credentialsSection
-thanksSection
-aboutTextSection
-}
-.navigationTitle("关于")
-.navigationBarTitleDisplayMode(.inline)
-.navigationDestination(isPresented: $navigateToMerge) { MergeView()}
-.navigationDestination(isPresented: $navigateToHeatmap) { HeatmapView()}
-.navigationDestination(isPresented: $navigateToBikeComputer) { BikeComputerView()}
-.sheet(isPresented: $showChangelog) { ChangelogSheet()}
-.sheet(isPresented: $showCredentials) { CredentialsSheet()}
-.alert("声明", isPresented: $showDisclaimer) {
-Button("知道了", role: .cancel) {}
-} message: {
-Text(disclaimerText)
-}
-}
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                AppPageTitle()
+                logoCard
+                toolsSection
+                openSourceNote
+                updateCard
+                linksCard
+                licenseCard
+                credentialsCard
+                thanksCard
+                donationCard
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 20)
+        }
+        .background(Color.appBackground)
+        .navigationBarHidden(true)
+        .navigationDestination(isPresented: $navigateToMerge) { MergeView() }
+        .navigationDestination(isPresented: $navigateToHeatmap) { HeatmapView() }
+        .navigationDestination(isPresented: $navigateToBikeComputer) { BikeComputerView() }
+        .sheet(isPresented: $showChangelog) { ChangelogSheet() }
+        .sheet(isPresented: $showCredentials) { CredentialsSheet() }
+        .alert("声明", isPresented: $showDisclaimer) {
+            Button("知道了", role: .cancel) {}
+        } message: {
+            Text(disclaimerText)
+        }
+    }
 
-// MARK: Logo / 版本
-private var logoSection: some View {
-VStack(spacing: 8) {
-Image(systemName: "bicycle.circle.fill")
-.font(.system(size: 64))
-.foregroundStyle(Color.brandBlue)
-Text("鸡翅幸哲迈进Ob").font(.title2.bold())
-Text("让运动数据自由流动").font(.subheadline).foregroundStyle(.secondary)
-Text("版本 9.6.9（iOS 版）").font(.subheadline).foregroundStyle(.secondary)
-Text("21 个平台运动数据互传 · 免费开源")
-.font(.caption).foregroundStyle(.secondary)
-}
-.frame(maxWidth: .infinity)
-.padding(.vertical, 8)
-.listRowBackground(Color.clear)
-}
+    // MARK: Logo / 版本
+    private var logoCard: some View {
+        HStack(spacing: 14) {
+            BrandLogoMark(size: 68)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("鸡翅幸哲迈进OB")
+                    .font(.system(size: 21, weight: .bold))
+                    .foregroundStyle(Color.textPrimary)
+                Text("让运动数据自由流动")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.textSecondary)
+                Text("开发体验版 v9.6.9")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.brandBlue)
+            }
+            Spacer()
+            Button {
+                Task { await updateChecker.check(force: true) }
+            } label: {
+                Text(updateChecker.isChecking ? "检查中…" : "检查更新")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.brandBlue)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Color.primaryLight.opacity(0.65))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule().stroke(Color.brandBlue.opacity(0.35), lineWidth: 1)
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(updateChecker.isChecking)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
 
-// MARK: 功能入口
-private var toolsSection: some View {
-Section("功能") {
-NavigationLink("记录中心") { RecordCenterView()}
-// 以下三个入口先验体验码（与安卓 AboutFragment / 入口类同一套口径）。
-Button("轨迹合并") {
-license.checkTrialAndRun { navigateToMerge = true}
-}
-Button("热力图") {
-license.checkTrialAndRun { navigateToHeatmap = true}
-}
-Button("临时码表") {
-license.checkTrialAndRun { navigateToBikeComputer = true}
-}
-// 实验室：松拓 / Zepp / 百锐腾实验性平台登录（安卓 AboutFragment 原文，不验体验码）。
-NavigationLink("实验室") { LabLoginView()}
-HStack {
-Text("本地活动")
-Spacer()
-Text("\(engine.downloadedActivities.count) 条")
-.foregroundStyle(.secondary)
-}
-}
-}
+    // MARK: 功能入口（安卓同款彩色大卡片）
+    private var toolsSection: some View {
+        VStack(spacing: 12) {
+            NavigationLink {
+                RecordCenterView()
+            } label: {
+                entryContent(
+                    icon: "📚",
+                    title: "记录中心",
+                    subtitle: "跨平台按日期检索已同步记录",
+                    background: Color.primaryLight.opacity(0.55),
+                    border: Color.brandBlue.opacity(0.55)
+                )
+            }
+            .buttonStyle(.plain)
 
-// MARK: 体验许可证
-private var licenseSection: some View {
-Section("体验许可证") {
-HStack {
-Text("许可证类型")
-Spacer()
-Text(license.licenseType).foregroundStyle(.secondary)
-}
-HStack {
-Text("有效期至")
-Spacer()
-Text(license.licenseExpiry).foregroundStyle(.secondary)
-}
-HStack {
-Text("设备 ID")
-Spacer()
-Text(license.deviceId).foregroundStyle(.secondary)
-}
-Button("输入 / 更新体验码") {
-license.dialog = TrialDialogState(isFirstUse: license.isFirstUse)
-}
-}
-}
+            Button {
+                license.checkTrialAndRun { navigateToMerge = true }
+            } label: {
+                entryContent(
+                    icon: "🧩",
+                    title: "轨迹合并&透明贴纸",
+                    subtitle: "轨迹合并与透明贴纸",
+                    background: Color.primaryLight.opacity(0.55),
+                    border: Color.brandBlue.opacity(0.55)
+                )
+            }
+            .buttonStyle(.plain)
 
-// MARK: 更新
-private var updateSection: some View {
-Section("更新") {
-Button(updateChecker.isChecking ? "正在检查…" : "检查更新") {
-Task { await updateChecker.check(force: true) }
-}
-.disabled(updateChecker.isChecking)
-Link("GitHub 项目主页", destination: Self.projectURL)
-Link("v9.6.9 Release 页", destination: Self.releaseURL)
-Button("本次更新") { showChangelog = true}
-}
-}
+            Button {
+                license.checkTrialAndRun { navigateToHeatmap = true }
+            } label: {
+                entryContent(
+                    icon: "🔥",
+                    title: "热力图",
+                    subtitle: "本地轨迹叠加路线热度",
+                    background: Color.primaryLight.opacity(0.55),
+                    border: Color.brandBlue.opacity(0.55)
+                )
+            }
+            .buttonStyle(.plain)
 
-// MARK: 链接（安卓 fragment_about.xml 原文：“开发者俱乐部”蓝色可点开 Outbase 俱乐部页；
-// “Github项目”蓝色可点开 GitHub 项目主页）
-private var linksSection: some View {
-Section("链接") {
-VStack(spacing: 6) {
-HStack(spacing: 0) {
-Text("鸡翅幸哲迈进OB同步工具:")
-Link("开发者俱乐部", destination: Self.clubURL)
-.foregroundStyle(Color.brandBlue)
-}
-HStack(spacing: 0) {
-Text("➠更新地址鸡翅幸哲迈进OB（开发体验版） 开发版:")
-Link("Github项目", destination: Self.projectURL)
-.foregroundStyle(Color.brandBlue)
-}
-}
-.frame(maxWidth: .infinity)
-.multilineTextAlignment(.center)
-}
-}
+            Button {
+                license.checkTrialAndRun { navigateToBikeComputer = true }
+            } label: {
+                entryContent(
+                    icon: "⏱",
+                    title: "临时码表",
+                    subtitle: "骑行·跑步·徒步记录",
+                    background: Color(red: 0.91, green: 0.97, blue: 0.92),
+                    border: Color.successGreen.opacity(0.65)
+                )
+            }
+            .buttonStyle(.plain)
 
-// MARK: 凭证
-private var credentialsSection: some View {
-Section("开发者凭证（自己填）") {
-Button("Wahoo / Strava / 佳明 / 松拓 / 百锐腾 / 体验码盐值") { showCredentials = true}
-Text("凭证本来就不在仓库里，空着也能用其他平台。填了只存在本机钥匙串里，不上传、不进仓库。")
-.font(.caption).foregroundStyle(.secondary)
-}
-}
+            NavigationLink {
+                LabLoginView()
+            } label: {
+                entryContent(
+                    icon: "🧪",
+                    title: "实验室",
+                    subtitle: "实验性平台登录",
+                    background: Color(red: 1.0, green: 0.96, blue: 0.88),
+                    border: Color.orange.opacity(0.65)
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
 
-// MARK: 鸣谢（安卓 fragment_about.xml 原文，一字不改）
-private var thanksSection: some View {
-Section {
-VStack(spacing: 4) {
-Text("🙏 鸣谢").font(.headline).foregroundStyle(Color.brandBlue)
-Text("感谢iGPSPORT、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰、佳明、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto为运动用户提供的数据记录与存储服务")
-Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾")
-Text("鸣谢青岛AUV俱乐部")
-Text("如有问题，欢迎加入Outbase俱乐部跟主理人反馈。开发者:多吃两口")
-}
-.font(.caption).foregroundStyle(.secondary)
-.multilineTextAlignment(.center)
-}
-}
+    private func entryContent(
+        icon: String,
+        title: String,
+        subtitle: String,
+        background: Color,
+        border: Color
+    ) -> some View {
+        HStack(spacing: 12) {
+            Text(icon)
+                .font(.system(size: 25))
+            Text(title)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer()
+            Text("\(subtitle) ›")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 17)
+        .background(background)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(border, lineWidth: 1.2)
+        )
+    }
 
-// MARK: 声明
-private var aboutTextSection: some View {
-Section {
-Button("开源免费与赞赏") { showDisclaimer = true}
-// 赞赏码：安卓原图原样搬过来（reward_wechat.png / reward_alipay.png），不要改图。
-HStack(alignment: .top) {
-Spacer()
-VStack(spacing: 2) {
-Image("reward_wechat")
-.resizable()
-.scaledToFit()
-.frame(width: 150, height: 150)
-Text("微信赞赏码")
-.font(.caption2).foregroundStyle(.secondary)
-}
-Spacer()
-VStack(spacing: 2) {
-Image("reward_alipay")
-.resizable()
-.scaledToFit()
-.frame(width: 130, height: 130)
-Text("支付宝收款码")
-.font(.caption2).foregroundStyle(.secondary)
-}
-Spacer()
-}
-Text("本项目完全开源免费，您的赞赏将支持后续功能迭代与问题修复")
-.font(.caption).foregroundStyle(.secondary)
-.multilineTextAlignment(.center)
-Text("本软件完全免费。赞赏自愿、无偿，不构成购买，不附带售后义务。")
-.font(.caption).foregroundStyle(.secondary)
-Text("本软件与 iGPSPORT、迈金、黑鸟单车、行者、捷安特、高驰、佳明、Wahoo、Outbase 等平台，以及 OneLap、Strava、Intervals.icu 等，均无任何隶属、合作、授权或背书关系，并非上述任一平台的官方出品。")
-.font(.caption).foregroundStyle(.secondary)
-}
-}
+    private var openSourceNote: some View {
+        Text("本项目完全开源免费，如觉得项目对你有帮助，可赞赏支持作者后续功能迭代与问题修复。")
+            .font(.system(size: 15))
+            .foregroundStyle(Color.textPrimary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .androidCard()
+    }
 
-private var disclaimerText: String {
-"""
-本软件按“现状”提供，不附带任何明示或默示担保。因使用本软件（包括但不限于数据同步、格式转换、登录、上传、下载、自动同步）而产生的数据偏差或丢失、账号异常、平台限制或封禁、第三方索赔等一切后果，均由使用者自行承担，作者不承担任何责任。
+    // MARK: 本次更新
+    private var updateCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("📋 本次更新 (v9.6.9)")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Button("详情") { showChangelog = true }
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.brandBlue)
+            }
+            Text("📦 v9.6.9 多日轨迹合并重做：里程/计时/爬升/卡路里取各段码表原值、按天自动分圈；新增临时运动码表页（定位/速度/海拔与蓝牙传感器可导出FIT、GPX）；优化记录中心热力图；优化上传佳明伪装")
+            Text("📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）")
+            Text("📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制")
+        }
+        .font(.system(size: 14))
+        .foregroundStyle(Color.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
 
-本软件不收集您的个人数据，亦不向任何第三方或作者服务器传输您的数据。账号凭证仅保存在设备本地；活动数据仅在您主动触发同步时，上传至您选择的目标平台。
+    // MARK: 链接
+    private var linksCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 0) {
+                Text("鸡翅幸哲迈进OB同步工具:")
+                Link("开发者俱乐部", destination: Self.clubURL)
+                    .foregroundStyle(Color.brandBlue)
+            }
+            HStack(spacing: 0) {
+                Text("➠更新地址鸡翅幸哲迈进OB（开发体验版） 开发版:")
+                Link("Github项目", destination: Self.projectURL)
+                    .foregroundStyle(Color.brandBlue)
+            }
+            HStack(spacing: 18) {
+                Link("GitHub 项目主页", destination: Self.projectURL)
+                Link("v9.6.9 Release 页", destination: Self.releaseURL)
+            }
+            .foregroundStyle(Color.brandBlue)
+        }
+        .font(.system(size: 14))
+        .foregroundStyle(Color.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
 
-本软件完全免费。页面中的赞赏为自愿、无偿的赠与行为，不构成购买商品或服务的对价，亦不构成任何服务合同关系，不附带任何售后义务。
+    // MARK: 体验许可证
+    private var licenseCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("体验许可证")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+            infoRow(title: "许可证类型", value: license.licenseType)
+            infoRow(title: "有效期至", value: license.licenseExpiry)
+            infoRow(title: "设备 ID", value: license.deviceId)
+            infoRow(title: "本地活动", value: "\(engine.downloadedActivities.count) 条")
+            Button("输入 / 更新体验码") {
+                license.dialog = TrialDialogState(isFirstUse: license.isFirstUse)
+            }
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(Color.brandBlue)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
 
-运动数据格式转换后（距离、均速等）可能与来源平台官方值有出入，请以官方数据为准。
-"""
-}
+    private func infoRow(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(Color.textPrimary)
+            Spacer()
+            Text(value)
+                .foregroundStyle(Color.textSecondary)
+        }
+        .font(.system(size: 14))
+    }
+
+    // MARK: 凭证
+    private var credentialsCard: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text("开发者凭证（自己填）")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+            Button("Wahoo / Strava / 佳明 / 松拓 / 百锐腾 / 体验码盐值") {
+                showCredentials = true
+            }
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(Color.brandBlue)
+            .multilineTextAlignment(.leading)
+            Text("凭证本来就不在仓库里，空着也能用其他平台。填了只存在本机钥匙串里，不上传、不进仓库。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    // MARK: 鸣谢
+    private var thanksCard: some View {
+        VStack(spacing: 7) {
+            Text("🙏 鸣谢")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.brandBlue)
+            Text("感谢iGPSPORT、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰、佳明、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto为运动用户提供的数据记录与存储服务")
+            Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾")
+            Text("鸣谢青岛AUV俱乐部")
+            Text("如有问题，欢迎加入Outbase俱乐部跟主理人反馈。开发者:多吃两口")
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(Color.textSecondary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .androidCard()
+    }
+
+    // MARK: 赞赏与声明
+    private var donationCard: some View {
+        VStack(spacing: 12) {
+            Text("💰 赞赏支持")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+            HStack(alignment: .top, spacing: 18) {
+                VStack(spacing: 4) {
+                    Image("reward_wechat")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 132, height: 132)
+                    Text("微信赞赏码")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.textSecondary)
+                }
+                VStack(spacing: 4) {
+                    Image("reward_alipay")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 118, height: 118)
+                    Text("支付宝收款码")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.textSecondary)
+                }
+            }
+            Text("本项目完全开源免费，您的赞赏将支持后续功能迭代与问题修复")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+                .multilineTextAlignment(.center)
+            Text("本软件完全免费。赞赏自愿、无偿，不构成购买，不附带售后义务。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+                .multilineTextAlignment(.center)
+            Text("本软件与 iGPSPORT、迈金、黑鸟单车、行者、捷安特、高驰、佳明、Wahoo、Outbase 等平台，以及 OneLap、Strava、Intervals.icu 等，均无任何隶属、合作、授权或背书关系，并非上述任一平台的官方出品。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+            Button("📜 开源软件免责声明") { showDisclaimer = true }
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Color.brandBlue)
+        }
+        .frame(maxWidth: .infinity)
+        .androidCard()
+    }
+
+    private var disclaimerText: String {
+        """
+        本软件按“现状”提供，不附带任何明示或默示担保。因使用本软件（包括但不限于数据同步、格式转换、登录、上传、下载、自动同步）而产生的数据偏差或丢失、账号异常、平台限制或封禁、第三方索赔等一切后果，均由使用者自行承担，作者不承担任何责任。
+
+        本软件不收集您的个人数据，亦不向任何第三方或作者服务器传输您的数据。账号凭证仅保存在设备本地；活动数据仅在您主动触发同步时，上传至您选择的目标平台。
+
+        本软件完全免费。页面中的赞赏为自愿、无偿的赠与行为，不构成购买商品或服务的对价，亦不构成任何服务合同关系，不附带任何售后义务。
+
+        运动数据格式转换后（距离、均速等）可能与来源平台官方值有出入，请以官方数据为准。
+        """
+    }
 }
 
 // MARK: - 本次更新

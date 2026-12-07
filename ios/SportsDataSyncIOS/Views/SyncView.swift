@@ -26,58 +26,423 @@
 
 import SwiftUI
 
-struct SyncView: View {
+struct SettingsView: View {
     @EnvironmentObject private var engine: SyncEngine
     @EnvironmentObject private var license: TrialLicense
+    @ObservedObject var loginStore: LoginPageStore
 
     @State private var selectedSource: DataSource?
     @State private var selectedTargets: Set<String> = []
     @State private var count = 10
     @State private var skip = 0
+    @State private var taskName = ""
+    @State private var autoSync = false
+    @State private var message: String?
+
+    // 三开关：按安卓 PrefsManager 原样保留（键名与安卓一致，默认值也与安卓一致：三个默认都是关）。
+    @AppStorage("gcj02_convert") private var mageneConvert = false
+    @AppStorage("codoon_gcj_convert") private var codoonConvert = false
+    @AppStorage("zepp_gcj_convert") private var zeppConvert = false
+
+    private func isLoggedIn(_ ds: DataSource) -> Bool {
+        if let checked = loginStore.loggedIn[ds.rawValue] {
+            return checked
+        }
+        return LoginStore.isLoggedIn(ds)
+    }
+
+    private var allSources: [DataSource] {
+        DataSource.allCases.filter { $0.supportsDownload && PlatformRegistry.platform(for: $0) != nil }
+    }
+
+    private var allTargets: [DataSource] {
+        DataSource.allCases.filter {
+            $0.supportsUpload && PlatformRegistry.platform(for: $0) != nil && $0 != selectedSource
+        }
+    }
+
+    private var visibleSources: [DataSource] {
+        allSources.filter { isLoggedIn($0) }
+    }
+
+    private var visibleTargets: [DataSource] {
+        allTargets.filter { isLoggedIn($0) || $0.isSemiAutoUpload }
+    }
+
+    private var selectedTargetList: [DataSource] {
+        DataSource.allCases.filter { selectedTargets.contains($0.rawValue) && $0 != selectedSource }
+    }
+
+    private var canSync: Bool {
+        selectedSource != nil && !selectedTargetList.isEmpty
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                AppPageTitle()
+                settingsCard
+                saveCard
+                KeepShareBanner()
+                if let message {
+                    Text(message)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 20)
+        }
+        .background(Color.appBackground)
+        .navigationBarHidden(true)
+    }
+
+    private var settingsCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("⚙️ 同步设置")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("数据来源:")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color.textPrimary)
+                if visibleSources.isEmpty {
+                    Text("还没有已登录的来源平台，请先去「登录」页登录。")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color.textSecondary)
+                } else {
+                    chipGrid(visibleSources) { ds in
+                        platformChip(ds, selected: selectedSource == ds) {
+                            selectedSource = ds
+                            selectedTargets.remove(ds.rawValue)
+                        }
+                    }
+                }
+                Text("已隐藏 \(allSources.count - visibleSources.count) 个来源 / \(allTargets.count - visibleTargets.count) 个目标（未登录或不可用），登录后自动出现")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.successGreen)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("同步目标（可多选）: 已选\(selectedTargetList.count)个")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Color.textPrimary)
+                if visibleTargets.isEmpty {
+                    Text("还没有已登录的目标平台，请先去「登录」页登录。")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color.textSecondary)
+                } else {
+                    chipGrid(visibleTargets) { ds in
+                        platformChip(ds, selected: selectedTargets.contains(ds.rawValue)) {
+                            if selectedTargets.contains(ds.rawValue) {
+                                selectedTargets.remove(ds.rawValue)
+                            } else {
+                                selectedTargets.insert(ds.rawValue)
+                            }
+                        }
+                    }
+                }
+                Text("Keep 为半自动导入目标：文件导出后请在 Keep App 内手动导入，无需 Keep 登录态。目标不能与来源相同。")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
+
+            sliderRow(icon: "📊", title: "同步数量", value: $count, range: 1...50)
+            sliderRow(icon: "⏭", title: "跳过条数", value: $skip, range: 0...50)
+
+            coordinateRow(
+                title: "迈金 fit_content GCJ-02→WGS-84",
+                description: "该通道绝大多数为 GCJ-02 坐标，建议开启",
+                isOn: $mageneConvert
+            )
+            coordinateRow(
+                title: "咕咚坐标转换 GCJ-02→WGS-84",
+                description: "默认不转换；若实测轨迹偏移再开启",
+                isOn: $codoonConvert
+            )
+            coordinateRow(
+                title: "Zepp 坐标转换 GCJ-02→WGS-84",
+                description: "默认不转换；若实测轨迹偏移再开启",
+                isOn: $zeppConvert
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    private var saveCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("＋ 保存为同步任务")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+            Text("在上方选好来源/目标、调好参数后，保存为任务，可在同步页一键运行/自动同步")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.textSecondary)
+            TextField("任务名（如：迈金→Outbase）", text: $taskName)
+                .font(.system(size: 15))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(Color(red: 0.96, green: 0.97, blue: 0.99))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.divider, lineWidth: 1)
+                )
+            HStack {
+                Text("自动同步（后台）")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Toggle("", isOn: $autoSync)
+                    .labelsHidden()
+                    .tint(.brandBlue)
+            }
+            Button {
+                saveTask()
+            } label: {
+                Text("保存任务")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(canSync ? Color.brandBlue : Color.gray.opacity(0.55))
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSync)
+
+            Button {
+                startQuickSync()
+            } label: {
+                HStack(spacing: 8) {
+                    if engine.isRunning {
+                        ProgressView().tint(.brandBlue)
+                    }
+                    Text(engine.isRunning ? "同步进行中…" : "立即同步")
+                        .font(.system(size: 16, weight: .semibold))
+                }
+                .foregroundStyle(Color.brandBlue)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.primaryLight.opacity(0.65))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color.brandBlue.opacity(0.35), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSync || engine.isRunning)
+
+            if !engine.progressText.isEmpty {
+                Text(engine.progressText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
+            if !canSync {
+                Text("请先选一个数据来源和至少一个同步目标。")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    private func chipGrid<Content: View>(
+        _ platforms: [DataSource],
+        @ViewBuilder content: @escaping (DataSource) -> Content
+    ) -> some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
+            spacing: 8
+        ) {
+            ForEach(platforms) { ds in
+                content(ds)
+            }
+        }
+    }
+
+    private func platformChip(
+        _ ds: DataSource,
+        selected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 1) {
+                    Text(ds.displayName)
+                        .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                    if ds.isSemiAutoUpload {
+                        Text("半自动导入")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Color.orange)
+                            .lineLimit(1)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, 3)
+
+                Circle()
+                    .fill(ds.brandColor)
+                    .frame(width: 8, height: 8)
+                    .padding(.top, 7)
+                    .padding(.leading, 8)
+            }
+            .frame(height: 56)
+            .foregroundStyle(selected ? Color.brandBlue : Color.textPrimary)
+            .background(selected ? Color.primaryLight.opacity(0.75) : Color(red: 0.95, green: 0.96, blue: 0.98))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(selected ? Color.successGreen : Color.clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func sliderRow(icon: String, title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 10) {
+            Text("\(icon) \(title)")
+                .font(.system(size: 15))
+                .foregroundStyle(Color.textPrimary)
+                .frame(width: 104, alignment: .leading)
+            Slider(
+                value: Binding(
+                    get: { Double(value.wrappedValue) },
+                    set: { value.wrappedValue = Int($0) }
+                ),
+                in: Double(range.lowerBound)...Double(range.upperBound),
+                step: 1
+            )
+            .tint(.brandBlue)
+            Text("\(value.wrappedValue)")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.brandBlue)
+                .frame(width: 58)
+                .padding(.vertical, 6)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.brandBlue.opacity(0.55), lineWidth: 1)
+                )
+        }
+    }
+
+    private func coordinateRow(title: String, description: String, isOn: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 10) {
+                Text("🗺 \(title)")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Toggle("", isOn: isOn)
+                    .labelsHidden()
+                    .tint(.brandBlue)
+            }
+            Text(description)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+                .padding(.leading, 28)
+        }
+    }
+
+    private func saveTask() {
+        guard let source = selectedSource, !selectedTargetList.isEmpty else { return }
+        let targets = selectedTargetList
+        let name = taskName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let save = {
+            let task = SyncTask(
+                name: name.isEmpty
+                    ? "\(source.displayName) → \(targets.map(\.displayName).joined(separator: "、"))"
+                    : name,
+                source: source,
+                targets: targets,
+                syncCount: count,
+                skipCount: skip,
+                enabled: true
+            )
+            var options = TaskOptions()
+            options.incremental = true
+            options.coordinateConvert = mageneConvert
+            options.codoonCoordinateConvert = codoonConvert
+            options.zeppCoordinateConvert = zeppConvert
+            options.autoSync = autoSync
+            engine.addTask(task, options: options)
+            taskName = ""
+            message = "已保存任务「\(task.name)」，去同步页点开始同步即可运行。"
+        }
+        // 新建任务是体验码入口，与同步页新建任务同一口径。
+        license.checkTrialAndRun(save)
+    }
+
+    /// 立即同步：一对多目标（目标数 > 1）先验体验码，一对一直接跑。
+    private func startQuickSync() {
+        guard let source = selectedSource else { return }
+        let targets = selectedTargetList
+        let run = {
+            engine.runQuick(
+                source: source,
+                targets: targets,
+                count: count,
+                skip: skip,
+                coordinateConvert: mageneConvert,
+                codoonCoordinateConvert: codoonConvert,
+                zeppCoordinateConvert: zeppConvert
+            )
+        }
+        if targets.count > 1 {
+            license.checkTrialAndRun(run)
+        } else {
+            run()
+        }
+    }
+}
+
+struct SyncView: View {
+    @EnvironmentObject private var engine: SyncEngine
+    @EnvironmentObject private var license: TrialLicense
+
     @State private var showNewTask = false
     @State private var editTask: SyncTask?
     @State private var showFullLog = false
     @State private var showBackgroundInfo = false
-    // Keep 半自动分享：引擎导出 FIT 后放 keepExportURLs，这里弹出系统分享；
-    // keepShareCancelledURL 是用户取消分享后待确认“已分享”的那一份。
-    @State private var keepShareURL: URL?
-    @State private var keepShareCancelledURL: URL?
+    @State private var selectedTaskId: UUID?
+    @State private var showClearMemoryConfirm = false
 
-    // 三开关：按安卓 PrefsManager 原样保留（键名与安卓一致，默认值也与安卓一致：三个默认都是关）。
-    // 迈金 FIT 坐标为 GCJ-02（高德系），默认关；开后转为 WGS-84 再上传国际平台。
-    @AppStorage("gcj02_convert") private var mageneConvert = false
-    // 咕咚默认关 = WGS-84；若实测偏移可开启 GCJ-02→WGS-84。
-    @AppStorage("codoon_gcj_convert") private var codoonConvert = false
-    // Zepp 原始坐标即 WGS-84，默认不转换；若实测偏移可开启。
-    @AppStorage("zepp_gcj_convert") private var zeppConvert = false
+    private var selectedTask: SyncTask? {
+        if let selectedTaskId,
+           let task = engine.tasks.first(where: { $0.id == selectedTaskId }) {
+            return task
+        }
+        return engine.tasks.first
+    }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                sourceGrid
-                targetGrid
-                countSkipSliders
-                coordinateSection
-                quickSyncButtons
-                keepShareBanner
+            VStack(spacing: 14) {
+                AppPageTitle()
+                taskSection
                 statsCards
-                taskCards
-                logSection
+                detailButton
                 backgroundSection
+                startButton
+                actionRow
+                KeepShareBanner()
+                logSection
             }
-            .padding()
+            .padding(.horizontal, 14)
+            .padding(.bottom, 20)
         }
-        .navigationTitle("同步")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: engine.keepExportURLs) { _, urls in
-            // 引擎刚导出 Keep 的 FIT 文件：自动弹出系统分享（没分享前不写“已成功”）。
-            if keepShareURL == nil, let first = urls.first {
-                keepShareURL = first
-            }
-        }
+        .background(Color.appBackground)
+        .navigationBarHidden(true)
         .sheet(isPresented: $showNewTask) {
             TaskFormSheet(existingTask: nil, initialOptions: TaskOptions(), title: "新建同步任务") { task, options in
                 engine.addTask(task, options: options)
+                selectedTaskId = task.id
             }
         }
         .sheet(item: $editTask) { task in
@@ -86,346 +451,354 @@ struct SyncView: View {
                 engine.setOptions(options, for: updated)
             }
         }
-        .sheet(isPresented: Binding(
-            get: { keepShareURL != nil },
-            set: { if !$0 { keepShareURL = nil } }
-        )) {
-            if let url = keepShareURL {
-                ActivityShareSheet(url: url) { completed in
-                    keepShareURL = nil
-                    if completed {
-                        // 分享完成：这份才从待分享列表去掉。
-                        engine.consumeKeepExport(url)
-                    } else {
-                        // 用户取消了分享：问一句是不是已经发出去了，点了“已分享”才去掉。
-                        keepShareCancelledURL = url
-                    }
-                }
-            }
-        }
-        .alert("分享已取消", isPresented: Binding(
-            get: { keepShareCancelledURL != nil },
-            set: { if !$0 { keepShareCancelledURL = nil } }
-        )) {
-            Button("已分享") {
-                if let url = keepShareCancelledURL {
-                    engine.consumeKeepExport(url)
-                }
-                keepShareCancelledURL = nil
-            }
-            Button("稍后再说", role: .cancel) { keepShareCancelledURL = nil }
-        } message: {
-            Text("如果已经把 FIT 文件发出去了，点“已分享”；还没分享的话，稍后可以在同步页重新分享，再去 Keep App 里手动导入。")
-        }
         .sheet(isPresented: $showFullLog) {
             FullLogSheet(engine: engine)
         }
-    }
-
-    /// 可选来源：能下载且注册表已接入的平台（待接入的不列出）。
-    private var availableSources: [DataSource] {
-        DataSource.allCases.filter { $0.supportsDownload && PlatformRegistry.platform(for: $0) != nil }
-    }
-
-    /// 可选目标：能上传且注册表已接入的平台（待接入的不列出），不含当前来源。
-    private var availableTargets: [DataSource] {
-        DataSource.allCases.filter {
-            $0.supportsUpload && PlatformRegistry.platform(for: $0) != nil && $0 != selectedSource
-        }
-    }
-
-    // MARK: 数据来源单选网格
-    private var sourceGrid: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("数据来源（单选）").font(.headline)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: 8) {
-                ForEach(availableSources) { ds in
-                    let selected = selectedSource == ds
-                    Button {
-                        selectedSource = ds
-                        // 换来源后，把旧目标里与新来源相同的剔除：目标网格本来就不含
-                        // 当前来源，留着它只会让 startQuickSync 少传一个目标（引擎虽有兜底，
-                        // 但界面上要先清干净）。
-                        selectedTargets.remove(ds.rawValue)
-                    } label: {
-                        VStack(spacing: 2) {
-                            Text(ds.displayName).font(.subheadline)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(selected ? Color.brandBlue : Color(.secondarySystemBackground))
-                        .foregroundStyle(selected ? .white : .primary)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                }
+        .alert("清空同步记忆？", isPresented: $showClearMemoryConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) {
+                engine.clearSyncedMemory()
             }
+        } message: {
+            Text("清空后，下次同步不再跳过已同步过的活动，可能重复上传。")
         }
     }
 
-    // MARK: 同步目标多选网格
-    private var targetGrid: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("同步目标（多选）").font(.headline)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: 8) {
-                ForEach(availableTargets) { ds in
-                    let isKeep = ds.isSemiAutoUpload
-                    let selected = selectedTargets.contains(ds.rawValue)
-                    Button {
-                        if selected {
-                            selectedTargets.remove(ds.rawValue)
-                        } else {
-                            selectedTargets.insert(ds.rawValue)
-                        }
-                    } label: {
-                        VStack(spacing: 2) {
-                            Text(ds.displayName).font(.subheadline)
-                            if isKeep {
-                                Text("半自动导入").font(.caption2).foregroundStyle(.orange)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(selected ? Color.brandBlue
-                                    : Color(.secondarySystemBackground))
-                        .foregroundStyle(selected ? .white : .primary)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                }
-            }
-            Text("Keep 为半自动导入目标：文件导出后请在 Keep App 内手动导入，无需 Keep 登录态。目标不能与来源相同。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    // MARK: 数量 / 跳过滑块
-    private var countSkipSliders: some View {
-        VStack(spacing: 14) {
+    private var taskSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("同步数量").font(.subheadline)
+                Text("📦 同步任务")
+                    .font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text("\(count) 条").font(.subheadline.bold())
+                Text("\(engine.tasks.count) 个任务")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.textSecondary)
             }
-            Slider(value: Binding(
-                get: { Double(count) },
-                set: { count = Int($0) }
-            ), in: 1...50, step: 1)
-            HStack {
-                Text("跳过条数").font(.subheadline)
-                Spacer()
-                Text("跳过前 \(skip) 条").font(.subheadline.bold())
+
+            if engine.tasks.isEmpty {
+                Text("还没有同步任务。去「设置」页选好来源和目标保存任务，或点下方新建任务。")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.textSecondary)
             }
-            Slider(value: Binding(
-                get: { Double(skip) },
-                set: { skip = Int($0) }
-            ), in: 0...50, step: 1)
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
 
-    // MARK: 坐标转换三开关
-    private var coordinateSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("坐标转换（GCJ-02 → WGS-84）").font(.headline)
-            Toggle("迈金坐标转换（GCJ-02 → WGS-84）", isOn: $mageneConvert)
-            Text("迈金 FIT 坐标为 GCJ-02（高德系），建议开启转为 WGS-84 后上传国际平台。")
-                .font(.caption).foregroundStyle(.secondary)
-            Toggle("咕咚坐标转换（GCJ-02 → WGS-84）", isOn: $codoonConvert)
-            Toggle("Zepp 坐标转换（GCJ-02 → WGS-84）", isOn: $zeppConvert)
-            Text("咕咚、Zepp 默认不转换（原始坐标即 WGS-84）；若实测轨迹偏移再开启。")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
+            ForEach(engine.tasks) { task in
+                SyncTaskCard(
+                    task: task,
+                    engine: engine,
+                    license: license,
+                    isSelected: selectedTask?.id == task.id,
+                    onSelect: { selectedTaskId = task.id },
+                    onEdit: { editTask = task }
+                )
+            }
 
-    // MARK: 开始同步 / 停止
-    private var quickSyncButtons: some View {
-        VStack(spacing: 10) {
             Button {
-                startQuickSync()
+                license.checkTrialAndRun { showNewTask = true }
             } label: {
-                HStack {
-                    if engine.isRunning { ProgressView().tint(.white) }
-                    Text(engine.isRunning ? "同步进行中…" : "开始同步")
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(canQuickSync ? Color.brandBlue : Color.gray)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                Text("+  新建任务（多来源 × 多目标）")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Color.brandBlue)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Color.primaryLight.opacity(0.65))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
             }
-            .disabled(!canQuickSync || engine.isRunning)
-            if engine.isRunning {
-                Button("停止同步") { engine.stop() }
-                    .foregroundStyle(.red)
-            }
-            if !engine.progressText.isEmpty {
-                Text(engine.progressText).font(.caption).foregroundStyle(.secondary)
-            }
-            if selectedSource == nil || selectedTargets.isEmpty {
-                Text("请先选一个数据来源和至少一个同步目标。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            .buttonStyle(.plain)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
     }
 
-    private var canQuickSync: Bool {
-        selectedSource != nil && !selectedTargets.isEmpty
-    }
-
-    /// 开始同步：一对多目标（目标数 > 1）先验体验码，一对一直接跑。
-    private func startQuickSync() {
-        guard let source = selectedSource else { return }
-        let targets = DataSource.allCases.filter { selectedTargets.contains($0.rawValue) }
-        let run = {
-            engine.runQuick(source: source, targets: targets, count: count,
-                            skip: skip, coordinateConvert: mageneConvert,
-                            codoonCoordinateConvert: codoonConvert, zeppCoordinateConvert: zeppConvert)
-        }
-        if targets.count > 1 {
-            license.checkTrialAndRun(run)
-        } else {
-            run()
-        }
-    }
-
-    // MARK: Keep 待分享（半自动导入）
-    /// 引擎导出了 Keep 的 FIT 文件、还没分享出去时显示；没分享前不写“已成功”。
-    private var keepShareBanner: some View {
-        Group {
-            if let first = engine.keepExportURLs.first {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("待分享到 Keep（\(engine.keepExportURLs.count) 个文件）").font(.headline)
-                    Text("FIT 文件已生成，还没分享出去。请点分享发到微信 / 文件 App，再去 Keep App 里手动导入。")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button("分享 FIT 文件") { keepShareURL = first }
-                        .font(.subheadline.bold())
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Color.brandBlue)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .padding()
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            }
-        }
-    }
-
-    // MARK: 统计卡片
     private var statsCards: some View {
-        HStack(spacing: 10) {
-            statCard(title: "成功", value: engine.totalOk, color: .green)
-            statCard(title: "跳过", value: engine.totalSkip, color: .orange)
-            statCard(title: "失败", value: engine.totalFail, color: .red)
+        HStack(spacing: 12) {
+            statCard(title: "成功", value: engine.totalOk, color: .successGreen)
+            statCard(title: "跳过", value: engine.totalSkip, color: Color(red: 0.55, green: 0.58, blue: 0.62))
+            statCard(title: "失败", value: engine.totalFail, color: .errorRed)
         }
     }
 
     private func statCard(title: String, value: Int, color: Color) -> some View {
-        VStack(spacing: 4) {
-            Text("\(value)").font(.title2.bold()).foregroundStyle(color)
-            Text(title).font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 3) {
+            Text("\(value)")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(color)
+            Text(title)
+                .font(.system(size: 14))
+                .foregroundStyle(Color.textSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .androidCard(padding: 14, cornerRadius: 18)
     }
 
-    // MARK: 同步任务卡片
-    private var taskCards: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("同步任务").font(.headline)
-                Spacer()
-                // 新建任务是体验码入口：验码通过才打开新建表单。
-                Button {
-                    license.checkTrialAndRun { showNewTask = true }
-                } label: {
-                    Label("新建任务", systemImage: "plus")
-                }
-                .font(.subheadline.bold())
-            }
-            if engine.tasks.isEmpty {
-                Text("还没有同步任务。点右上角“新建任务”，配好来源、目标和数量就能反复跑；增量同步会自动跳过已同步过的活动。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            ForEach(engine.tasks) { task in
-                SyncTaskCard(task: task, engine: engine, license: license,
-                             onEdit: { editTask = task })
-            }
+    private var detailButton: some View {
+        Button {
+            showFullLog = true
+        } label: {
+            Text("📋 本次运行明细（点击查看成功/跳过/失败明细与失败原因，失败可单条重试）")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.brandBlue)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(Color.primaryLight.opacity(0.55))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.brandBlue.opacity(0.30), lineWidth: 1)
+                )
         }
+        .buttonStyle(.plain)
     }
 
-    // MARK: 运行日志
-    private var logSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("运行日志").font(.headline)
-                Spacer()
-                Button("完整日志") { showFullLog = true }
-                    .font(.subheadline)
-            }
-            ForEach(engine.logs.suffix(3)) { entry in
-                logLine(entry)
-            }
-            if engine.logs.isEmpty {
-                Text("暂无日志。开始同步后这里会显示每一步的结果。")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-    }
-
-    private func logLine(_ entry: SyncLogEntry) -> some View {
-        HStack(alignment: .top, spacing: 6) {
-            Text(entry.time, style: .time).font(.caption2).foregroundStyle(.tertiary)
-            Text(entry.message).font(.caption)
-        }
-    }
-
-    // MARK: 后台自动同步说明
     private var backgroundSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("后台自动同步").font(.headline)
-                Spacer()
-                Button("说明") { showBackgroundInfo.toggle() }
-                    .font(.subheadline)
-            }
-            if showBackgroundInfo {
-                Text(BackgroundSync.backgroundLimitNotice)
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Toggle("开启后台自动同步（任务级自动同步开启的任务才会跑）",
-                   isOn: Binding(
+                Text("⏰ 后台自动同步")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                Toggle("", isOn: Binding(
                     get: { BackgroundSync.shared.isEnabled },
                     set: { value in
                         BackgroundSync.shared.isEnabled = value
                         if value {
                             BackgroundSync.shared.autoTaskIds = engine.tasks
-                                .filter { engine.isAutoSync($0) }.map { $0.id.uuidString }
-                            // 两个都排：只排轻量刷新，耗时处理任务要等下次启动 registerAll 才补排，
-                            // 开关打开后到下次启动前这段时间大批量同步排不上。
+                                .filter { engine.isAutoSync($0) }
+                                .map { $0.id.uuidString }
                             BackgroundSync.shared.scheduleRefresh()
                             BackgroundSync.shared.scheduleProcessing()
                         } else {
                             BackgroundSync.shared.cancelAll()
                         }
-                    }))
-            Text("iOS 后台由系统调度，不如安卓自由：15 分钟只是最早间隔，不保证准时。")
-                .font(.caption).foregroundStyle(.secondary)
+                    }
+                ))
+                .labelsHidden()
+                .tint(.brandBlue)
+                Spacer()
+                Button(showBackgroundInfo ? "收起" : "说明") {
+                    showBackgroundInfo.toggle()
+                }
+                .font(.system(size: 14))
+                .foregroundStyle(Color.brandBlue)
+            }
+
+            HStack {
+                Text("检测间隔:")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Text("15分钟（最早）")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.brandBlue)
+            }
+
+            Text("💡 iOS 后台由系统调度：15 分钟只是最早间隔，不保证准时；任务级自动同步开启的任务才会跑。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+
+            if showBackgroundInfo {
+                Text(BackgroundSync.backgroundLimitNotice)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
         }
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    private var startButton: some View {
+        VStack(spacing: 8) {
+            Button {
+                startAllTasks()
+            } label: {
+                HStack(spacing: 8) {
+                    if engine.isRunning {
+                        ProgressView().tint(.white)
+                    }
+                    Text(engine.isRunning ? "同步进行中…" : "🚴 开始同步")
+                        .font(.system(size: 19, weight: .semibold))
+                }
+                .foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(engine.tasks.contains(where: \.enabled) ? Color.brandBlue : Color.gray.opacity(0.55))
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+            }
+            .buttonStyle(.plain)
+            .disabled(engine.isRunning || !engine.tasks.contains(where: \.enabled))
+
+            if !engine.progressText.isEmpty {
+                Text(engine.progressText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 10) {
+            actionButton(title: "⏹ 停止", disabled: !engine.isRunning) {
+                engine.stop()
+            }
+            actionButton(title: "🧪 测试", disabled: selectedTask == nil || engine.isRunning) {
+                guard let task = selectedTask else { return }
+                Task {
+                    let result = await engine.testTask(task)
+                    engine.log(result)
+                }
+            }
+            actionButton(title: "📋 复制", disabled: selectedTask == nil) {
+                guard let task = selectedTask else { return }
+                let copy = engine.duplicateTask(task)
+                selectedTaskId = copy.id
+            }
+            actionButton(title: "🗑 清记忆", disabled: false) {
+                showClearMemoryConfirm = true
+            }
+        }
+    }
+
+    private func actionButton(title: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(disabled ? Color.textSecondary : Color.textPrimary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.divider, lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+    }
+
+    private var logSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("📋 运行日志")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Button("完整日志") { showFullLog = true }
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.brandBlue)
+                Button("清空") { engine.clearLogs() }
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.errorRed)
+            }
+
+            if engine.logs.isEmpty {
+                Text("等待操作...")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.textSecondary)
+            } else {
+                ForEach(engine.logs.suffix(3)) { entry in
+                    logLine(entry)
+                }
+                Text("前台仅显示最近 3 条，完整记录点「完整日志」查看")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    private func logLine(_ entry: SyncLogEntry) -> some View {
+        HStack(alignment: .top, spacing: 7) {
+            Text(entry.time, style: .time)
+                .font(.system(size: 12))
+                .foregroundStyle(Color.textSecondary)
+            Text(entry.message)
+                .font(.system(size: 13))
+                .foregroundStyle(logColor(entry.level))
+        }
+    }
+
+    private func logColor(_ level: SyncLogLevel) -> Color {
+        switch level {
+        case .success: return .successGreen
+        case .skip: return .textSecondary
+        case .fail: return .errorRed
+        case .info: return .textPrimary
+        }
+    }
+
+    private func startAllTasks() {
+        let enabledTasks = engine.tasks.filter(\.enabled)
+        let run = { engine.runAllTasks() }
+        if enabledTasks.contains(where: { $0.targets.count > 1 }) {
+            license.checkTrialAndRun(run)
+        } else {
+            run()
+        }
+    }
+}
+
+// MARK: - Keep 待分享
+
+private struct KeepShareBanner: View {
+    @EnvironmentObject private var engine: SyncEngine
+    @State private var shareURL: URL?
+    @State private var cancelledURL: URL?
+
+    var body: some View {
+        Group {
+            if let first = engine.keepExportURLs.first {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("待分享到 Keep（\(engine.keepExportURLs.count) 个文件）")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.textPrimary)
+                    Text("FIT 文件已生成，还没分享出去。请点分享发到微信 / 文件 App，再去 Keep App 里手动导入。")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.textSecondary)
+                    Button("分享 FIT 文件") { shareURL = first }
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 11)
+                        .background(Color.brandBlue)
+                        .clipShape(RoundedRectangle(cornerRadius: 13))
+                        .buttonStyle(.plain)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .androidCard()
+            }
+        }
+        .sheet(isPresented: Binding(
+            get: { shareURL != nil },
+            set: { if !$0 { shareURL = nil } }
+        )) {
+            if let url = shareURL {
+                ActivityShareSheet(url: url) { completed in
+                    shareURL = nil
+                    if completed {
+                        engine.consumeKeepExport(url)
+                    } else {
+                        cancelledURL = url
+                    }
+                }
+            }
+        }
+        .alert("分享已取消", isPresented: Binding(
+            get: { cancelledURL != nil },
+            set: { if !$0 { cancelledURL = nil } }
+        )) {
+            Button("已分享") {
+                if let url = cancelledURL {
+                    engine.consumeKeepExport(url)
+                }
+                cancelledURL = nil
+            }
+            Button("稍后再说", role: .cancel) { cancelledURL = nil }
+        } message: {
+            Text("如果已经把 FIT 文件发出去了，点“已分享”；还没分享的话，稍后可以重新分享，再去 Keep App 里手动导入。")
+        }
     }
 }
 
@@ -435,35 +808,56 @@ private struct SyncTaskCard: View {
     let task: SyncTask
     @ObservedObject var engine: SyncEngine
     @ObservedObject var license: TrialLicense
+    let isSelected: Bool
+    let onSelect: () -> Void
     let onEdit: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(task.name).font(.headline)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(task.name)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.textPrimary)
+                    Text("\(task.source.displayName) → \(task.targets.map(\.displayName).joined(separator: "、"))")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color.textSecondary)
+                }
                 Spacer()
-                if engine.isAutoSync(task) {
-                    Text("自动").font(.caption2)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.brandBlue.opacity(0.12))
-                        .foregroundStyle(Color.brandBlue)
+                Button {
+                    runTask()
+                } label: {
+                    Text(engine.isRunning ? "运行中…" : "▶ 运行")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Color.brandBlue)
                         .clipShape(Capsule())
                 }
+                .buttonStyle(.plain)
+                .disabled(engine.isRunning || !task.enabled)
             }
-            Text("\(task.source.displayName) → \(task.targets.map(\.displayName).joined(separator: "、"))")
-                .font(.subheadline)
-            Text("同步 \(task.syncCount) 条 · 跳过前 \(task.skipCount) 条 · 增量自动跳过已同步")
-                .font(.caption).foregroundStyle(.secondary)
-            if let last = engine.lastRuns[task.id], let time = last.time {
-                Text("上次：\(time, style: .date) \(time, style: .time) 成功 \(last.ok) · 跳过 \(last.skip) · 失败 \(last.fail)")
-                    .font(.caption).foregroundStyle(.secondary)
-            } else if let lastRun = task.lastRun {
-                Text("上次运行：\(lastRun, style: .date) \(lastRun, style: .time)")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+
             HStack(spacing: 8) {
-                Button(engine.isRunning ? "运行中…" : "运行") { runTask() }
-                    .disabled(engine.isRunning || !task.enabled)
+                Text(engine.isAutoSync(task) ? "增量·自动" : "增量")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.brandBlue)
+                Text(lastRunText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer()
+                Button("📊 详情", action: onEdit)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.brandBlue)
+                Button("🗑") { engine.deleteTask(task) }
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.errorRed)
+            }
+
+            HStack(spacing: 16) {
                 Button("编辑", action: onEdit)
                 Button("复制") { _ = engine.duplicateTask(task) }
                 Button("测试") {
@@ -472,16 +866,34 @@ private struct SyncTaskCard: View {
                         engine.log(result)
                     }
                 }
-                Button("删除") { engine.deleteTask(task) }
-                    .foregroundStyle(.red)
+                Spacer()
+                Text("同步 \(task.syncCount) 条 · 跳过前 \(task.skipCount) 条")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.textSecondary)
             }
-            .font(.subheadline)
-            .buttonStyle(.bordered)
-            .tint(.brandBlue)
+            .font(.system(size: 13))
+            .foregroundStyle(Color.brandBlue)
+            .buttonStyle(.plain)
         }
-        .padding()
-        .background(Color(.secondarySystemBackground))
+        .padding(14)
+        .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(isSelected ? Color.brandBlue : Color.divider, lineWidth: isSelected ? 1.5 : 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 16))
+        .onTapGesture { onSelect() }
+    }
+
+    private var lastRunText: String {
+        if let last = engine.lastRuns[task.id], let time = last.time {
+            return "最近: \(time.formatted(.dateTime.month(.twoDigits).day(.twoDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))) 成功\(last.ok) 跳\(last.skip) 败\(last.fail)"
+        }
+        if let lastRun = task.lastRun {
+            return "最近: \(lastRun.formatted(.dateTime.month(.twoDigits).day(.twoDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)))"
+        }
+        return "尚未运行"
     }
 
     /// 运行任务：一对多目标（目标数 > 1）先验体验码，一对一直接跑；验证成功后自动重跑。
@@ -622,7 +1034,7 @@ private struct TaskFormSheet: View {
 // MARK: - 系统分享（Keep 半自动导入：把 FIT 文件交到用户手里）
 
 /// UIActivityViewController 包装：分享完成返回 true，用户取消返回 false。
-private struct ActivityShareSheet: UIViewControllerRepresentable {
+struct ActivityShareSheet: UIViewControllerRepresentable {
     let url: URL
     let onDone: (Bool) -> Void
 

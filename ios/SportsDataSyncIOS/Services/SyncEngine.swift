@@ -319,6 +319,55 @@ final class SyncEngine: ObservableObject {
         log("已停止同步", level: .skip)
     }
 
+    /// 同步页“开始同步”：按列表顺序逐个运行已启用任务。调用方负责体验码门禁。
+    func runAllTasks() {
+        guard !isRunning else { log("已有同步在运行", level: .fail); return }
+        let enabledTasks = tasks.filter(\.enabled)
+        guard !enabledTasks.isEmpty else {
+            log("还没有可运行的同步任务，请先在设置页保存任务", level: .fail)
+            return
+        }
+        stopped = false
+        isRunning = true
+        runTask = Task {
+            for task in enabledTasks {
+                if stopped || Task.isCancelled { break }
+                await MainActor.run { self.runningTaskName = task.name }
+                await self.execute(task: task, managesRunningState: false)
+            }
+            await MainActor.run {
+                self.isRunning = false
+                self.runningTaskName = nil
+                self.progressText = ""
+            }
+        }
+    }
+
+    /// 清掉增量同步记忆：下次同步不再跳过已同步过的活动。
+    func clearSyncedMemory() {
+        syncedKeys = []
+        log("已清空同步记忆，下次同步将重新检查全部活动", level: .skip)
+    }
+
+    /// 上传文件名兜底：迈金、黑鸟、iGPSPORT、行者等列表接口不给文件名，
+    /// 记录里 fileName 为空时绝不能把空文件名发给目标平台（Outbase 会判定没收到 file）。
+    /// 优先用本地已保存文件的正常文件名，其次按来源和活动 id 生成。
+    private func normalizedUploadFileName(record: ActivityRecord, data: Data, savedURL: URL?) -> String {
+        let ext = fileExtension(for: data)
+        let rawName = record.fileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let baseName = (rawName as NSString).lastPathComponent
+        if !baseName.isEmpty, baseName.contains(".") {
+            return baseName
+        }
+        if let savedURL {
+            return savedURL.lastPathComponent
+        }
+        if !baseName.isEmpty {
+            return "\(baseName).\(ext)"
+        }
+        return "\(record.source.rawValue)_\(record.id).\(ext)"
+    }
+
     // MARK: GPX 时区适配
 
     /// 行者 GPX 上传到 iGPSPORT 前的时区补偿（对照安卓 UploadEngine.kt:113-124 两步法）：
@@ -335,12 +384,14 @@ final class SyncEngine: ObservableObject {
     }
 
     // MARK: 执行
-    private func execute(task: SyncTask) async {
+    private func execute(task: SyncTask, managesRunningState: Bool = true) async {
         defer {
             Task { @MainActor in
-                self.isRunning = false
-                self.runningTaskName = nil
-                self.progressText = ""
+                if managesRunningState {
+                    self.isRunning = false
+                    self.runningTaskName = nil
+                    self.progressText = ""
+                }
                 // 临时任务（不在任务列表里的快速同步）跑完清掉它的内存开关记录，
                 // 不留持久化残留；正常任务的开关不动。
                 if !TaskStore.tasks.contains(where: { $0.id == task.id }) {
@@ -400,6 +451,7 @@ final class SyncEngine: ObservableObject {
                         }
                     }
                     let savedURL: URL? = await MainActor.run { self.saveLocally(record: record, data: data) }
+                    let uploadFileName = normalizedUploadFileName(record: record, data: data, savedURL: savedURL)
                     for target in targets {
                         if stopped || Task.isCancelled { break }
                         if opts.incremental, isSynced(record: record, target: target) { continue }
@@ -442,7 +494,7 @@ final class SyncEngine: ObservableObject {
                         for _ in 0..<2 {
                             do {
                                 try await targetPlatform.uploadActivity(
-                                    data: uploadData, fileName: record.fileName, activity: record)
+                                    data: uploadData, fileName: uploadFileName, activity: record)
                                 uploaded = true
                                 break
                             } catch {
@@ -513,6 +565,9 @@ final class SyncEngine: ObservableObject {
             log("本地文件已丢失，无法重新上传「\(activity.title)」", level: .fail)
             return
         }
+        let uploadFileName = activity.fileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "\(activity.platformRawValue)_\(activity.id).\(fileExtension(for: data))"
+            : (activity.fileName as NSString).lastPathComponent
         let record = ActivityRecord(
             id: activity.id,
             source: DataSource(rawValue: activity.platformRawValue) ?? .igpsport,
@@ -523,7 +578,7 @@ final class SyncEngine: ObservableObject {
             elevationGainMeters: activity.elevationGainM ?? 0,
             sportType: activity.sportType,
             remoteId: activity.id,
-            fileName: activity.fileName)
+            fileName: uploadFileName)
         for target in targets {
             guard let platform = platformProvider(target) else {
                 log("❌ \(target.displayName) 待接入", level: .fail)
@@ -535,7 +590,7 @@ final class SyncEngine: ObservableObject {
             var lastError: Error?
             for _ in 0..<2 {
                 do {
-                    try await platform.uploadActivity(data: data, fileName: activity.fileName, activity: record)
+                    try await platform.uploadActivity(data: data, fileName: uploadFileName, activity: record)
                     uploaded = true
                     break
                 } catch {

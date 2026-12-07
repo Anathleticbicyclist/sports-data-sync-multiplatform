@@ -106,11 +106,15 @@ struct OutbaseAPI: PlatformAPI {
         let prefix = "\(guidHex.prefix(2))/\(guidHex.dropFirst(2).prefix(2))"
         let uriPath = "/resource/\(prefix)/\(fitGuid)\(date).fit"
         let cdnUrl = "\(Self.cdnUpload)?source=zeusfit&id=\(idParam)&uri=\(uriPath)&momoid=0&"
+        // 空文件名会被 Outbase 当作没收到 file 字段；引擎已兜底，这里再防一层。
+        let safeFileName = fileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "\(idParam).fit"
+            : (fileName as NSString).lastPathComponent
 
         // ===== 1) CDN 直传（h5 端点，浏览器风格请求，无需鉴权头）=====
         let boundary = "Boundary-\(UUID().uuidString)"
         var cdnBody = Data()
-        cdnBody.appendMultipartFile(field: "file", fileName: fileName, mimeType: "application/octet-stream", fileData: data, boundary: boundary)
+        cdnBody.appendMultipartFile(field: "file", fileName: safeFileName, mimeType: "application/octet-stream", fileData: data, boundary: boundary)
         cdnBody.append("--\(boundary)--\r\n".data(using: .utf8)!)
 
         var cdnRequest = URLRequest(url: URL(string: cdnUrl)!)
@@ -153,7 +157,7 @@ struct OutbaseAPI: PlatformAPI {
         let regBody: [String: Any] = [
             "fitGuid": idParam,
             "sign": md5Hex(data),
-            "fileName": fileName,
+            "fileName": safeFileName,
             "fileSize": data.count,
         ]
         var regRequest = URLRequest(url: URL(string: Self.registerURL)!)

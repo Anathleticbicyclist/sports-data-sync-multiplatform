@@ -73,6 +73,9 @@ struct RecordCenterView: View {
                 .listStyle(.plain)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.appBackground)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle("记录中心")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "搜索活动标题")

@@ -34,6 +34,8 @@ struct HeatmapView: View {
             Text(loadNote).font(.caption).foregroundStyle(.secondary)
         }
         .padding()
+        .background(Color.appBackground)
+        .toolbar(.visible, for: .navigationBar)
         .navigationTitle("热力图")
         .navigationBarTitleDisplayMode(.inline)
         .task { loadTracks() }
