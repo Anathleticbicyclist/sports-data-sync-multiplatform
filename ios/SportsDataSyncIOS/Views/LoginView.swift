@@ -689,9 +689,11 @@ struct WebLoginSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color(.secondarySystemBackground))
+                    .background(Color.white)
                 }
             }
+            .background(Color.appBackground)
+            .preferredColorScheme(.light)
             .navigationTitle("\(platform.displayName) 网页登录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -870,17 +872,75 @@ private struct WebLoginWebView: UIViewRepresentable {
             }
         }
 
-        /// iGPSPORT：localStorage persist:app-store → global.token。
+        /// iGPSPORT：按安卓正式版多来源提取 token。
+        /// persist:app-store 里的 global 可能是 JSON 字符串，也可能是对象；
+        /// 只按对象读会在真机已登录时仍取不到。返回原始 JWT，
+        /// IgpsportAPI.authHeaders 会统一加 Bearer 前缀。
         private func igpsportToken(from webView: WKWebView) async -> String? {
-            let scripts = [
-                "(function(){try{var s=localStorage.getItem('persist:app-store');if(!s)return '';var o=JSON.parse(s);var g=o.global||{};return g.token||o.token||'';}catch(e){return '';}})()",
-                "localStorage.getItem('token') || ''",
-            ]
-            for script in scripts {
-                let value = (try? await webView.evaluateJavaScript(script)) as? String
-                if let value, !value.isEmpty { return value }
-            }
-            return nil
+            let script = """
+            (function(){try{
+              function parseMaybe(v){try{return JSON.parse(v);}catch(e){return null;}}
+              function fromValue(v){
+                if(!v)return '';
+                var o=parseMaybe(v);
+                if(o){
+                  if(o.access_token)return o.access_token;
+                  if(o.token)return o.token;
+                  var g=o.global;
+                  if(typeof g==='string'){var gg=parseMaybe(g);if(gg&&gg.token)return gg.token;}
+                  if(g&&g.token)return g.token;
+                }
+                return v.length>20?v:'';
+              }
+              var t=fromValue(localStorage.getItem('IGS--TOKEN')||'');
+              if(!t)t=fromValue(localStorage.getItem('persist:app-store')||'');
+              if(!t){
+                var h=location.href||'';
+                var i=h.indexOf('token=');
+                if(i>=0){
+                  var rest=h.substring(i+6);
+                  var j=rest.indexOf('&');
+                  if(j>=0)rest=rest.substring(0,j);
+                  if(rest.length>20)t=decodeURIComponent(rest);
+                }
+              }
+              if(!t){
+                var stores=[localStorage,sessionStorage];
+                for(var si=0;si<stores.length&&!t;si++){
+                  var store=stores[si];
+                  for(var n=0;n<store.length;n++){
+                    var k=store.key(n)||'';
+                    var lk=k.toLowerCase();
+                    if(k.indexOf('IGS')>=0||lk.indexOf('token')>=0){
+                      t=fromValue(store.getItem(k)||'');
+                      if(t)break;
+                    }
+                  }
+                }
+              }
+              if(!t){
+                var cs=(document.cookie||'').split(';');
+                for(var q=0;q<cs.length;q++){
+                  var c=cs[q].trim();
+                  var eq=c.indexOf('=');
+                  if(eq>0){
+                    var name=c.substring(0,eq);
+                    if(name.indexOf('IGS')===0||name.toLowerCase().indexOf('token')>=0){
+                      t=decodeURIComponent(c.substring(eq+1));
+                      if(t)break;
+                    }
+                  }
+                }
+              }
+              if(!t||typeof t!=='string')return '';
+              if(t.indexOf('Bearer ')===0)t=t.substring(7);
+              if(t.length<20||t.indexOf('.')<0)return '';
+              return t;
+            }catch(e){return '';}})()
+            """
+            let value = (try? await webView.evaluateJavaScript(script)) as? String
+            guard let value, !value.isEmpty else { return nil }
+            return value
         }
 
         /// 从 Cookie / localStorage 里找 Sessionid。取不到返回 nil，不报错、不崩溃。
@@ -953,6 +1013,9 @@ struct NativeLoginSheet: View {
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.appBackground)
+            .preferredColorScheme(.light)
             .navigationTitle("\(platform.displayName) 登录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

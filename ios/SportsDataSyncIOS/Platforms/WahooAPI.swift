@@ -74,6 +74,26 @@ private func wahooFormBody(_ fields: [(String, String)]) -> Data {
     return Data(body.utf8)
 }
 
+/// 安卓用 Map 组装表单，同名字段后写覆盖先写。iOS 若把表单原有 email/password
+/// 空字段和用户输入一起 POST，服务端可能取到第一个空值，导致账号密码正确也登不上。
+private func wahooDedupeFields(_ fields: [(String, String)]) -> [(String, String)] {
+    var order: [String] = []
+    var values: [String: String] = [:]
+    for (name, value) in fields {
+        if values[name] == nil { order.append(name) }
+        values[name] = value
+    }
+    return order.map { ($0, values[$0] ?? "") }
+}
+
+private func wahooPageTitle(_ html: String) -> String {
+    guard let re = try? NSRegularExpression(pattern: "<title[^>]*>(.*?)</title>", options: [.caseInsensitive, .dotMatchesLineSeparators]),
+          let m = re.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+          let r = Range(m.range(at: 1), in: html) else { return "无标题" }
+    let title = String(html[r]).trimmingCharacters(in: .whitespacesAndNewlines)
+    return title.isEmpty ? "无标题" : String(title.prefix(60))
+}
+
 private func wahooDecodeHtmlEntities(_ s: String) -> String {
     s.replacingOccurrences(of: "&amp;", with: "&")
         .replacingOccurrences(of: "&lt;", with: "<")
@@ -178,17 +198,32 @@ private final class WahooEngine {
     var lastExchangeError: String?
     /// 最近一次登录失败是否因为令牌数量超限。
     var lastErrorTokenLimit = false
+    /// 最近一次 SAML 登录失败的具体步骤，不再笼统归咎账号密码。
+    var lastLoginError: String?
 
     private let noRedirectDelegate = WahooNoRedirectDelegate()
-    private lazy var noRedirectSession: URLSession = {
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 30
-        config.timeoutIntervalForResource = 30
-        config.httpCookieStorage = HTTPCookieStorage.shared
-        config.httpShouldSetCookies = true
-        config.httpCookieAcceptPolicy = .always
-        return URLSession(configuration: config, delegate: noRedirectDelegate, delegateQueue: nil)
-    }()
+
+    /// 每次登录用一套新的内存 Cookie，授权跳转与后续 POST 共用；
+    /// 对齐安卓每次 login 清空 CookieJar，避免旧 SAML 会话污染重试。
+    private func makeLoginSessions() -> (redirect: URLSession, noRedirect: URLSession) {
+        let redirectConfig = URLSessionConfiguration.ephemeral
+        redirectConfig.timeoutIntervalForRequest = 30
+        redirectConfig.timeoutIntervalForResource = 30
+        redirectConfig.httpShouldSetCookies = true
+        redirectConfig.httpCookieAcceptPolicy = .always
+
+        let noRedirectConfig = URLSessionConfiguration.ephemeral
+        noRedirectConfig.timeoutIntervalForRequest = 30
+        noRedirectConfig.timeoutIntervalForResource = 30
+        noRedirectConfig.httpCookieStorage = redirectConfig.httpCookieStorage
+        noRedirectConfig.httpShouldSetCookies = true
+        noRedirectConfig.httpCookieAcceptPolicy = .always
+
+        return (
+            URLSession(configuration: redirectConfig),
+            URLSession(configuration: noRedirectConfig, delegate: noRedirectDelegate, delegateQueue: nil)
+        )
+    }
 
     // MARK: 凭证（LoginStore 存 {"access_token":...,"refresh_token":...}）
 
@@ -252,8 +287,7 @@ private final class WahooEngine {
 
     /// 授权 URL（登录页组在 WebView 里打开这个地址；code 回调到 redirect_uri）。
     static func authorizationURL(clientId: String, codeChallenge: String) -> String {
-        let scope = scopes.replacingOccurrences(of: " ", with: "%20")
-        return "\(authorizeURL)?client_id=\(clientId)&redirect_uri=\(redirectURI.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? redirectURI)&scope=\(scope)&response_type=code&code_challenge=\(codeChallenge)&code_challenge_method=S256"
+        "\(authorizeURL)?client_id=\(wahooFormEncode(clientId))&redirect_uri=\(wahooFormEncode(redirectURI))&scope=\(wahooFormEncode(scopes))&response_type=code&code_challenge=\(wahooFormEncode(codeChallenge))&code_challenge_method=S256"
     }
 
     // MARK: token 换取 / 刷新 / 验证
@@ -376,6 +410,7 @@ private final class WahooEngine {
     /// 账号密码登录。先复用/刷新已存 token，都不行再走完整 SAML + OAuth2 授权流程。
     func login(username: String, password: String) async throws {
         lastExchangeError = nil
+        lastLoginError = nil
         lastErrorTokenLimit = false
         let (clientId, clientSecret) = clientCredentials()
         guard !clientId.isEmpty, !clientSecret.isEmpty else {
@@ -390,13 +425,15 @@ private final class WahooEngine {
             if lastErrorTokenLimit {
                 throw PlatformError.authFailed("Wahoo 令牌数量超限：该账号下未撤销的 token 已达 10 枚上限。请打开 Wahoo 官方 App → 设置 → 已授权应用 → 找到本应用 → 撤销授权，再回来重新登录")
             }
-            throw PlatformError.authFailed(lastExchangeError.map { "Wahoo 登录失败：\($0.prefix(200))" } ?? "Wahoo 登录失败，请检查账号密码后重试")
+            let detail = lastLoginError ?? lastExchangeError
+            throw PlatformError.authFailed(detail.map { "Wahoo 登录失败：\($0.prefix(200))" } ?? "Wahoo 登录失败，请检查账号密码后重试")
         }
         saveTokens(pair)
     }
 
     /// SAML 登录全流程（WahooOAuth2Service.login）。成功返回 token 对，失败返回 nil。
     private func samlLogin(email: String, password: String, clientId: String, clientSecret: String) async -> WahooTokenPair? {
+        let sessions = makeLoginSessions()
         let (verifier, challenge) = Self.makePKCE()
         let authURLString = Self.authorizationURL(clientId: clientId, codeChallenge: challenge)
         guard let authURL = URL(string: authURLString) else { return nil }
@@ -405,22 +442,33 @@ private final class WahooEngine {
         let loginHtml: String
         let currentURL: URL
         do {
-            var req = URLRequest(url: authURL)
-            req.httpMethod = "GET"
-            req.timeoutInterval = 30
-            req.setValue(Self.browserUA, forHTTPHeaderField: "User-Agent")
-            req.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
-            req.setValue("zh-CN,zh;q=0.9,en;q=0.8", forHTTPHeaderField: "Accept-Language")
-            let (data, resp) = try await HTTPClient.shared.requestRaw(req)
+            let (data, resp) = try await rawRequest(
+                session: sessions.redirect, url: authURL, method: "GET", headers: [
+                    "User-Agent": Self.browserUA,
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                ]
+            )
             loginHtml = String(data: data, encoding: .utf8) ?? ""
             currentURL = resp.url ?? authURL
+            if resp.statusCode != 200 {
+                lastLoginError = "授权页返回 HTTP \(resp.statusCode)"
+                return nil
+            }
         } catch {
+            lastLoginError = "授权页请求失败：\(error.localizedDescription)"
             return nil
         }
-        guard !loginHtml.isEmpty else { return nil }
+        guard !loginHtml.isEmpty else {
+            lastLoginError = "授权页为空"
+            return nil
+        }
 
         // Step 2：解析 SAML 登录表单（第一个 <form>），提交账号密码
-        guard let loginForm = wahooParseForms(loginHtml).first else { return nil }
+        guard let loginForm = wahooParseForms(loginHtml).first else {
+            lastLoginError = "未找到 Wahoo 登录表单（页面：\(wahooPageTitle(loginHtml))）"
+            return nil
+        }
         let loginAction = resolveURL(base: currentURL, relative: wahooDecodeHtmlEntities(loginForm.action))
         var loginFields: [(String, String)] = []
         for input in loginForm.inputs where input.type != "checkbox" && input.type != "submit" {
@@ -428,48 +476,66 @@ private final class WahooEngine {
         }
         loginFields.append(("email", email))
         loginFields.append(("password", password))
+        loginFields = wahooDedupeFields(loginFields)
         guard let loginActionURL = URL(string: loginAction) else { return nil }
         let samlResp: (data: Data, resp: HTTPURLResponse)
         do {
-            samlResp = try await postFormNoRedirect(url: loginActionURL, fields: loginFields)
+            samlResp = try await postFormNoRedirect(url: loginActionURL, fields: loginFields, session: sessions.noRedirect)
         } catch {
+            lastLoginError = "提交账号密码失败：\(error.localizedDescription)"
             return nil
         }
-        guard samlResp.resp.statusCode == 200 else { return nil }
+        guard samlResp.resp.statusCode == 200 else {
+            lastLoginError = "提交账号密码返回 HTTP \(samlResp.resp.statusCode)"
+            return nil
+        }
         let samlBody = String(data: samlResp.data, encoding: .utf8) ?? ""
 
         // Step 4：解析 SAMLResponse 表单（只取 hidden 字段），提交
-        guard let samlForm = wahooParseForms(samlBody).first else { return nil }
+        guard let samlForm = wahooParseForms(samlBody).first,
+              samlForm.inputs.contains(where: { $0.name == "SAMLResponse" }) else {
+            lastLoginError = "账号密码提交后未返回 SAMLResponse（页面：\(wahooPageTitle(samlBody))）"
+            return nil
+        }
         let samlAction = resolveURL(base: loginActionURL, relative: wahooDecodeHtmlEntities(samlForm.action))
         var samlFields: [(String, String)] = []
         for input in samlForm.inputs where input.type == "hidden" {
             samlFields.append((input.name, input.value))
         }
+        samlFields = wahooDedupeFields(samlFields)
         guard let samlActionURL = URL(string: samlAction) else { return nil }
         let callbackResp: (data: Data, resp: HTTPURLResponse)
         do {
-            callbackResp = try await postFormNoRedirect(url: samlActionURL, fields: samlFields)
+            callbackResp = try await postFormNoRedirect(url: samlActionURL, fields: samlFields, session: sessions.noRedirect)
         } catch {
+            lastLoginError = "SAML 回调提交失败：\(error.localizedDescription)"
             return nil
         }
         guard callbackResp.resp.statusCode == 302,
               let callbackLocation = callbackResp.resp.value(forHTTPHeaderField: "Location"),
-              !callbackLocation.isEmpty else { return nil }
+              !callbackLocation.isEmpty else {
+            lastLoginError = "SAML 回调返回 HTTP \(callbackResp.resp.statusCode)，未跳转授权页"
+            return nil
+        }
 
         // Step 6：获取授权确认页面
         let authorizePageURLString = resolveURL(base: samlActionURL, relative: wahooDecodeHtmlEntities(callbackLocation))
         guard let authorizePageURL = URL(string: authorizePageURLString) else { return nil }
         let authorizePage: (data: Data, resp: HTTPURLResponse)
         do {
-            authorizePage = try await rawRequest(session: noRedirectSession, url: authorizePageURL, method: "GET", headers: [
+            authorizePage = try await rawRequest(session: sessions.noRedirect, url: authorizePageURL, method: "GET", headers: [
                 "User-Agent": Self.browserUA,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
             ])
         } catch {
+            lastLoginError = "授权确认页请求失败：\(error.localizedDescription)"
             return nil
         }
-        guard authorizePage.resp.statusCode == 200 else { return nil }
+        guard authorizePage.resp.statusCode == 200 else {
+            lastLoginError = "授权确认页返回 HTTP \(authorizePage.resp.statusCode)"
+            return nil
+        }
         let authorizeHtml = String(data: authorizePage.data, encoding: .utf8) ?? ""
 
         // Step 7：找 Authorize 表单（commit=Authorize/授权/Allow/同意，排除 Cancel/取消/Deny/拒绝）
@@ -482,7 +548,10 @@ private final class WahooEngine {
                 || commit.equalsIgnoreCase("Deny") || commit == "拒绝"
             if hasAuthorize, !isCancel { authorizeForm = form; break }
         }
-        guard let authorizeForm else { return nil }
+        guard let authorizeForm else {
+            lastLoginError = "未找到 Wahoo 授权确认表单（页面：\(wahooPageTitle(authorizeHtml))）"
+            return nil
+        }
         let authorizeAction = resolveURL(base: authorizePageURL, relative: wahooDecodeHtmlEntities(authorizeForm.action))
         var authorizeFields: [(String, String)] = []
         for input in authorizeForm.inputs where input.type != "checkbox" && input.type != "submit" {
@@ -491,18 +560,23 @@ private final class WahooEngine {
         if !authorizeFields.contains(where: { $0.0 == "commit" }) {
             authorizeFields.append(("commit", "Authorize"))
         }
+        authorizeFields = wahooDedupeFields(authorizeFields)
         guard let authorizeActionURL = URL(string: authorizeAction) else { return nil }
 
         // Step 8：提交 Authorize 表单，期望 302，Location 里带 code=
         let finalResp: (data: Data, resp: HTTPURLResponse)
         do {
-            finalResp = try await postFormNoRedirect(url: authorizeActionURL, fields: authorizeFields)
+            finalResp = try await postFormNoRedirect(url: authorizeActionURL, fields: authorizeFields, session: sessions.noRedirect)
         } catch {
+            lastLoginError = "提交授权确认失败：\(error.localizedDescription)"
             return nil
         }
         guard finalResp.resp.statusCode == 302,
               let finalLocation = finalResp.resp.value(forHTTPHeaderField: "Location"),
-              finalLocation.contains("code=") else { return nil }
+              finalLocation.contains("code=") else {
+            lastLoginError = "授权确认返回 HTTP \(finalResp.resp.statusCode)，未返回授权码"
+            return nil
+        }
         guard let code = finalLocation.components(separatedBy: "code=").last?.components(separatedBy: "&").first,
               !code.isEmpty else { return nil }
 
@@ -516,9 +590,9 @@ private final class WahooEngine {
         return pair
     }
 
-    private func postFormNoRedirect(url: URL, fields: [(String, String)]) async throws -> (data: Data, resp: HTTPURLResponse) {
+    private func postFormNoRedirect(url: URL, fields: [(String, String)], session: URLSession) async throws -> (data: Data, resp: HTTPURLResponse) {
         try await rawRequest(
-            session: noRedirectSession, url: url, method: "POST",
+            session: session, url: url, method: "POST",
             headers: [
                 "User-Agent": Self.browserUA,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
