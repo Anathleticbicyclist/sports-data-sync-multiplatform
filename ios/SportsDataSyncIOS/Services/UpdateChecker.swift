@@ -10,7 +10,7 @@
 //   没有 .ipa 文件（SportsDataSyncIOS-unsigned.ipa）；只有真有新 IPA 才弹
 //   “发现新版本”。拿不到附件信息（断网、接口失败、assets 为空）时宁可不弹，
 //   不要误弹；手动检查时给一句明确说明，不弹假的更新提示。
-// - 当前版本读 App 自身的 CFBundleShortVersionString（Info.plist 里是 9.6.9），没读到才 fallback 到 "9.6.9"。
+// - 当前版本读 App 自身的 CFBundleShortVersionString（Info.plist 里是 9.8.0），没读到才 fallback 到 "9.8.0"。
 // - 弹窗由 ContentView 统一弹（.alert(item:)），AboutView 的按钮和 App 启动时的静默检查都调同一个 store。
 
 import Foundation
@@ -41,9 +41,9 @@ final class UpdateCheckerStore: ObservableObject {
     private static let notifyKey = "update_check.last_notify"
     private static let notifyInterval: TimeInterval = 24 * 3600 // 24 小时内不重复打扰
 
-    /// 当前版本（读 Info.plist，读不到 fallback 到 9.6.9）。
+    /// 当前版本（读 Info.plist，读不到 fallback 到 9.8.0）。
     static var currentVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "9.6.9"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "9.8.0"
     }
 
     /// 版本号比较：支持 "7.7.10" > "7.7.9"；返回 1 / 0 / -1。
