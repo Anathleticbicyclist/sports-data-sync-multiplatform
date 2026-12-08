@@ -3526,7 +3526,7 @@
 
     move-result v9
 
-    if-eqz v9, :cond_56
+    if-eqz v9, :cond_58
 
     invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3552,7 +3552,7 @@
 
     move-result v10
 
-    if-eqz v10, :cond_55
+    if-eqz v10, :cond_57
 
     .line 1539
     move-object v10, v1
@@ -7558,23 +7558,23 @@
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->KEEP:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :ck_relog
+    if-eq v7, v0, :cond_55
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->MYWHOOSH:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :ck_relog
+    if-eq v7, v0, :cond_55
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->ZEPP:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :ck_relog
+    if-eq v7, v0, :cond_55
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->KOMOT:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :ck_relog
+    if-eq v7, v0, :cond_55
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->INTERVALS_ICU:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :ck_icu
+    if-eq v7, v0, :cond_54
 
     .line 1638
     iget v0, v5, Lkotlin/jvm/internal/Ref$IntRef;->element:I
@@ -7591,20 +7591,20 @@
     .line 1640
     sget-object v0, Lcom/jichi/ob/model/DataSource;->WAHOO:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :cond_54
+    if-eq v7, v0, :cond_56
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->COROS_CN:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :cond_54
+    if-eq v7, v0, :cond_56
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->COROS_INT:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :cond_54
+    if-eq v7, v0, :cond_56
 
     .line 1641
     sget-object v0, Lcom/jichi/ob/model/DataSource;->GARMIN_COM:Lcom/jichi/ob/model/DataSource;
 
-    if-eq v7, v0, :cond_54
+    if-eq v7, v0, :cond_56
 
     sget-object v0, Lcom/jichi/ob/model/DataSource;->GARMIN_CN:Lcom/jichi/ob/model/DataSource;
 
@@ -7640,18 +7640,18 @@
 
     goto :goto_69
 
-    :ck_icu
+    :cond_54
     const/4 v11, 0x0
 
     iget-object v3, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->this$0:Lcom/jichi/ob/MainActivity;
 
-    const-string/jumbo v2, "\uD83D\uDD11 Intervals.icu \u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u4fdd\u7559 API Key\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
+    const-string/jumbo v2, "\ud83d\udd11 Intervals.icu \u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u4fdd\u7559 API Key\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
 
     invoke-static {v3, v2}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
     goto :goto_69
 
-    :ck_relog
+    :cond_55
     const/4 v11, 0x0
 
     iget-object v3, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->this$0:Lcom/jichi/ob/MainActivity;
@@ -7662,14 +7662,14 @@
 
     invoke-virtual {v0, v7}, Lcom/jichi/ob/util/PrefsManager;->markReloginFail(Lcom/jichi/ob/model/DataSource;)V
 
-    const-string/jumbo v2, "\u672C\u6B21\u81EA\u52A8\u91CD\u767B\u5931\u8D25\uFF0C\u5DF2\u4FDD\u7559\u8D26\u53F7\u5BC6\u7801\u4E0E\u0074\u006F\u006B\u0065\u006E\uFF0C\u4E0B\u6B21\u542F\u52A8\u7EE7\u7EED\u91CD\u8BD5"
+    const-string/jumbo v2, "\u672c\u6b21\u81ea\u52a8\u91cd\u767b\u5931\u8d25\uff0c\u5df2\u4fdd\u7559\u8d26\u53f7\u5bc6\u7801\u4e0etoken\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
 
     invoke-static {v3, v2}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
     goto :goto_69
 
     .line 1647
-    :cond_54
+    :cond_56
     :goto_68
     iget-object v0, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->this$0:Lcom/jichi/ob/MainActivity;
 
@@ -7699,7 +7699,7 @@
     :goto_6a
     const/16 v15, 0x15
 
-    :cond_55
+    :cond_57
     const/16 v18, 0x2
 
     const/16 v22, 0x4
@@ -7714,7 +7714,7 @@
     goto/16 :goto_1
 
     .line 1654
-    :cond_56
+    :cond_58
     iget-object v2, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->this$0:Lcom/jichi/ob/MainActivity;
 
     iget-object v3, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->$onDone:Lkotlin/jvm/functions/Function3;
@@ -7745,8 +7745,6 @@
     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
 
     return-object v0
-
-    nop
 
     :pswitch_data_0
     .packed-switch 0x0

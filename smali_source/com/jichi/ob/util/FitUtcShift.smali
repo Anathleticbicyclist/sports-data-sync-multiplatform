@@ -54,6 +54,8 @@
 
     return-void
 
+    nop
+
     :array_0
     .array-data 4
         0x0

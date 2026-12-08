@@ -1571,7 +1571,7 @@
     .line 249
     new-instance v10, Lkotlin/text/Regex;
 
-    const-string v13, "(\\d{4})(\\d{2})(\\d{2})[_](\\d{2})(\\d{2})(\\d{2})"
+    const-string v13, "(\\d{4})-?(\\d{2})-?(\\d{2})_(\\d{2})(\\d{2})(\\d{2})"
 
     invoke-direct {v10, v13}, Lkotlin/text/Regex;-><init>(Ljava/lang/String;)V
 
@@ -1832,7 +1832,7 @@
     .line 260
     new-instance v26, Lcom/jichi/ob/model/ActivityRecord;
 
-    const/16 v37, 0x0
+    move-object/from16 v37, v8
 
     const/16 v38, 0x100
 

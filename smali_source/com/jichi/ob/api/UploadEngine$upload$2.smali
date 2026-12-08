@@ -1911,7 +1911,7 @@
 
     move-result-object v0
 
-    const-string/jumbo v3, "\u4e0a\u4f20\u529f\u80fd\u5f00\u53d1\u4e2d"
+    const-string/jumbo v3, "\u6682\u4e0d\u652f\u6301\u4e0a\u4f20"
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -3357,10 +3357,9 @@
     :goto_19
     check-cast v0, Lcom/jichi/ob/api/UploadEngine$UploadResult;
 
-    # v9.7.0 修复：Outbase 上传完直接返回自己的结果，不再顺序落入 Strava 分支
     goto :goto_1a
 
-    :pswitch_strava
+    :pswitch_23
     iget-object v0, v1, Lcom/jichi/ob/api/UploadEngine$upload$2;->this$0:Lcom/jichi/ob/api/UploadEngine;
 
     move-object/from16 v17, v0
@@ -3378,6 +3377,7 @@
     move-result-object v0
 
     goto :goto_1a
+
     :goto_1a
     return-object v0
 
@@ -3422,6 +3422,6 @@
         :pswitch_12
         :pswitch_11
         :pswitch_21
-        :pswitch_strava
+        :pswitch_23
     .end packed-switch
 .end method

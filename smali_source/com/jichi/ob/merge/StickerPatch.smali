@@ -13,13 +13,13 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 0
+    .locals 0
 
     return-void
 .end method
 
 .method private constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 10
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -28,7 +28,7 @@
 .end method
 
 .method public static clear()V
-    .registers 2
+    .locals 2
 
     const-wide/16 v0, 0x0
 
@@ -47,7 +47,7 @@
 .end method
 
 .method public static getDurSec()J
-    .registers 2
+    .locals 2
 
     .line 34
     sget-wide v0, Lcom/jichi/ob/merge/StickerPatch;->sDur:J
@@ -56,9 +56,9 @@
 .end method
 
 .method public static patch(Lcom/jichi/ob/merge/StickerCore$TrackStats;)Lcom/jichi/ob/merge/StickerCore$TrackStats;
-    .registers 17
+    .locals 16
 
-    if-eqz p0, :cond_39
+    if-eqz p0, :cond_1
 
     .line 38
     sget-wide v3, Lcom/jichi/ob/merge/StickerPatch;->sDur:J
@@ -67,12 +67,12 @@
 
     cmp-long v0, v3, v0
 
-    if-gtz v0, :cond_b
+    if-gtz v0, :cond_0
 
-    goto :goto_39
+    goto :goto_0
 
     .line 41
-    :cond_b
+    :cond_0
     sget-wide v0, Lcom/jichi/ob/merge/StickerPatch;->sDistM:D
 
     const-wide v5, 0x408f400000000000L    # 1000.0
@@ -121,20 +121,20 @@
 
     return-object v0
 
-    :cond_39
-    :goto_39
+    :cond_1
+    :goto_0
     return-object p0
 .end method
 
 .method public static setFromMetrics(Lcom/jichi/ob/merge/MergeMetrics;)V
-    .registers 7
+    .locals 6
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_0
 
     return-void
 
     .line 17
-    :cond_3
+    :cond_0
     invoke-virtual {p0}, Lcom/jichi/ob/merge/MergeMetrics;->getTotalTimerSec()J
 
     move-result-wide v0
@@ -148,12 +148,12 @@
 
     cmp-long p0, v0, v4
 
-    if-gtz p0, :cond_12
+    if-gtz p0, :cond_1
 
     return-void
 
     .line 22
-    :cond_12
+    :cond_1
     sput-wide v0, Lcom/jichi/ob/merge/StickerPatch;->sDur:J
 
     .line 23

@@ -196,7 +196,7 @@
     .line 284
     iget v0, p0, Lcom/jichi/ob/api/IgpsportApi$downloadFitFile$2;->label:I
 
-    if-nez v0, :cond_b
+    if-nez v0, :cond_c
 
     invoke-static {p1}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
@@ -346,13 +346,13 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_a
+    if-eqz p1, :cond_b
 
     invoke-virtual {p1}, Lokhttp3/ResponseBody;->string()Ljava/lang/String;
 
     move-result-object p1
 
-    if-eqz p1, :cond_a
+    if-eqz p1, :cond_b
 
     .line 294
     new-instance v1, Lorg/json/JSONObject;
@@ -425,7 +425,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_9
+    if-eqz v1, :cond_a
 
     .line 303
     :goto_3
@@ -460,16 +460,16 @@
 
     iget-boolean v4, p0, Lcom/jichi/ob/api/IgpsportApi$downloadFitFile$2;->$intl:Z
 
-    if-eqz v4, :cond_ref_cn
+    if-eqz v4, :cond_5
 
     const-string v2, "https://app.igpsport.com/"
 
-    goto :goto_ref
+    goto :goto_4
 
-    :cond_ref_cn
+    :cond_5
     const-string v2, "https://app.igpsport.cn/"
 
-    :goto_ref
+    :goto_4
     invoke-virtual {p1, v1, v2}, Lokhttp3/Request$Builder;->addHeader(Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request$Builder;
 
     move-result-object p1
@@ -503,13 +503,13 @@
 
     move-result-object v1
 
-    if-eqz v1, :cond_8
+    if-eqz v1, :cond_9
 
     invoke-virtual {v1}, Lokhttp3/ResponseBody;->bytes()[B
 
     move-result-object v1
 
-    if-eqz v1, :cond_8
+    if-eqz v1, :cond_9
 
     .line 310
     invoke-virtual {p1}, Lokhttp3/Response;->code()I
@@ -518,7 +518,7 @@
 
     const/16 v3, 0xc8
 
-    if-ne v2, v3, :cond_7
+    if-ne v2, v3, :cond_8
 
     .line 311
     array-length p1, v1
@@ -527,7 +527,7 @@
 
     const-string v3, "IgpsportApi"
 
-    if-lt p1, v2, :cond_5
+    if-lt p1, v2, :cond_6
 
     const/16 p1, 0x8
 
@@ -535,7 +535,7 @@
 
     const/16 v2, 0x2e
 
-    if-ne p1, v2, :cond_5
+    if-ne p1, v2, :cond_6
 
     const/16 p1, 0x9
 
@@ -543,10 +543,10 @@
 
     const/16 v2, 0x46
 
-    if-eq p1, v2, :cond_6
+    if-eq p1, v2, :cond_7
 
     .line 312
-    :cond_5
+    :cond_6
     array-length p1, v1
 
     new-instance v2, Ljava/lang/StringBuilder;
@@ -570,7 +570,7 @@
     invoke-static {v3, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 314
-    :cond_6
+    :cond_7
     array-length p1, v1
 
     iget-object v2, p0, Lcom/jichi/ob/api/IgpsportApi$downloadFitFile$2;->$rideId:Ljava/lang/String;
@@ -608,7 +608,7 @@
     return-object v1
 
     .line 310
-    :cond_7
+    :cond_8
     new-instance v0, Ljava/lang/Exception;
 
     invoke-virtual {p1}, Lokhttp3/Response;->code()I
@@ -634,7 +634,7 @@
     throw v0
 
     .line 309
-    :cond_8
+    :cond_9
     new-instance p1, Ljava/lang/Exception;
 
     const-string v0, "FIT\u4e0b\u8f7d\u7a7a\u54cd\u5e94"
@@ -644,7 +644,7 @@
     throw p1
 
     .line 300
-    :cond_9
+    :cond_a
     new-instance p1, Ljava/lang/Exception;
 
     iget-object v1, p0, Lcom/jichi/ob/api/IgpsportApi$downloadFitFile$2;->$rideId:Ljava/lang/String;
@@ -672,7 +672,7 @@
     throw p1
 
     .line 293
-    :cond_a
+    :cond_b
     new-instance p1, Ljava/lang/Exception;
 
     const-string/jumbo v0, "\u4e0b\u8f7dURL\u7a7a\u54cd\u5e94"
@@ -682,7 +682,7 @@
     throw p1
 
     .line 284
-    :cond_b
+    :cond_c
     new-instance p1, Ljava/lang/IllegalStateException;
 
     const-string v0, "call to \'resume\' before \'invoke\' with coroutine"

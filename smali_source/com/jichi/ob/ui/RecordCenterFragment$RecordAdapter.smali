@@ -1010,14 +1010,11 @@
     :goto_0
     instance-of v1, p2, Lcom/jichi/ob/MainActivity;
 
-    if-eqz v1, :cond_3
+    if-eqz v1, :cond_6
 
     move-object v0, p2
 
     check-cast v0, Lcom/jichi/ob/MainActivity;
-
-    :cond_3
-    if-eqz v0, :cond_6
 
     .line 619
     sget-object p2, Lcom/jichi/ob/model/DataSource;->Companion:Lcom/jichi/ob/model/DataSource$Companion;

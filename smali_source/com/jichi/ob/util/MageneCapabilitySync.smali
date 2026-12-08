@@ -283,7 +283,7 @@
     invoke-virtual {v2, p0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 95
-    const-string p0, "{}"
+    const-string/jumbo p0, "{}"
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
@@ -482,7 +482,7 @@
     .line 124
     :cond_7
     :try_start_7
-    const-string v0, "sync"
+    const-string/jumbo v0, "sync"
 
     invoke-virtual {p0, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 

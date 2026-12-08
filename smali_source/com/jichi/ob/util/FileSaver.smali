@@ -547,6 +547,10 @@
 
     invoke-static {p3, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
+    invoke-static {p2}, Lcom/jichi/ob/util/FileNameGenerator;->brandSuffix(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p2
+
     .line 29
     :try_start_0
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I

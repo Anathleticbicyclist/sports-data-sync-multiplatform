@@ -178,7 +178,7 @@
 
 # virtual methods
 .method public final shiftForIgpsport([BJ)[B
-    .locals 10
+    .locals 12
 
     const-string v0, "fitData"
 
@@ -215,20 +215,9 @@
     goto/16 :goto_1
 
     :cond_0
-    const-wide/16 v1, 0x3e8
+    const v10, 0x12cff780
 
-    .line 32
-    div-long/2addr p2, v1
-
-    const-wide/32 v1, 0x259d4c00
-
-    sub-long/2addr p2, v1
-
-    long-to-int p2, p2
-
-    const p3, 0x15180
-
-    add-int/2addr p3, p2
+    const v11, 0x4b3d3b00
 
     .line 36
     new-instance v1, Ljava/lang/StringBuilder;
@@ -237,7 +226,7 @@
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -247,7 +236,7 @@
 
     move-result-object v1
 
-    invoke-virtual {v1, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v11}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -298,7 +287,7 @@
 
     and-int/lit16 v7, v7, 0xff
 
-    shl-int/2addr v7, v0
+    shl-int/lit8 v7, v7, 0x8
 
     or-int/2addr v5, v7
 
@@ -324,9 +313,9 @@
 
     or-int/2addr v5, v9
 
-    if-gt p2, v5, :cond_1
+    if-gt v10, v5, :cond_1
 
-    if-gt v5, p3, :cond_1
+    if-gt v5, v11, :cond_1
 
     add-int/lit16 v5, v5, 0x7080
 
@@ -446,7 +435,7 @@
 .end method
 
 .method public final shiftForIgpsportMinus([BJ)[B
-    .locals 10
+    .locals 12
 
     const-string v0, "fitData"
 
@@ -481,19 +470,9 @@
     goto/16 :goto_1
 
     :cond_0
-    const-wide/16 v1, 0x3e8
+    const v10, 0x12cff780
 
-    div-long/2addr p2, v1
-
-    const-wide/32 v1, 0x259d4c00
-
-    sub-long/2addr p2, v1
-
-    long-to-int p2, p2
-
-    const p3, 0x15180
-
-    add-int/2addr p3, p2
+    const v11, 0x4b3d3b00
 
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -501,7 +480,7 @@
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -511,7 +490,7 @@
 
     move-result-object v1
 
-    invoke-virtual {v1, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v11}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -558,7 +537,7 @@
 
     and-int/lit16 v7, v7, 0xff
 
-    shl-int/2addr v7, v0
+    shl-int/lit8 v7, v7, 0x8
 
     or-int/2addr v5, v7
 
@@ -582,9 +561,9 @@
 
     or-int/2addr v5, v9
 
-    if-gt p2, v5, :cond_1
+    if-gt v10, v5, :cond_1
 
-    if-gt v5, p3, :cond_1
+    if-gt v5, v11, :cond_1
 
     add-int/lit16 v5, v5, -0x7080
 

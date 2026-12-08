@@ -145,7 +145,7 @@
 
     .line 1437
     :cond_1
-    const-string/jumbo p0, "\uD83D\uDD11 Intervals.icu \u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u4fdd\u7559 API Key\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
+    const-string/jumbo p0, "\ud83d\udd11 Intervals.icu \u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u4fdd\u7559 API Key\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
 
     invoke-static {p1, p0}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
@@ -155,7 +155,7 @@
 
     move-result-object p0
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_2
 
     const-string p0, "loginFragment"
 
@@ -163,7 +163,7 @@
 
     move-object p0, v1
 
-    :cond_3
+    :cond_2
     invoke-virtual {p0}, Lcom/jichi/ob/ui/LoginFragment;->updateStatus()V
 
     .line 1441
@@ -172,7 +172,7 @@
 
     move-result-object p0
 
-    if-nez p0, :cond_4
+    if-nez p0, :cond_3
 
     const-string/jumbo p0, "settingsFragment"
 
@@ -180,7 +180,7 @@
 
     goto :goto_1
 
-    :cond_4
+    :cond_3
     move-object v1, p0
 
     :goto_1

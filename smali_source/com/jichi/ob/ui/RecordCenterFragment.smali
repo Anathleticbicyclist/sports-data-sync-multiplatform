@@ -1854,7 +1854,7 @@
 .end method
 
 .method public onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V
-    .locals 1
+    .locals 4
 
     const-string/jumbo v0, "view"
 
@@ -1895,6 +1895,16 @@
     check-cast p2, Landroid/widget/TextView;
 
     iput-object p2, p0, Lcom/jichi/ob/ui/RecordCenterFragment;->tvStat:Landroid/widget/TextView;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {p2, v1}, Landroid/widget/TextView;->setClickable(Z)V
+
+    new-instance v1, Lcom/jichi/ob/util/StatsClickHandler;
+
+    invoke-direct {v1}, Lcom/jichi/ob/util/StatsClickHandler;-><init>()V
+
+    invoke-virtual {p2, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 131
     sget p2, Lcom/jichi/ob/R$id;->dateChips:I
@@ -2165,6 +2175,20 @@
 
     .line 192
     invoke-virtual {p0}, Lcom/jichi/ob/ui/RecordCenterFragment;->reload()V
+
+    iget-object v1, p0, Lcom/jichi/ob/ui/RecordCenterFragment;->tvStat:Landroid/widget/TextView;
+
+    const-string/jumbo v2, "\ud83d\udcca \u70b9\u51fb\u67e5\u770b\u7edf\u8ba1\u56fe\u8868  \u203a"
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const v2, -0x3b3fe
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setBackgroundColor(I)V
+
+    const v2, -0x1
+
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setTextColor(I)V
 
     return-void
 .end method

@@ -522,7 +522,7 @@
 .end method
 
 .method private final mergeSegments(Ljava/util/List;I)Lcom/jichi/ob/merge/TrackMerger$MergedResult;
-    .locals 50
+    .locals 56
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -537,6 +537,17 @@
     move-object/from16 v0, p1
 
     check-cast v0, Ljava/lang/Iterable;
+
+    # 合并计数初始化：v53=输入点总数，v54=输入段数
+    const v53, 0x0
+
+    move-object/from16 v4, p1
+
+    invoke-interface {v4}, Ljava/util/List;->size()I
+
+    move-result v4
+
+    move/from16 v54, v4
 
     .line 291
     new-instance v1, Ljava/util/ArrayList;
@@ -571,13 +582,18 @@
 
     move-result-object v3
 
-    check-cast v3, Ljava/util/Collection;
+    # 空段与单点段一并过滤（size < 2），并把点数累加进 v53
+    invoke-interface {v3}, Ljava/util/List;->size()I
 
-    invoke-interface {v3}, Ljava/util/Collection;->isEmpty()Z
+    move-result v4
 
-    move-result v3
+    move/from16 v55, v4
 
-    if-nez v3, :cond_0
+    add-int v53, v53, v55
+
+    const/4 v3, 0x2
+
+    if-ge v4, v3, :cond_0
 
     .line 292
     invoke-interface {v1, v2}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
@@ -783,9 +799,7 @@
 
     move-result-wide v21
 
-
     move-wide/from16 v18, v15
-
 
     .line 114
     invoke-virtual/range {v20 .. v20}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getTs()J
@@ -1500,6 +1514,57 @@
 
     .line 186
     invoke-direct/range {v3 .. v24}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;-><init>(Ljava/util/List;ILjava/lang/String;JJJDDDIIIIII)V
+
+    # 合并计数日志（只观测，不改行为）：in=输入点, out=输出点, drop=丢弃, segs=输入段->输出段
+    move/from16 v7, v53
+
+    move/from16 v8, v23
+
+    move/from16 v9, v54
+
+    move/from16 v10, v24
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    const-string v5, "merge in="
+
+    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v5, " out="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v5, " drop="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sub-int v6, v7, v8
+
+    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v5, " segs="
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v5, "->"
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v5, "OBMERGE"
+
+    invoke-static {v5, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 
     return-object v3
 

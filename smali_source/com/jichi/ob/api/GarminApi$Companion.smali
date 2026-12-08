@@ -501,16 +501,6 @@
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 195
-    invoke-virtual {p0}, Lcom/jichi/ob/api/GarminApi$Companion;->getEnableDebugLogs()Z
-
-    move-result v0
-
-    if-nez v0, :cond_0
-
-    return-void
-
-    .line 196
-    :cond_0
     new-instance v0, Ljava/text/SimpleDateFormat;
 
     const-string v1, "HH:mm:ss"
@@ -584,7 +574,7 @@
 
     const/16 v2, 0xc8
 
-    if-le v0, v2, :cond_1
+    if-le v0, v2, :cond_0
 
     sget-object v0, Lcom/jichi/ob/api/GarminApi;->Companion:Lcom/jichi/ob/api/GarminApi$Companion;
 
@@ -597,7 +587,7 @@
     invoke-interface {v0, v2}, Ljava/util/List;->remove(I)Ljava/lang/Object;
 
     .line 201
-    :cond_1
+    :cond_0
     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0

@@ -497,7 +497,7 @@
     :cond_5
     new-instance v0, Lkotlin/text/Regex;
 
-    const-string v9, "^(\\d{4})(\\d{2})(\\d{2})$"
+    const-string v9, "^(\\d{4})[.\\-/](\\d{1,2})[.\\-/](\\d{1,2})$"
 
     invoke-direct {v0, v9}, Lkotlin/text/Regex;-><init>(Ljava/lang/String;)V
 

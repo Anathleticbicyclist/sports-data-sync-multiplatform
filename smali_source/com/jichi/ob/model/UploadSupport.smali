@@ -493,7 +493,7 @@
 
     const/16 v1, 0x16
 
-    const-string/jumbo v2, "\u5b98\u65b9\u4e0a\u4f20API(\u9700\u81ea\u586b\u5f00\u53d1\u8005\u51ed\u8bc1)"
+    const-string/jumbo v2, "\u7f51\u9875\u7248\u4e0a\u4f20(\u9700\u7f51\u9875\u767b\u5f55)"
 
     const-string v5, "STRAVA"
 

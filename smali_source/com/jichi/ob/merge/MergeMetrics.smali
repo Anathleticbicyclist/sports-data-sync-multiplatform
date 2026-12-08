@@ -40,7 +40,7 @@
 
 # direct methods
 .method public constructor <init>(JJIDDJI[JLjava/util/HashMap;[J[D[J)V
-    .registers 21
+    .locals 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(JJIDDJI[J",
@@ -122,7 +122,7 @@
 
 # virtual methods
 .method public getCalories()I
-    .registers 2
+    .locals 1
 
     .line 61
     iget v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->calories:I
@@ -131,7 +131,7 @@
 .end method
 
 .method public getDayLapCount()I
-    .registers 2
+    .locals 1
 
     .line 77
     iget v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->dayLapCount:I
@@ -140,7 +140,7 @@
 .end method
 
 .method public getDayStartTimes()[J
-    .registers 2
+    .locals 1
 
     .line 81
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->dayStartTimes:[J
@@ -149,7 +149,7 @@
 .end method
 
 .method public getEndSec()J
-    .registers 3
+    .locals 2
 
     .line 73
     iget-wide v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->endSec:J
@@ -158,7 +158,7 @@
 .end method
 
 .method public getMaxSpeedMps()D
-    .registers 3
+    .locals 2
 
     .line 65
     iget-wide v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->maxSpeedMps:D
@@ -167,7 +167,7 @@
 .end method
 
 .method public getSegDistM()[D
-    .registers 2
+    .locals 1
 
     .line 93
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->segDistM:[D
@@ -176,7 +176,7 @@
 .end method
 
 .method public getSegStartSec()[J
-    .registers 2
+    .locals 1
 
     .line 89
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->segStartSec:[J
@@ -185,7 +185,7 @@
 .end method
 
 .method public getSegTimerSec()[J
-    .registers 2
+    .locals 1
 
     .line 97
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->segTimerSec:[J
@@ -194,7 +194,7 @@
 .end method
 
 .method public getSpeedByTs()Ljava/util/HashMap;
-    .registers 2
+    .locals 1
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()",
@@ -212,7 +212,7 @@
 .end method
 
 .method public getTotalDistanceM()D
-    .registers 3
+    .locals 2
 
     .line 69
     iget-wide v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->totalDistanceM:D
@@ -221,7 +221,7 @@
 .end method
 
 .method public getTotalElapsedSec()J
-    .registers 3
+    .locals 2
 
     .line 53
     iget-wide v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->totalElapsedSec:J
@@ -230,7 +230,7 @@
 .end method
 
 .method public getTotalTimerSec()J
-    .registers 3
+    .locals 2
 
     .line 57
     iget-wide v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->totalTimerSec:J
@@ -239,31 +239,31 @@
 .end method
 
 .method public offsetBefore(I)D
-    .registers 8
+    .locals 6
 
     .line 102
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->segDistM:[D
 
     const-wide/16 v1, 0x0
 
-    if-eqz v0, :cond_17
+    if-eqz v0, :cond_1
 
-    if-gtz p1, :cond_9
+    if-gtz p1, :cond_0
 
-    goto :goto_17
+    goto :goto_1
 
-    :cond_9
+    :cond_0
     const/4 v0, 0x0
 
-    :goto_a
-    if-ge v0, p1, :cond_17
+    :goto_0
+    if-ge v0, p1, :cond_1
 
     .line 106
     iget-object v3, p0, Lcom/jichi/ob/merge/MergeMetrics;->segDistM:[D
 
     array-length v4, v3
 
-    if-ge v0, v4, :cond_17
+    if-ge v0, v4, :cond_1
 
     .line 107
     aget-wide v4, v3, v0
@@ -272,41 +272,41 @@
 
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_a
+    goto :goto_0
 
-    :cond_17
-    :goto_17
+    :cond_1
+    :goto_1
     return-wide v1
 .end method
 
 .method public segIndexOf(J)I
-    .registers 11
+    .locals 8
 
     .line 114
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->segStartSec:[J
 
     const/4 v1, -0x1
 
-    if-eqz v0, :cond_25
+    if-eqz v0, :cond_4
 
     array-length v0, v0
 
-    if-nez v0, :cond_9
+    if-nez v0, :cond_0
 
-    goto :goto_25
+    goto :goto_2
 
-    :cond_9
+    :cond_0
     const/4 v0, 0x0
 
     move v2, v0
 
     .line 118
-    :goto_b
+    :goto_0
     iget-object v3, p0, Lcom/jichi/ob/merge/MergeMetrics;->segStartSec:[J
 
     array-length v4, v3
 
-    if-ge v2, v4, :cond_20
+    if-ge v2, v4, :cond_2
 
     .line 119
     aget-wide v4, v3, v2
@@ -315,49 +315,49 @@
 
     cmp-long v3, v4, v6
 
-    if-lez v3, :cond_1d
+    if-lez v3, :cond_1
 
     cmp-long v3, v4, p1
 
-    if-gtz v3, :cond_1d
+    if-gtz v3, :cond_1
 
     move v1, v2
 
-    :cond_1d
+    :cond_1
     add-int/lit8 v2, v2, 0x1
 
-    goto :goto_b
+    goto :goto_0
 
-    :cond_20
-    if-gez v1, :cond_23
+    :cond_2
+    if-gez v1, :cond_3
 
-    goto :goto_24
+    goto :goto_1
 
-    :cond_23
+    :cond_3
     move v0, v1
 
-    :goto_24
+    :goto_1
     return v0
 
-    :cond_25
-    :goto_25
+    :cond_4
+    :goto_2
     return v1
 .end method
 
 .method public speedAt(J)Ljava/lang/Float;
-    .registers 4
+    .locals 1
 
     .line 132
     iget-object v0, p0, Lcom/jichi/ob/merge/MergeMetrics;->speedByTs:Ljava/util/HashMap;
 
-    if-nez v0, :cond_6
+    if-nez v0, :cond_0
 
     const/4 p1, 0x0
 
     return-object p1
 
     .line 135
-    :cond_6
+    :cond_0
     invoke-static {p1, p2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
 
     move-result-object p1

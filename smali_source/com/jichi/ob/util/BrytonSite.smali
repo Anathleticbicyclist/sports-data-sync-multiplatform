@@ -18,6 +18,18 @@
     return-void
 .end method
 
+.method public static activitiesUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/activities"
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
 .method public static altBase()Ljava/lang/String;
     .locals 1
 
@@ -33,6 +45,78 @@
 
     :cond_0
     const-string v0, "https://www.brytonsport.com"
+
+    return-object v0
+.end method
+
+.method public static apiActivitiesListUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api/activity/list?page="
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static apiActivityByIdUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api/activity?id="
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static apiActivityUploadUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api/activity/upload"
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static apiActivityUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api/activity/"
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static apiBaseUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api"
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static apiUsersMeUrl()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "/api/users/me"
+
+    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
 
     return-object v0
 .end method
@@ -117,91 +201,6 @@
     return-object p0
 .end method
 
-.method public static apiBaseUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/api"
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static apiActivitiesListUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/api/activity/list?page="
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static apiActivityByIdUrl()Ljava/lang/String;
-    .locals 1
-
-    # 新站 FIT 下载：GET {base}/api/activity?id={activityId}
-    const-string v0, "/api/activity?id="
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static apiActivityUploadUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/api/activity/upload"
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static apiActivityUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/api/activity/"
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static apiUsersMeUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/api/users/me"
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
-.method public static activitiesUrl()Ljava/lang/String;
-    .locals 1
-
-    const-string v0, "/activities"
-
-    invoke-static {v0}, Lcom/jichi/ob/util/BrytonSite;->url(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
-.end method
-
 .method public static base()Ljava/lang/String;
     .locals 1
 
@@ -211,8 +210,6 @@
 
     if-eqz v0, :cond_0
 
-    # 国际站 Bryton Active 实际站点：www.brytonsport.com 仅剩旧静态页（/activities、/api 均 404），
-    # active.brytonsport.com 才提供 SPA + REST + SockJS/DDP
     const-string v0, "https://active.brytonsport.com"
 
     return-object v0
@@ -259,7 +256,6 @@
 .method public static extraCookieUrl()Ljava/lang/String;
     .locals 1
 
-    # 国际站登录态 cookie 位于 active.brytonsport.com；国内站 cookie 已由原有 URL 列表覆盖
     invoke-static {}, Lcom/jichi/ob/util/BrytonSite;->isInt()Z
 
     move-result v0
@@ -337,7 +333,6 @@
 
     if-eqz v0, :cond_0
 
-    # 片段匹配：www.brytonsport.com 与 active.brytonsport.com 都能命中
     const-string v0, "brytonsport.com"
 
     return-object v0
@@ -408,12 +403,12 @@
 
     if-eqz v0, :cond_0
 
-    const-string v0, "\u56fd\u9645\u7ad9"
+    const-string/jumbo v0, "\u56fd\u9645\u7ad9"
 
     return-object v0
 
     :cond_0
-    const-string v0, "\u56fd\u5185\u7ad9"
+    const-string/jumbo v0, "\u56fd\u5185\u7ad9"
 
     return-object v0
 .end method
@@ -421,7 +416,6 @@
 .method public static loginHomeUrl()Ljava/lang/String;
     .locals 1
 
-    # 国内站沿用 /home；国际站直接进 SPA 根路径（active.brytonsport.com 的 /home 路由未验证）
     invoke-static {}, Lcom/jichi/ob/util/BrytonSite;->isInt()Z
 
     move-result v0

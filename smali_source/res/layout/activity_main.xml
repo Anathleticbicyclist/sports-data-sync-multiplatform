@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/bg_light" android:fitsSystemWindows="true" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@id/toolbar" android:background="@color/bg_light" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="?actionBarSize" app:title="鸡翅幸哲迈进OB" app:titleCentered="true" app:titleTextAppearance="@style/TextAppearance.JichiOB.Toolbar" app:titleTextColor="@color/text_primary" />
+    <FrameLayout android:id="@id/fragmentContainer" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@id/bottomNav" android:background="@color/card_white" android:layout_width="fill_parent" android:layout_height="wrap_content" app:itemIconTint="@color/bottom_nav_selector" app:itemTextColor="@color/bottom_nav_selector" app:labelVisibilityMode="labeled" app:menu="@menu/bottom_nav_menu" />
+</LinearLayout>

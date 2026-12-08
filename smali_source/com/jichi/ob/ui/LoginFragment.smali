@@ -505,6 +505,7 @@
 
     .line 63
     const/4 v8, 0x5
+
     new-array v0, v8, [Lcom/jichi/ob/model/DataSource;
 
     sget-object v1, Lcom/jichi/ob/model/DataSource;->TWO_BULU:Lcom/jichi/ob/model/DataSource;

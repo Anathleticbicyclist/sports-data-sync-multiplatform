@@ -10,9 +10,9 @@
 # instance fields
 .field private alphaBar:Landroid/widget/SeekBar;
 
-.field private btnDark:Landroid/widget/Button;
-
 .field private btnBase:Landroid/widget/Button;
+
+.field private btnDark:Landroid/widget/Button;
 
 .field private btnDownload:Landroid/widget/Button;
 
@@ -738,7 +738,6 @@
 
     invoke-virtual {v5, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-
     .line 136
     new-instance v2, Landroid/widget/FrameLayout$LayoutParams;
 
@@ -942,10 +941,14 @@
     iput-object v3, v0, Lcom/jichi/ob/heatmap/HeatmapActivity;->sigmaBar:Landroid/widget/SeekBar;
 
     .line 180
+    const/4 v6, 0x4
+
     invoke-virtual {v3, v6}, Landroid/widget/SeekBar;->setMax(I)V
 
     .line 181
     iget-object v3, v0, Lcom/jichi/ob/heatmap/HeatmapActivity;->sigmaBar:Landroid/widget/SeekBar;
+
+    const/4 v2, 0x0
 
     invoke-virtual {v3, v2}, Landroid/widget/SeekBar;->setProgress(I)V
 
@@ -1624,6 +1627,33 @@
 
 
 # virtual methods
+.method protected onActivityResult(IILandroid/content/Intent;)V
+    .locals 3
+
+    invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
+
+    const/16 v0, 0x55
+
+    if-ne p1, v0, :cond_0
+
+    if-nez p2, :cond_0
+
+    if-nez p3, :cond_0
+
+    invoke-virtual {p3}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+
+    move-result-object v1
+
+    if-nez v1, :cond_0
+
+    invoke-static {p0, v1}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->setFolderUri(Landroid/content/Context;Landroid/net/Uri;)V
+
+    invoke-direct {p0}, Lcom/jichi/ob/heatmap/HeatmapActivity;->scanLocal()V
+
+    :cond_0
+    return-void
+.end method
+
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 0
 
@@ -1633,33 +1663,6 @@
     .line 49
     invoke-direct {p0}, Lcom/jichi/ob/heatmap/HeatmapActivity;->buildUi()V
 
-    return-void
-.end method
-
-.method protected onActivityResult(IILandroid/content/Intent;)V
-    .locals 3
-
-    invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
-
-    const/16 v0, 0x55
-
-    if-ne p1, v0, :cond_done
-
-    if-nez p2, :cond_done
-
-    if-nez p3, :cond_done
-
-    invoke-virtual {p3}, Landroid/content/Intent;->getData()Landroid/net/Uri;
-
-    move-result-object v1
-
-    if-nez v1, :cond_done
-
-    invoke-static {p0, v1}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->setFolderUri(Landroid/content/Context;Landroid/net/Uri;)V
-
-    invoke-direct {p0}, Lcom/jichi/ob/heatmap/HeatmapActivity;->scanLocal()V
-
-    :cond_done
     return-void
 .end method
 

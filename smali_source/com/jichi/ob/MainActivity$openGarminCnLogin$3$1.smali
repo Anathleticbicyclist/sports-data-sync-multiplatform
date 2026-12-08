@@ -170,11 +170,11 @@
 
     move-result-object v0
 
-    if-nez v0, :have_cookie
+    if-nez v0, :cond_2
 
     const-string v0, ""
 
-    :have_cookie
+    :cond_2
     invoke-virtual {p1, v0}, Lcom/jichi/ob/util/PrefsManager;->saveGarminCnCookie(Ljava/lang/String;)V
 
     .line 816
@@ -182,13 +182,13 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_2
+    if-nez p1, :cond_3
 
     invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     move-object p1, v2
 
-    :cond_2
+    :cond_3
     invoke-virtual {p1, p2, p3}, Lcom/jichi/ob/util/PrefsManager;->saveGarminCnCredentials(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 817
@@ -217,7 +217,7 @@
 
     move-result-object p0
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_4
 
     const-string p0, "loginFragment"
 
@@ -225,7 +225,7 @@
 
     goto :goto_0
 
-    :cond_3
+    :cond_4
     move-object v2, p0
 
     :goto_0

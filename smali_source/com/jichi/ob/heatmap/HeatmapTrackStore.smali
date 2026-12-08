@@ -17,7 +17,7 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 1
+    .locals 1
 
     .line 33
     const/4 v0, 0x0
@@ -34,7 +34,7 @@
 .end method
 
 .method private constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 37
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -44,7 +44,7 @@
 .end method
 
 .method private static addRaw(Ljava/io/File;Ljava/util/List;Ljava/util/Set;)V
-    .registers 5
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -59,41 +59,41 @@
     .end annotation
 
     .line 160
-    if-nez p0, :cond_3
+    if-nez p0, :cond_0
 
     .line 161
     return-void
 
     .line 165
-    :cond_3
-    :try_start_3
+    :cond_0
+    :try_start_0
     invoke-static {p0}, Lcom/jichi/ob/heatmap/TrackFileParser;->scanFiles(Ljava/io/File;)Ljava/util/List;
 
     move-result-object p0
-    :try_end_7
-    .catchall {:try_start_3 .. :try_end_7} :catchall_2c
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     .line 168
     nop
 
     .line 169
-    if-nez p0, :cond_b
+    if-nez p0, :cond_1
 
     .line 170
     return-void
 
     .line 172
-    :cond_b
+    :cond_1
     invoke-interface {p0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p0
 
-    :goto_f
+    :goto_0
     invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v0
 
-    if-eqz v0, :cond_2b
+    if-eqz v0, :cond_3
 
     invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -102,7 +102,7 @@
     check-cast v0, Ljava/io/File;
 
     .line 173
-    if-eqz v0, :cond_2a
+    if-eqz v0, :cond_2
 
     invoke-virtual {v0}, Ljava/io/File;->getName()Ljava/lang/String;
 
@@ -112,21 +112,21 @@
 
     move-result v1
 
-    if-eqz v1, :cond_2a
+    if-eqz v1, :cond_2
 
     .line 174
     invoke-interface {p1, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     .line 176
-    :cond_2a
-    goto :goto_f
+    :cond_2
+    goto :goto_0
 
     .line 177
-    :cond_2b
+    :cond_3
     return-void
 
     .line 166
-    :catchall_2c
+    :catchall_0
     move-exception p0
 
     .line 167
@@ -134,7 +134,7 @@
 .end method
 
 .method private static cacheDir(Landroid/content/Context;)Ljava/io/File;
-    .registers 3
+    .locals 2
 
     .line 188
     new-instance v0, Ljava/io/File;
@@ -152,18 +152,18 @@
 
     move-result p0
 
-    if-nez p0, :cond_14
+    if-nez p0, :cond_0
 
     .line 190
     invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
 
     .line 192
-    :cond_14
+    :cond_0
     return-object v0
 .end method
 
 .method private static collect(Landroid/content/Context;Landroidx/documentfile/provider/DocumentFile;Ljava/util/List;Ljava/util/Set;I)V
-    .registers 10
+    .locals 5
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -181,53 +181,53 @@
     .line 124
     const/4 v0, 0x3
 
-    if-le p4, v0, :cond_4
+    if-le p4, v0, :cond_0
 
     .line 125
     return-void
 
     .line 129
-    :cond_4
-    :try_start_4
+    :cond_0
+    :try_start_0
     invoke-virtual {p1}, Landroidx/documentfile/provider/DocumentFile;->listFiles()[Landroidx/documentfile/provider/DocumentFile;
 
     move-result-object p1
-    :try_end_8
-    .catchall {:try_start_4 .. :try_end_8} :catchall_4b
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
     .line 132
     nop
 
     .line 133
-    if-nez p1, :cond_c
+    if-nez p1, :cond_1
 
     .line 134
     return-void
 
     .line 136
-    :cond_c
+    :cond_1
     array-length v0, p1
 
     const/4 v1, 0x0
 
-    :goto_e
-    if-ge v1, v0, :cond_4a
+    :goto_0
+    if-ge v1, v0, :cond_6
 
     aget-object v2, p1, v1
 
     .line 137
-    if-nez v2, :cond_15
+    if-nez v2, :cond_2
 
     .line 138
-    goto :goto_47
+    goto :goto_2
 
     .line 140
-    :cond_15
+    :cond_2
     invoke-virtual {v2}, Landroidx/documentfile/provider/DocumentFile;->isDirectory()Z
 
     move-result v3
 
-    if-eqz v3, :cond_21
+    if-eqz v3, :cond_3
 
     .line 141
     add-int/lit8 v3, p4, 0x1
@@ -235,42 +235,42 @@
     invoke-static {p0, v2, p2, p3, v3}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->collect(Landroid/content/Context;Landroidx/documentfile/provider/DocumentFile;Ljava/util/List;Ljava/util/Set;I)V
 
     .line 142
-    goto :goto_47
+    goto :goto_2
 
     .line 144
-    :cond_21
+    :cond_3
     nop
 
     .line 146
-    :try_start_22
+    :try_start_1
     invoke-virtual {v2}, Landroidx/documentfile/provider/DocumentFile;->getName()Ljava/lang/String;
 
     move-result-object v3
-    :try_end_26
-    .catchall {:try_start_22 .. :try_end_26} :catchall_27
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     .line 148
-    goto :goto_29
+    goto :goto_1
 
     .line 147
-    :catchall_27
+    :catchall_0
     move-exception v3
 
     const/4 v3, 0x0
 
     .line 149
-    :goto_29
+    :goto_1
     invoke-static {v3}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->isTrackName(Ljava/lang/String;)Z
 
     move-result v4
 
-    if-nez v4, :cond_30
+    if-nez v4, :cond_4
 
     .line 150
-    goto :goto_47
+    goto :goto_2
 
     .line 152
-    :cond_30
+    :cond_4
     invoke-virtual {v2}, Landroidx/documentfile/provider/DocumentFile;->getUri()Landroid/net/Uri;
 
     move-result-object v2
@@ -280,7 +280,7 @@
     move-result-object v2
 
     .line 153
-    if-eqz v2, :cond_47
+    if-eqz v2, :cond_5
 
     invoke-virtual {v2}, Ljava/io/File;->getName()Ljava/lang/String;
 
@@ -290,24 +290,24 @@
 
     move-result v3
 
-    if-eqz v3, :cond_47
+    if-eqz v3, :cond_5
 
     .line 154
     invoke-interface {p2, v2}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
     .line 136
-    :cond_47
-    :goto_47
+    :cond_5
+    :goto_2
     add-int/lit8 v1, v1, 0x1
 
-    goto :goto_e
+    goto :goto_0
 
     .line 157
-    :cond_4a
+    :cond_6
     return-void
 
     .line 130
-    :catchall_4b
+    :catchall_1
     move-exception p0
 
     .line 131
@@ -315,7 +315,7 @@
 .end method
 
 .method public static getFolderName(Landroid/content/Context;)Ljava/lang/String;
-    .registers 3
+    .locals 2
 
     .line 243
     invoke-static {p0}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->getFolderUri(Landroid/content/Context;)Landroid/net/Uri;
@@ -325,54 +325,54 @@
     .line 244
     const-string v1, ""
 
-    if-nez v0, :cond_9
+    if-nez v0, :cond_0
 
     .line 245
     return-object v1
 
     .line 248
-    :cond_9
-    :try_start_9
+    :cond_0
+    :try_start_0
     invoke-static {p0, v0}, Landroidx/documentfile/provider/DocumentFile;->fromTreeUri(Landroid/content/Context;Landroid/net/Uri;)Landroidx/documentfile/provider/DocumentFile;
 
     move-result-object p0
 
     .line 249
-    if-eqz p0, :cond_16
+    if-eqz p0, :cond_1
 
     .line 250
     invoke-virtual {p0}, Landroidx/documentfile/provider/DocumentFile;->getName()Ljava/lang/String;
 
     move-result-object p0
-    :try_end_13
-    .catchall {:try_start_9 .. :try_end_13} :catchall_17
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     .line 251
-    if-eqz p0, :cond_16
+    if-eqz p0, :cond_1
 
     .line 252
     return-object p0
 
     .line 256
-    :cond_16
-    goto :goto_18
+    :cond_1
+    goto :goto_0
 
     .line 255
-    :catchall_17
+    :catchall_0
     move-exception p0
 
     .line 257
-    :goto_18
+    :goto_0
     return-object v1
 .end method
 
 .method public static getFolderUri(Landroid/content/Context;)Landroid/net/Uri;
-    .registers 4
+    .locals 3
 
     .line 231
     const/4 v0, 0x0
 
-    :try_start_1
+    :try_start_0
     const-string v1, "heatmap_prefs"
 
     const/4 v2, 0x0
@@ -389,23 +389,23 @@
     move-result-object p0
 
     .line 233
-    if-nez p0, :cond_11
+    if-nez p0, :cond_0
 
     .line 234
     return-object v0
 
     .line 236
-    :cond_11
+    :cond_0
     invoke-static {p0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
     move-result-object p0
-    :try_end_15
-    .catchall {:try_start_1 .. :try_end_15} :catchall_16
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     return-object p0
 
     .line 237
-    :catchall_16
+    :catchall_0
     move-exception p0
 
     .line 238
@@ -413,7 +413,7 @@
 .end method
 
 .method public static getMediaCount()I
-    .registers 1
+    .locals 1
 
     .line 273
     sget v0, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->mediaCount:I
@@ -422,7 +422,7 @@
 .end method
 
 .method public static getRawCount()I
-    .registers 1
+    .locals 1
 
     .line 277
     sget v0, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->rawCount:I
@@ -431,7 +431,7 @@
 .end method
 
 .method public static getSafCount()I
-    .registers 1
+    .locals 1
 
     .line 281
     sget v0, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->safCount:I
@@ -440,18 +440,18 @@
 .end method
 
 .method private static isTrackName(Ljava/lang/String;)Z
-    .registers 3
+    .locals 2
 
     .line 180
     const/4 v0, 0x0
 
-    if-nez p0, :cond_4
+    if-nez p0, :cond_0
 
     .line 181
     return v0
 
     .line 183
-    :cond_4
+    :cond_0
     invoke-virtual {p0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
 
     move-result-object p0
@@ -463,7 +463,7 @@
 
     move-result v1
 
-    if-nez v1, :cond_20
+    if-nez v1, :cond_1
 
     const-string v1, ".gpx"
 
@@ -471,7 +471,7 @@
 
     move-result v1
 
-    if-nez v1, :cond_20
+    if-nez v1, :cond_1
 
     const-string v1, ".tcx"
 
@@ -479,30 +479,30 @@
 
     move-result p0
 
-    if-eqz p0, :cond_21
+    if-eqz p0, :cond_2
 
-    :cond_20
+    :cond_1
     const/4 v0, 0x1
 
-    :cond_21
+    :cond_2
     return v0
 .end method
 
 .method private static materialize(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;)Ljava/io/File;
-    .registers 9
+    .locals 6
 
     .line 196
     const/4 v0, 0x0
 
-    if-eqz p1, :cond_5d
+    if-eqz p1, :cond_5
 
-    if-nez p2, :cond_6
+    if-nez p2, :cond_0
 
-    goto :goto_5d
+    goto :goto_1
 
     .line 200
-    :cond_6
-    :try_start_6
+    :cond_0
+    :try_start_0
     new-instance v1, Ljava/io/File;
 
     invoke-static {p0}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->cacheDir(Landroid/content/Context;)Ljava/io/File;
@@ -518,7 +518,7 @@
 
     const-wide/16 v2, 0x10
 
-    if-eqz p2, :cond_20
+    if-eqz p2, :cond_1
 
     invoke-virtual {v1}, Ljava/io/File;->length()J
 
@@ -526,13 +526,13 @@
 
     cmp-long p2, v4, v2
 
-    if-lez p2, :cond_20
+    if-lez p2, :cond_1
 
     .line 202
     return-object v1
 
     .line 204
-    :cond_20
+    :cond_1
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object p0
@@ -542,45 +542,45 @@
     move-result-object p0
 
     .line 205
-    if-nez p0, :cond_2b
+    if-nez p0, :cond_2
 
     .line 206
     return-object v0
 
     .line 208
-    :cond_2b
+    :cond_2
     new-instance p1, Ljava/io/FileOutputStream;
 
     invoke-direct {p1, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
-    :try_end_30
-    .catchall {:try_start_6 .. :try_end_30} :catchall_5b
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
     .line 210
     const/16 p2, 0x2000
 
-    :try_start_32
+    :try_start_1
     new-array p2, p2, [B
 
     .line 212
-    :goto_34
+    :goto_0
     invoke-virtual {p0, p2}, Ljava/io/InputStream;->read([B)I
 
     move-result v4
 
-    if-lez v4, :cond_3f
+    if-lez v4, :cond_3
 
     .line 213
     const/4 v5, 0x0
 
     invoke-virtual {p1, p2, v5, v4}, Ljava/io/FileOutputStream;->write([BII)V
-    :try_end_3e
-    .catchall {:try_start_32 .. :try_end_3e} :catchall_53
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    goto :goto_34
+    goto :goto_0
 
     .line 216
-    :cond_3f
-    :try_start_3f
+    :cond_3
+    :try_start_2
     invoke-virtual {p1}, Ljava/io/FileOutputStream;->close()V
 
     .line 217
@@ -596,20 +596,20 @@
 
     cmp-long p0, p0, v2
 
-    if-lez p0, :cond_4f
+    if-lez p0, :cond_4
 
     .line 220
     return-object v1
 
     .line 222
-    :cond_4f
+    :cond_4
     invoke-virtual {v1}, Ljava/io/File;->delete()Z
 
     .line 223
     return-object v0
 
     .line 216
-    :catchall_53
+    :catchall_0
     move-exception p2
 
     invoke-virtual {p1}, Ljava/io/FileOutputStream;->close()V
@@ -619,24 +619,24 @@
 
     .line 218
     throw p2
-    :try_end_5b
-    .catchall {:try_start_3f .. :try_end_5b} :catchall_5b
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
     .line 224
-    :catchall_5b
+    :catchall_1
     move-exception p0
 
     .line 225
     return-object v0
 
     .line 197
-    :cond_5d
-    :goto_5d
+    :cond_5
+    :goto_1
     return-object v0
 .end method
 
 .method public static saveDir()Ljava/io/File;
-    .registers 3
+    .locals 3
 
     .line 41
     new-instance v0, Ljava/io/File;
@@ -655,7 +655,7 @@
 .end method
 
 .method public static scan(Landroid/content/Context;)Ljava/util/List;
-    .registers 5
+    .locals 4
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -743,7 +743,7 @@
 .end method
 
 .method private static scanMediaStore(Landroid/content/Context;Ljava/util/List;Ljava/util/Set;)V
-    .registers 14
+    .locals 11
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -766,19 +766,19 @@
 
     const/16 v3, 0x1d
 
-    if-ge v2, v3, :cond_b
+    if-ge v2, v3, :cond_0
 
     .line 64
     return-void
 
     .line 66
-    :cond_b
+    :cond_0
     nop
 
     .line 68
     const/4 v2, 0x0
 
-    :try_start_d
+    :try_start_0
     invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
     move-result-object v3
@@ -814,41 +814,41 @@
     invoke-virtual/range {v3 .. v8}, Landroid/content/ContentResolver;->query(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;
 
     move-result-object v3
-    :try_end_2a
-    .catchall {:try_start_d .. :try_end_2a} :catchall_7e
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_3
 
     .line 72
-    if-nez v3, :cond_36
+    if-nez v3, :cond_2
 
     .line 100
-    if-eqz v3, :cond_34
+    if-eqz v3, :cond_1
 
     .line 101
-    :try_start_2e
+    :try_start_1
     invoke-interface {v3}, Landroid/database/Cursor;->close()V
-    :try_end_31
-    .catchall {:try_start_2e .. :try_end_31} :catchall_32
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    goto :goto_34
+    goto :goto_0
 
     .line 103
-    :catchall_32
+    :catchall_0
     move-exception p0
 
-    goto :goto_35
+    goto :goto_1
 
     .line 104
-    :cond_34
-    :goto_34
+    :cond_1
+    :goto_0
     nop
 
     .line 73
-    :goto_35
+    :goto_1
     return-void
 
     .line 75
-    :cond_36
-    :try_start_36
+    :cond_2
+    :try_start_2
     invoke-interface {v3, v1}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
 
     move-result v1
@@ -859,49 +859,49 @@
     move-result v0
 
     .line 77
-    :goto_3e
+    :goto_2
     invoke-interface {v3}, Landroid/database/Cursor;->moveToNext()Z
 
     move-result v4
-    :try_end_42
-    .catchall {:try_start_36 .. :try_end_42} :catchall_7b
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_2
 
-    if-eqz v4, :cond_75
+    if-eqz v4, :cond_6
 
     .line 78
     nop
 
     .line 80
-    :try_start_45
+    :try_start_3
     invoke-interface {v3, v0}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
 
     move-result-object v4
-    :try_end_49
-    .catchall {:try_start_45 .. :try_end_49} :catchall_4a
+    :try_end_3
+    .catchall {:try_start_3 .. :try_end_3} :catchall_1
 
     .line 82
-    goto :goto_4c
+    goto :goto_3
 
     .line 81
-    :catchall_4a
+    :catchall_1
     move-exception v4
 
     move-object v4, v2
 
     .line 83
-    :goto_4c
-    :try_start_4c
+    :goto_3
+    :try_start_4
     invoke-static {v4}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->isTrackName(Ljava/lang/String;)Z
 
     move-result v5
 
-    if-nez v5, :cond_53
+    if-nez v5, :cond_3
 
     .line 84
-    goto :goto_3e
+    goto :goto_2
 
     .line 86
-    :cond_53
+    :cond_3
     invoke-interface {v3, v1}, Landroid/database/Cursor;->getLong(I)J
 
     move-result-wide v5
@@ -917,13 +917,13 @@
     move-result-object v4
 
     .line 89
-    if-nez v4, :cond_62
+    if-nez v4, :cond_4
 
     .line 90
-    goto :goto_3e
+    goto :goto_2
 
     .line 92
-    :cond_62
+    :cond_4
     invoke-virtual {v4}, Ljava/io/File;->getName()Ljava/lang/String;
 
     move-result-object v5
@@ -932,7 +932,7 @@
 
     move-result v5
 
-    if-eqz v5, :cond_74
+    if-eqz v5, :cond_5
 
     .line 93
     invoke-interface {p1, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
@@ -943,64 +943,64 @@
     add-int/2addr v4, v10
 
     sput v4, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->mediaCount:I
-    :try_end_74
-    .catchall {:try_start_4c .. :try_end_74} :catchall_7b
+    :try_end_4
+    .catchall {:try_start_4 .. :try_end_4} :catchall_2
 
     .line 96
-    :cond_74
-    goto :goto_3e
+    :cond_5
+    goto :goto_2
 
     .line 100
-    :cond_75
-    if-eqz v3, :cond_87
+    :cond_6
+    if-eqz v3, :cond_7
 
     .line 101
-    :try_start_77
+    :try_start_5
     invoke-interface {v3}, Landroid/database/Cursor;->close()V
 
-    goto :goto_87
+    goto :goto_5
 
     .line 97
-    :catchall_7b
+    :catchall_2
     move-exception p0
 
     move-object v2, v3
 
-    goto :goto_7f
+    goto :goto_4
 
-    :catchall_7e
+    :catchall_3
     move-exception p0
 
     .line 100
-    :goto_7f
-    if-eqz v2, :cond_87
+    :goto_4
+    if-eqz v2, :cond_7
 
     .line 101
     invoke-interface {v2}, Landroid/database/Cursor;->close()V
-    :try_end_84
-    .catchall {:try_start_77 .. :try_end_84} :catchall_85
+    :try_end_5
+    .catchall {:try_start_5 .. :try_end_5} :catchall_4
 
-    goto :goto_87
+    goto :goto_5
 
     .line 103
-    :catchall_85
+    :catchall_4
     move-exception p0
 
     .line 105
-    goto :goto_88
+    goto :goto_6
 
     .line 104
-    :cond_87
-    :goto_87
+    :cond_7
+    :goto_5
     nop
 
     .line 106
-    :goto_88
+    :goto_6
     return-void
 .end method
 
 .method private static scanTree(Landroid/content/Context;Ljava/util/List;Ljava/util/Set;)V
-    .registers 5
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -1020,56 +1020,56 @@
     move-result-object v0
 
     .line 110
-    if-nez v0, :cond_7
+    if-nez v0, :cond_0
 
     .line 111
     return-void
 
     .line 114
-    :cond_7
-    :try_start_7
+    :cond_0
+    :try_start_0
     invoke-static {p0, v0}, Landroidx/documentfile/provider/DocumentFile;->fromTreeUri(Landroid/content/Context;Landroid/net/Uri;)Landroidx/documentfile/provider/DocumentFile;
 
     move-result-object v0
 
     .line 115
-    if-eqz v0, :cond_19
+    if-eqz v0, :cond_2
 
     invoke-virtual {v0}, Landroidx/documentfile/provider/DocumentFile;->isDirectory()Z
 
     move-result v1
 
-    if-nez v1, :cond_14
+    if-nez v1, :cond_1
 
-    goto :goto_19
+    goto :goto_0
 
     .line 118
-    :cond_14
+    :cond_1
     const/4 v1, 0x0
 
     invoke-static {p0, v0, p1, p2, v1}, Lcom/jichi/ob/heatmap/HeatmapTrackStore;->collect(Landroid/content/Context;Landroidx/documentfile/provider/DocumentFile;Ljava/util/List;Ljava/util/Set;I)V
-    :try_end_18
-    .catchall {:try_start_7 .. :try_end_18} :catchall_1a
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     .line 120
-    goto :goto_1b
+    goto :goto_1
 
     .line 116
-    :cond_19
-    :goto_19
+    :cond_2
+    :goto_0
     return-void
 
     .line 119
-    :catchall_1a
+    :catchall_0
     move-exception p0
 
     .line 121
-    :goto_1b
+    :goto_1
     return-void
 .end method
 
 .method public static setFolderUri(Landroid/content/Context;Landroid/net/Uri;)V
-    .registers 4
+    .locals 2
 
     .line 262
     :try_start_0
@@ -1080,19 +1080,19 @@
     const/4 v1, 0x1
 
     invoke-virtual {v0, p1, v1}, Landroid/content/ContentResolver;->takePersistableUriPermission(Landroid/net/Uri;I)V
-    :try_end_8
-    .catchall {:try_start_0 .. :try_end_8} :catchall_9
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     .line 265
-    goto :goto_a
+    goto :goto_0
 
     .line 264
-    :catchall_9
+    :catchall_0
     move-exception v0
 
     .line 267
-    :goto_a
-    :try_start_a
+    :goto_0
+    :try_start_1
     const-string v0, "heatmap_prefs"
 
     const/4 v1, 0x0
@@ -1116,17 +1116,17 @@
     move-result-object p0
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
-    :try_end_22
-    .catchall {:try_start_a .. :try_end_22} :catchall_23
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
     .line 269
-    goto :goto_24
+    goto :goto_1
 
     .line 268
-    :catchall_23
+    :catchall_1
     move-exception p0
 
     .line 270
-    :goto_24
+    :goto_1
     return-void
 .end method

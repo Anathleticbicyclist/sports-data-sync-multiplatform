@@ -1,7 +1,9 @@
 .class final Lcom/jichi/ob/ui/BrytonSitePicker$1;
 .super Ljava/lang/Object;
-.implements Landroid/content/DialogInterface$OnClickListener;
 .source "BrytonSitePicker.java"
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # instance fields

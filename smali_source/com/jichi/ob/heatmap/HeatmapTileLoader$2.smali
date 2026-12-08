@@ -23,7 +23,7 @@
 
 # direct methods
 .method constructor <init>(Lcom/jichi/ob/heatmap/HeatmapTileLoader;)V
-    .registers 2
+    .locals 0
 
     .line 113
     iput-object p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;->this$0:Lcom/jichi/ob/heatmap/HeatmapTileLoader;
@@ -36,12 +36,12 @@
 
 # virtual methods
 .method public run()V
-    .registers 4
+    .locals 3
 
     .line 118
     nop
 
-    :goto_1
+    :goto_0
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;->this$0:Lcom/jichi/ob/heatmap/HeatmapTileLoader;
 
     invoke-static {v0}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->-$$Nest$fgetqueue(Lcom/jichi/ob/heatmap/HeatmapTileLoader;)Ljava/util/List;
@@ -51,7 +51,7 @@
     monitor-enter v0
 
     .line 119
-    :try_start_8
+    :try_start_0
     iget-object v1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;->this$0:Lcom/jichi/ob/heatmap/HeatmapTileLoader;
 
     invoke-static {v1}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->-$$Nest$fgetqueue(Lcom/jichi/ob/heatmap/HeatmapTileLoader;)Ljava/util/List;
@@ -62,7 +62,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1c
+    if-eqz v1, :cond_0
 
     .line 120
     iget-object v1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;->this$0:Lcom/jichi/ob/heatmap/HeatmapTileLoader;
@@ -77,7 +77,7 @@
     return-void
 
     .line 123
-    :cond_1c
+    :cond_0
     iget-object v1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;->this$0:Lcom/jichi/ob/heatmap/HeatmapTileLoader;
 
     invoke-static {v1}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->-$$Nest$fgetqueue(Lcom/jichi/ob/heatmap/HeatmapTileLoader;)Ljava/util/List;
@@ -94,34 +94,34 @@
 
     .line 124
     monitor-exit v0
-    :try_end_2a
-    .catchall {:try_start_8 .. :try_end_2a} :catchall_30
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
     .line 126
-    :try_start_2a
+    :try_start_1
     invoke-interface {v1}, Ljava/lang/Runnable;->run()V
-    :try_end_2d
-    .catchall {:try_start_2a .. :try_end_2d} :catchall_2e
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     .line 128
-    goto :goto_2f
+    goto :goto_1
 
     .line 127
-    :catchall_2e
+    :catchall_0
     move-exception v0
 
     .line 129
-    :goto_2f
-    goto :goto_1
+    :goto_1
+    goto :goto_0
 
     .line 124
-    :catchall_30
+    :catchall_1
     move-exception v1
 
-    :try_start_31
+    :try_start_2
     monitor-exit v0
-    :try_end_32
-    .catchall {:try_start_31 .. :try_end_32} :catchall_30
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
     throw v1
 .end method

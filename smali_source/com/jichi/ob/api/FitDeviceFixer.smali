@@ -31,7 +31,7 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .registers 1
+    .locals 1
 
     .line 20
     new-instance v0, Lcom/jichi/ob/api/FitDeviceFixer;
@@ -45,7 +45,7 @@
     .line 30
     new-array v0, v0, [I
 
-    fill-array-data v0, :array_12
+    fill-array-data v0, :array_0
 
     sput-object v0, Lcom/jichi/ob/api/FitDeviceFixer;->CRC_TABLE:[I
 
@@ -53,7 +53,7 @@
 
     nop
 
-    :array_12
+    :array_0
     .array-data 4
         0x0
         0xcc01
@@ -75,7 +75,7 @@
 .end method
 
 .method private constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 35
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -84,7 +84,7 @@
 .end method
 
 .method private static dataEnd([B)I
-    .registers 3
+    .locals 2
 
     .line 76
     invoke-static {p0}, Lcom/jichi/ob/api/FitDeviceFixer;->headerSize([B)I
@@ -105,57 +105,57 @@
 
     add-int/lit8 p0, p0, -0x2
 
-    if-lez v1, :cond_11
+    if-lez v1, :cond_0
 
-    if-le v0, p0, :cond_12
+    if-le v0, p0, :cond_1
 
-    :cond_11
+    :cond_0
     move v0, p0
 
-    :cond_12
+    :cond_1
     return v0
 .end method
 
 .method private static findOff(Lcom/jichi/ob/api/FitDeviceFixer$Def;I)I
-    .registers 4
+    .locals 2
 
     const/4 v0, 0x0
 
     .line 170
-    :goto_1
+    :goto_0
     iget-object v1, p0, Lcom/jichi/ob/api/FitDeviceFixer$Def;->nums:[I
 
     array-length v1, v1
 
-    if-ge v0, v1, :cond_10
+    if-ge v0, v1, :cond_1
 
     .line 171
     iget-object v1, p0, Lcom/jichi/ob/api/FitDeviceFixer$Def;->nums:[I
 
     aget v1, v1, v0
 
-    if-ne v1, p1, :cond_d
+    if-ne v1, p1, :cond_0
 
     return v0
 
-    :cond_d
+    :cond_0
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_1
+    goto :goto_0
 
-    :cond_10
+    :cond_1
     const/4 p0, -0x1
 
     return p0
 .end method
 
 .method private static fitCrc([BII)I
-    .registers 8
+    .locals 5
 
     const/4 v0, 0x0
 
-    :goto_1
-    if-ge p1, p2, :cond_2a
+    :goto_0
+    if-ge p1, p2, :cond_0
 
     .line 295
     aget-byte v1, p0, p1
@@ -204,9 +204,9 @@
 
     add-int/lit8 p1, p1, 0x1
 
-    goto :goto_1
+    goto :goto_0
 
-    :cond_2a
+    :cond_0
     const p0, 0xffff
 
     and-int/2addr p0, v0
@@ -215,7 +215,7 @@
 .end method
 
 .method private static headerSize([B)I
-    .registers 3
+    .locals 2
 
     const/4 v0, 0x0
 
@@ -226,20 +226,20 @@
 
     const/16 v0, 0xc
 
-    if-eq p0, v0, :cond_e
+    if-eq p0, v0, :cond_0
 
     const/16 v1, 0xe
 
-    if-eq p0, v1, :cond_e
+    if-eq p0, v1, :cond_0
 
     return v0
 
-    :cond_e
+    :cond_0
     return p0
 .end method
 
 .method private static parseDef([BII[I)Lcom/jichi/ob/api/FitDeviceFixer$Def;
-    .registers 15
+    .locals 11
 
     add-int/lit8 v0, p1, 0x2
 
@@ -252,17 +252,17 @@
 
     const/4 v2, 0x0
 
-    if-eqz v0, :cond_d
+    if-eqz v0, :cond_0
 
     const/4 v0, 0x1
 
-    goto :goto_e
+    goto :goto_0
 
-    :cond_d
+    :cond_0
     move v0, v2
 
     .line 93
-    :goto_e
+    :goto_0
     new-instance v3, Lcom/jichi/ob/api/FitDeviceFixer$Def;
 
     const/4 v4, 0x0
@@ -303,8 +303,8 @@
 
     move v7, v6
 
-    :goto_2d
-    if-ge v6, v0, :cond_4b
+    :goto_1
+    if-ge v6, v0, :cond_2
 
     .line 104
     aget-byte v8, p0, p1
@@ -329,22 +329,22 @@
 
     const/16 v10, 0xfd
 
-    if-ne v8, v10, :cond_45
+    if-ne v8, v10, :cond_1
 
     .line 110
     iput v9, v3, Lcom/jichi/ob/api/FitDeviceFixer$Def;->tsSize:I
 
-    :cond_45
+    :cond_1
     add-int/2addr v7, v9
 
     add-int/lit8 p1, p1, 0x3
 
     add-int/lit8 v6, v6, 0x1
 
-    goto :goto_2d
+    goto :goto_1
 
     .line 115
-    :cond_4b
+    :cond_2
     iput-object v1, v3, Lcom/jichi/ob/api/FitDeviceFixer$Def;->nums:[I
 
     .line 116
@@ -358,7 +358,7 @@
 
     and-int/lit8 p2, p2, 0x20
 
-    if-eqz p2, :cond_60
+    if-eqz p2, :cond_3
 
     .line 120
     aget-byte p0, p0, p1
@@ -372,14 +372,14 @@
     add-int/2addr p1, p0
 
     .line 124
-    :cond_60
+    :cond_3
     aput p1, p3, v2
 
     return-object v3
 .end method
 
 .method private static patch([BI)[B
-    .registers 13
+    .locals 11
 
     .line 179
     array-length v0, p0
@@ -405,33 +405,33 @@
 
     const/16 v4, 0xc32
 
-    if-lez p1, :cond_16
+    if-lez p1, :cond_0
 
     move v5, p1
 
-    goto :goto_17
+    goto :goto_0
 
-    :cond_16
+    :cond_0
     move v5, v4
 
     .line 186
-    :goto_17
+    :goto_0
     invoke-static {v1}, Lcom/jichi/ob/api/FitDeviceFixer;->readSport([B)I
 
     move-result v6
 
     const/4 v7, 0x1
 
-    if-gtz p1, :cond_23
+    if-gtz p1, :cond_2
 
-    if-ne v6, v7, :cond_22
+    if-ne v6, v7, :cond_1
 
     const/16 v4, 0xb97
 
-    :cond_22
+    :cond_1
     move v5, v4
 
-    :cond_23
+    :cond_2
     const/16 p1, 0x10
 
     .line 191
@@ -440,8 +440,8 @@
     .line 193
     new-array v4, v7, [I
 
-    :goto_29
-    if-ge p0, v2, :cond_78
+    :goto_1
+    if-ge p0, v2, :cond_9
 
     .line 195
     aget-byte v6, v1, p0
@@ -450,7 +450,7 @@
 
     and-int/lit16 v9, v6, 0x80
 
-    if-eqz v9, :cond_44
+    if-eqz v9, :cond_4
 
     shr-int/lit8 v6, v8, 0x5
 
@@ -459,12 +459,12 @@
     .line 198
     aget-object v6, p1, v6
 
-    if-nez v6, :cond_3c
+    if-nez v6, :cond_3
 
-    goto :goto_78
+    goto :goto_3
 
     .line 202
-    :cond_3c
+    :cond_3
     iget v8, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
     iget v6, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->tsSize:I
@@ -475,12 +475,12 @@
 
     add-int/2addr p0, v8
 
-    goto :goto_29
+    goto :goto_1
 
-    :cond_44
+    :cond_4
     and-int/lit8 v9, v6, 0x40
 
-    if-eqz v9, :cond_53
+    if-eqz v9, :cond_5
 
     and-int/lit8 v6, v6, 0xf
 
@@ -495,25 +495,25 @@
     .line 209
     aget p0, v4, v3
 
-    goto :goto_29
+    goto :goto_1
 
-    :cond_53
+    :cond_5
     and-int/lit8 v6, v6, 0xf
 
     .line 213
     aget-object v6, p1, v6
 
-    if-nez v6, :cond_5a
+    if-nez v6, :cond_6
 
-    goto :goto_78
+    goto :goto_3
 
     .line 217
-    :cond_5a
+    :cond_6
     iget v8, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->globalNum:I
 
     const/4 v9, 0x2
 
-    if-nez v8, :cond_66
+    if-nez v8, :cond_7
 
     .line 218
     invoke-static {v1, p0, v6, v7, v7}, Lcom/jichi/ob/api/FitDeviceFixer;->patchField([BILcom/jichi/ob/api/FitDeviceFixer$Def;II)V
@@ -521,15 +521,15 @@
     .line 219
     invoke-static {v1, p0, v6, v9, v5}, Lcom/jichi/ob/api/FitDeviceFixer;->patchField([BILcom/jichi/ob/api/FitDeviceFixer$Def;II)V
 
-    goto :goto_73
+    goto :goto_2
 
     .line 220
-    :cond_66
+    :cond_7
     iget v8, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->globalNum:I
 
     const/16 v10, 0x17
 
-    if-ne v8, v10, :cond_73
+    if-ne v8, v10, :cond_8
 
     .line 221
     invoke-static {v1, p0, v6, v9, v7}, Lcom/jichi/ob/api/FitDeviceFixer;->patchField([BILcom/jichi/ob/api/FitDeviceFixer$Def;II)V
@@ -540,26 +540,26 @@
     invoke-static {v1, p0, v6, v8, v5}, Lcom/jichi/ob/api/FitDeviceFixer;->patchField([BILcom/jichi/ob/api/FitDeviceFixer$Def;II)V
 
     .line 224
-    :cond_73
-    :goto_73
+    :cond_8
+    :goto_2
     iget v6, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
     add-int/2addr v6, v7
 
     add-int/2addr p0, v6
 
-    goto :goto_29
+    goto :goto_1
 
     .line 227
-    :cond_78
-    :goto_78
+    :cond_9
+    :goto_3
     invoke-static {v1, v3, v2}, Lcom/jichi/ob/api/FitDeviceFixer;->fitCrc([BII)I
 
     move-result p0
 
     add-int/lit8 p1, v2, 0x2
 
-    if-lt v0, p1, :cond_8d
+    if-lt v0, p1, :cond_a
 
     and-int/lit16 p1, p0, 0xff
 
@@ -579,46 +579,46 @@
     .line 230
     aput-byte p0, v1, v2
 
-    :cond_8d
+    :cond_a
     return-object v1
 .end method
 
 .method private static patchField([BILcom/jichi/ob/api/FitDeviceFixer$Def;II)V
-    .registers 8
+    .locals 3
 
     .line 236
     invoke-static {p2, p3}, Lcom/jichi/ob/api/FitDeviceFixer;->findOff(Lcom/jichi/ob/api/FitDeviceFixer$Def;I)I
 
     move-result p3
 
-    if-gez p3, :cond_7
+    if-gez p3, :cond_0
 
     return-void
 
     .line 240
-    :cond_7
+    :cond_0
     iget-object v0, p2, Lcom/jichi/ob/api/FitDeviceFixer$Def;->sizes:[I
 
     aget v0, v0, p3
 
     const/4 v1, 0x1
 
-    if-ne v0, v1, :cond_13
+    if-ne v0, v1, :cond_1
 
     const/16 v2, 0xff
 
-    if-le p4, v2, :cond_13
+    if-le p4, v2, :cond_1
 
     return-void
 
-    :cond_13
+    :cond_1
     const/4 v2, 0x4
 
-    if-le v0, v2, :cond_17
+    if-le v0, v2, :cond_2
 
     return-void
 
-    :cond_17
+    :cond_2
     add-int/2addr p1, v1
 
     .line 248
@@ -636,7 +636,7 @@
 .end method
 
 .method private static readManufacturer([B)I
-    .registers 10
+    .locals 9
 
     .line 129
     invoke-static {p0}, Lcom/jichi/ob/api/FitDeviceFixer;->headerSize([B)I
@@ -658,10 +658,10 @@
     .line 133
     new-array v4, v3, [I
 
-    :goto_f
+    :goto_0
     const/4 v5, -0x1
 
-    if-ge v0, v1, :cond_61
+    if-ge v0, v1, :cond_6
 
     .line 135
     aget-byte v6, p0, v0
@@ -670,7 +670,7 @@
 
     and-int/lit16 v8, v6, 0x80
 
-    if-eqz v8, :cond_2b
+    if-eqz v8, :cond_1
 
     shr-int/lit8 v6, v7, 0x5
 
@@ -679,29 +679,29 @@
     .line 138
     aget-object v6, v2, v6
 
-    if-nez v6, :cond_23
+    if-nez v6, :cond_0
 
     return v5
 
     .line 142
-    :cond_23
+    :cond_0
     iget v5, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
     iget v6, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->tsSize:I
 
     sub-int/2addr v5, v6
 
-    :goto_28
+    :goto_1
     add-int/2addr v5, v3
 
     add-int/2addr v0, v5
 
-    goto :goto_f
+    goto :goto_0
 
-    :cond_2b
+    :cond_1
     and-int/lit8 v8, v6, 0x40
 
-    if-eqz v8, :cond_3b
+    if-eqz v8, :cond_2
 
     and-int/lit8 v5, v6, 0xf
 
@@ -718,34 +718,34 @@
     .line 149
     aget v0, v4, v0
 
-    goto :goto_f
+    goto :goto_0
 
-    :cond_3b
+    :cond_2
     and-int/lit8 v6, v6, 0xf
 
     .line 153
     aget-object v6, v2, v6
 
-    if-nez v6, :cond_42
+    if-nez v6, :cond_3
 
     return v5
 
     .line 157
-    :cond_42
+    :cond_3
     iget v7, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->globalNum:I
 
-    if-nez v7, :cond_5e
+    if-nez v7, :cond_5
 
     .line 158
     invoke-static {v6, v3}, Lcom/jichi/ob/api/FitDeviceFixer;->findOff(Lcom/jichi/ob/api/FitDeviceFixer$Def;I)I
 
     move-result v1
 
-    if-gez v1, :cond_4d
+    if-gez v1, :cond_4
 
     return v5
 
-    :cond_4d
+    :cond_4
     add-int/2addr v0, v3
 
     .line 162
@@ -768,35 +768,35 @@
     return p0
 
     .line 164
-    :cond_5e
+    :cond_5
     iget v5, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
-    goto :goto_28
+    goto :goto_1
 
-    :cond_61
+    :cond_6
     return v5
 .end method
 
 .method private static readNum([BIIZ)I
-    .registers 6
+    .locals 2
 
     const/4 v0, 0x0
 
-    if-lez p2, :cond_2a
+    if-lez p2, :cond_4
 
     const/4 v1, 0x4
 
-    if-le p2, v1, :cond_7
+    if-le p2, v1, :cond_0
 
-    goto :goto_2a
+    goto :goto_2
 
-    :cond_7
-    if-eqz p3, :cond_18
+    :cond_0
+    if-eqz p3, :cond_1
 
     move p3, v0
 
-    :goto_a
-    if-ge v0, p2, :cond_29
+    :goto_0
+    if-ge v0, p2, :cond_3
 
     shl-int/lit8 p3, p3, 0x8
 
@@ -811,13 +811,13 @@
 
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_a
+    goto :goto_0
 
-    :cond_18
+    :cond_1
     add-int/lit8 p2, p2, -0x1
 
-    :goto_1a
-    if-ltz p2, :cond_28
+    :goto_1
+    if-ltz p2, :cond_2
 
     shl-int/lit8 p3, v0, 0x8
 
@@ -832,21 +832,21 @@
 
     add-int/lit8 p2, p2, -0x1
 
-    goto :goto_1a
+    goto :goto_1
 
-    :cond_28
+    :cond_2
     move p3, v0
 
-    :cond_29
+    :cond_3
     return p3
 
-    :cond_2a
-    :goto_2a
+    :cond_4
+    :goto_2
     return v0
 .end method
 
 .method private static readSport([B)I
-    .registers 11
+    .locals 10
 
     .line 252
     invoke-static {p0}, Lcom/jichi/ob/api/FitDeviceFixer;->headerSize([B)I
@@ -868,10 +868,10 @@
     .line 256
     new-array v4, v3, [I
 
-    :goto_f
+    :goto_0
     const/4 v5, -0x1
 
-    if-ge v0, v1, :cond_63
+    if-ge v0, v1, :cond_6
 
     .line 258
     aget-byte v6, p0, v0
@@ -880,7 +880,7 @@
 
     and-int/lit16 v8, v6, 0x80
 
-    if-eqz v8, :cond_2b
+    if-eqz v8, :cond_1
 
     shr-int/lit8 v6, v7, 0x5
 
@@ -889,31 +889,31 @@
     .line 261
     aget-object v6, v2, v6
 
-    if-nez v6, :cond_23
+    if-nez v6, :cond_0
 
     return v5
 
     .line 265
-    :cond_23
+    :cond_0
     iget v5, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
     iget v6, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->tsSize:I
 
     sub-int/2addr v5, v6
 
-    :goto_28
+    :goto_1
     add-int/2addr v5, v3
 
     add-int/2addr v0, v5
 
-    goto :goto_f
+    goto :goto_0
 
-    :cond_2b
+    :cond_1
     and-int/lit8 v8, v6, 0x40
 
     const/4 v9, 0x0
 
-    if-eqz v8, :cond_3b
+    if-eqz v8, :cond_2
 
     and-int/lit8 v5, v6, 0xf
 
@@ -928,36 +928,36 @@
     .line 272
     aget v0, v4, v9
 
-    goto :goto_f
+    goto :goto_0
 
-    :cond_3b
+    :cond_2
     and-int/lit8 v6, v6, 0xf
 
     .line 276
     aget-object v6, v2, v6
 
-    if-nez v6, :cond_42
+    if-nez v6, :cond_3
 
     return v5
 
     .line 280
-    :cond_42
+    :cond_3
     iget v7, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->globalNum:I
 
     const/16 v8, 0xc
 
-    if-ne v7, v8, :cond_60
+    if-ne v7, v8, :cond_5
 
     .line 281
     invoke-static {v6, v9}, Lcom/jichi/ob/api/FitDeviceFixer;->findOff(Lcom/jichi/ob/api/FitDeviceFixer$Def;I)I
 
     move-result v1
 
-    if-gez v1, :cond_4f
+    if-gez v1, :cond_4
 
     return v5
 
-    :cond_4f
+    :cond_4
     add-int/2addr v0, v3
 
     .line 285
@@ -980,17 +980,17 @@
     return p0
 
     .line 287
-    :cond_60
+    :cond_5
     iget v5, v6, Lcom/jichi/ob/api/FitDeviceFixer$Def;->totalSize:I
 
-    goto :goto_28
+    goto :goto_1
 
-    :cond_63
+    :cond_6
     return v5
 .end method
 
 .method private static readU16([BI)I
-    .registers 3
+    .locals 1
 
     .line 307
     aget-byte v0, p0, p1
@@ -1011,7 +1011,7 @@
 .end method
 
 .method private static readU32([BI)I
-    .registers 4
+    .locals 2
 
     .line 311
     aget-byte v0, p0, p1
@@ -1052,23 +1052,23 @@
 .end method
 
 .method private static writeNum([BIIIZ)V
-    .registers 7
+    .locals 2
 
-    if-lez p2, :cond_27
+    if-lez p2, :cond_2
 
     const/4 v0, 0x4
 
-    if-le p2, v0, :cond_6
+    if-le p2, v0, :cond_0
 
-    goto :goto_27
+    goto :goto_2
 
-    :cond_6
-    if-eqz p4, :cond_18
+    :cond_0
+    if-eqz p4, :cond_1
 
     add-int/lit8 p2, p2, -0x1
 
-    :goto_a
-    if-ltz p2, :cond_27
+    :goto_0
+    if-ltz p2, :cond_2
 
     add-int p4, p1, p2
 
@@ -1083,13 +1083,13 @@
 
     add-int/lit8 p2, p2, -0x1
 
-    goto :goto_a
+    goto :goto_0
 
-    :cond_18
+    :cond_1
     const/4 p4, 0x0
 
-    :goto_19
-    if-ge p4, p2, :cond_27
+    :goto_1
+    if-ge p4, p2, :cond_2
 
     add-int v0, p1, p4
 
@@ -1104,66 +1104,66 @@
 
     add-int/lit8 p4, p4, 0x1
 
-    goto :goto_19
+    goto :goto_1
 
-    :cond_27
-    :goto_27
+    :cond_2
+    :goto_2
     return-void
 .end method
 
 
 # virtual methods
 .method public fake([BZI)[B
-    .registers 6
+    .locals 2
 
-    if-eqz p1, :cond_e
+    if-eqz p1, :cond_1
 
     .line 57
     array-length v0, p1
 
     const/16 v1, 0xe
 
-    if-lt v0, v1, :cond_e
+    if-lt v0, v1, :cond_1
 
-    if-nez p2, :cond_a
+    if-nez p2, :cond_0
 
-    goto :goto_e
+    goto :goto_0
 
     .line 61
-    :cond_a
-    :try_start_a
+    :cond_0
+    :try_start_0
     invoke-static {p1, p3}, Lcom/jichi/ob/api/FitDeviceFixer;->patch([BI)[B
 
     move-result-object p1
-    :try_end_e
-    .catchall {:try_start_a .. :try_end_e} :catchall_e
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    :catchall_e
-    :cond_e
-    :goto_e
+    :catchall_0
+    :cond_1
+    :goto_0
     return-object p1
 .end method
 
 .method public isAlreadyGarmin([B)Z
-    .registers 4
+    .locals 2
 
     const/4 v0, 0x0
 
     .line 50
-    :try_start_1
+    :try_start_0
     invoke-static {p1}, Lcom/jichi/ob/api/FitDeviceFixer;->readManufacturer([B)I
 
     move-result p1
-    :try_end_5
-    .catchall {:try_start_1 .. :try_end_5} :catchall_9
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     const/4 v1, 0x1
 
-    if-ne p1, v1, :cond_9
+    if-ne p1, v1, :cond_0
 
     move v0, v1
 
-    :catchall_9
-    :cond_9
+    :catchall_0
+    :cond_0
     return v0
 .end method

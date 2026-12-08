@@ -285,9 +285,9 @@
 
     mul-int/lit16 v7, v7, 0x100
 
-    if-lez v5, :cond_18
+    if-lez v5, :cond_17
 
-    if-lez v7, :cond_18
+    if-lez v7, :cond_17
 
     mul-int v9, v5, v7
 
@@ -295,17 +295,12 @@
 
     if-le v9, v10, :cond_0
 
-    goto/16 :goto_10
+    goto/16 :goto_f
 
     :cond_0
-    move/from16 v10, p2
-
-    float-to-int v11, v10
-
     .line 63
-    invoke-static {v2, v11}, Ljava/lang/Math;->max(II)I
+    const/4 v11, 0x1
 
-    move-result v11
 
     .line 64
     new-array v12, v4, [I
@@ -798,7 +793,6 @@
     :cond_13
     const/4 v5, 0x0
 
-    :goto_c
     move/from16 v8, v18
 
     .line 133
@@ -806,15 +800,15 @@
 
     const/4 v9, 0x0
 
-    :goto_d
-    if-ge v9, v7, :cond_17
+    :goto_c
+    if-ge v9, v7, :cond_16
 
     mul-int v10, v9, v2
 
     const/4 v11, 0x0
 
-    :goto_e
-    if-ge v11, v2, :cond_16
+    :goto_d
+    if-ge v11, v2, :cond_15
 
     .line 137
     aget-object v12, v3, v9
@@ -829,16 +823,16 @@
 
     cmpg-float v13, v12, v13
 
-    if-gez v13, :cond_15
+    if-gez v13, :cond_14
 
     add-int v12, v10, v11
 
     .line 139
     aput v5, v8, v12
 
-    goto :goto_f
+    goto :goto_e
 
-    :cond_15
+    :cond_14
     const/high16 v13, 0x40400000    # 3.0f
 
     mul-float v12, v12, v13
@@ -905,18 +899,18 @@
     .line 144
     aput v12, v8, v13
 
-    :goto_f
+    :goto_e
     add-int/lit8 v11, v11, 0x1
-
-    goto :goto_e
-
-    :cond_16
-    add-int/lit8 v9, v9, 0x1
 
     goto :goto_d
 
+    :cond_15
+    add-int/lit8 v9, v9, 0x1
+
+    goto :goto_c
+
     .line 148
-    :cond_17
+    :cond_16
     sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 
     invoke-static {v8, v2, v7, v0}, Landroid/graphics/Bitmap;->createBitmap([IIILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
@@ -925,8 +919,8 @@
 
     return-object v0
 
-    :cond_18
-    :goto_10
+    :cond_17
+    :goto_f
     const/4 v0, 0x0
 
     return-object v0

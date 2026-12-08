@@ -282,6 +282,10 @@
 
     move-result-object v9
 
+    invoke-static {v9}, Lcom/jichi/ob/util/FileNameGenerator;->brandSuffix(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
     invoke-direct {v8, v7, v9}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
     .line 60

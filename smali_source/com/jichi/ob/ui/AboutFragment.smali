@@ -60,6 +60,166 @@
 
 
 # direct methods
+
+.method public static synthetic $r8$lambda$copyTrialMail(Lcom/jichi/ob/ui/AboutFragment;)Lkotlin/Unit;
+    .locals 5
+
+    invoke-virtual {p0}, Lcom/jichi/ob/ui/AboutFragment;->requireContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    const-string v1, "clipboard"
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/content/ClipboardManager;
+
+    const-string/jumbo v2, "\u4f53\u9a8c\u7801\u90ae\u7bb1"
+
+    check-cast v2, Ljava/lang/CharSequence;
+
+    const-string/jumbo v3, "muse-am4w@muse.ai"
+
+    check-cast v3, Ljava/lang/CharSequence;
+
+    invoke-static {v2, v3}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
+
+    const-string/jumbo v1, "\u90ae\u7bb1\u5df2\u590d\u5236\uff1amuse-am4w@muse.ai"
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+
+    return-object v0
+.end method
+
+.method public static synthetic $r8$lambda$openTrialMail(Lcom/jichi/ob/ui/AboutFragment;)Lkotlin/Unit;
+    .locals 8
+
+    invoke-virtual {p0}, Lcom/jichi/ob/ui/AboutFragment;->requireContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/content/Intent;
+
+    const-string v2, "android.intent.action.SENDTO"
+
+    const-string/jumbo v3, "mailto:muse-am4w@muse.ai"
+
+    invoke-static {v3}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v3
+
+    invoke-direct {v1, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+    const-string v2, "android.intent.extra.SUBJECT"
+
+    const-string/jumbo v3, "\u4f53\u9a8c\u7801\u7533\u8bf7"
+
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/jichi/ob/util/TrialLicense;
+
+    invoke-direct {v2, v0}, Lcom/jichi/ob/util/TrialLicense;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v2}, Lcom/jichi/ob/util/TrialLicense;->getDeviceId()Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string/jumbo v4, "\u8bbe\u5907\u7801\uff1a"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string/jumbo v3, "\n\u6635\u79f0\uff1a\n\u6296\u97f3\u53f7\uff1a\n\u7533\u8bf7\u8bf4\u660e\uff1a"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "android.intent.extra.TEXT"
+
+    invoke-virtual {v1, v3, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v2
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v2, v1, v3}, Landroid/content/pm/PackageManager;->resolveActivity(Landroid/content/Intent;I)Landroid/content/pm/ResolveInfo;
+
+    move-result-object v2
+
+    if-nez v2, :cond_has_mail
+
+    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 muse-am4w@muse.ai"
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v0, v1, v3}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    goto :goto_mail_end
+
+    :cond_has_mail
+    :try_start_0
+    invoke-virtual {p0, v1}, Lcom/jichi/ob/ui/AboutFragment;->startActivity(Landroid/content/Intent;)V
+    :try_end_0
+    .catch Landroid/content/ActivityNotFoundException; {:try_start_0 .. :try_end_0} :catch_0
+    goto :goto_mail_end
+
+    :catch_0
+    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 muse-am4w@muse.ai"
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v0, v1, v3}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :goto_mail_end
+    sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+
+    return-object v0
+.end method
+
 .method public static synthetic $r8$lambda$0Y0CAeTv7YQkXG6cUU397xy9-UU(Lcom/jichi/ob/ui/AboutFragment;Landroid/view/View;)V
     .locals 0
 
@@ -758,7 +918,7 @@
 
     check-cast p2, Lcom/google/android/material/card/MaterialCardView;
 
-    if-eqz p2, :cond_bc
+    if-eqz p2, :cond_5
 
     new-instance v0, Lcom/jichi/bikecomputer/BikeComputerEntryClick;
 
@@ -766,26 +926,8 @@
 
     invoke-virtual {p2, v0}, Lcom/google/android/material/card/MaterialCardView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    :cond_bc
-    sget p2, Lcom/jichi/ob/R$id;->cardLabLogin:I
-
-    invoke-virtual {p1, p2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
-
-    move-result-object p2
-
-    check-cast p2, Lcom/google/android/material/card/MaterialCardView;
-
-    if-eqz p2, :cond_5
-
-    new-instance v0, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda4;
-
-    invoke-direct {v0, p0}, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda4;-><init>(Lcom/jichi/ob/ui/AboutFragment;)V
-
-    invoke-virtual {p2, v0}, Lcom/google/android/material/card/MaterialCardView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 94
     :cond_5
-    sget p2, Lcom/jichi/ob/R$id;->cardLicense:I
+    sget p2, Lcom/jichi/ob/R$id;->cardLabLogin:I
 
     invoke-virtual {p1, p2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
@@ -795,6 +937,24 @@
 
     if-eqz p2, :cond_6
 
+    new-instance v0, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda4;
+
+    invoke-direct {v0, p0}, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda4;-><init>(Lcom/jichi/ob/ui/AboutFragment;)V
+
+    invoke-virtual {p2, v0}, Lcom/google/android/material/card/MaterialCardView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 94
+    :cond_6
+    sget p2, Lcom/jichi/ob/R$id;->cardLicense:I
+
+    invoke-virtual {p1, p2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object p2
+
+    check-cast p2, Lcom/google/android/material/card/MaterialCardView;
+
+    if-eqz p2, :cond_7
+
     new-instance v0, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda5;
 
     invoke-direct {v0, p0}, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda5;-><init>(Lcom/jichi/ob/ui/AboutFragment;)V
@@ -802,7 +962,9 @@
     invoke-virtual {p2, v0}, Lcom/google/android/material/card/MaterialCardView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 99
-    :cond_6
+    :cond_7
+    move-object v4, p1
+
     :try_start_0
     new-instance p2, Lcom/jichi/ob/util/TrialLicense;
 
@@ -825,7 +987,7 @@
 
     check-cast p1, Landroid/widget/TextView;
 
-    if-eqz p1, :cond_7
+    if-eqz p1, :cond_8
 
     .line 101
     invoke-virtual {p2}, Lcom/jichi/ob/util/TrialLicense;->getLicenseType()Ljava/lang/String;
@@ -866,6 +1028,81 @@
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
     :catch_0
-    :cond_7
+    :cond_8
+    sget v0, Lcom/jichi/ob/R$id;->tvTrialMailHint:I
+
+    invoke-virtual {v4, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/widget/TextView;
+
+    if-eqz v0, :cond_mail_a
+
+    new-instance v1, Lcom/jichi/ob/util/TrialLicense;
+
+    invoke-virtual {p0}, Lcom/jichi/ob/ui/AboutFragment;->requireContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Lcom/jichi/ob/util/TrialLicense;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v1}, Lcom/jichi/ob/util/TrialLicense;->getDeviceId()Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string/jumbo v3, "\u672c\u673a\u8bbe\u5907\u7801\uff1a"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    check-cast v2, Ljava/lang/CharSequence;
+
+    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :cond_mail_a
+    sget v0, Lcom/jichi/ob/R$id;->btnCopyTrialMail:I
+
+    invoke-virtual {v4, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_mail_b
+
+    new-instance v1, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda7;
+
+    invoke-direct {v1, p0}, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda7;-><init>(Lcom/jichi/ob/ui/AboutFragment;)V
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_mail_b
+    sget v0, Lcom/jichi/ob/R$id;->btnOpenTrialMail:I
+
+    invoke-virtual {v4, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_mail_c
+
+    new-instance v1, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda8;
+
+    invoke-direct {v1, p0}, Lcom/jichi/ob/ui/AboutFragment$$ExternalSyntheticLambda8;-><init>(Lcom/jichi/ob/ui/AboutFragment;)V
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_mail_c
     return-void
 .end method

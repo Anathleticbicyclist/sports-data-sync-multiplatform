@@ -61,7 +61,7 @@
 
     instance-of v0, p0, Ljava/lang/Number;
 
-    if-eqz v0, :cond_b
+    if-eqz v0, :cond_0
 
     check-cast p0, Ljava/lang/Number;
 
@@ -69,12 +69,12 @@
 
     move-result p0
 
-    goto :goto_c
+    goto :goto_0
 
-    :cond_b
+    :cond_0
     const/4 p0, 0x0
 
-    :goto_c
+    :goto_0
     return p0
 .end method
 
@@ -90,20 +90,20 @@
 
     move-result-object v0
 
-    if-eq p1, v0, :cond_7
+    if-eq p1, v0, :cond_0
 
     return-object p1
 
-    :cond_7
+    :cond_0
     iget-object p1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->latch:Ljava/util/concurrent/CountDownLatch;
 
     const/4 v0, 0x0
 
-    if-nez p1, :cond_d
+    if-nez p1, :cond_1
 
     return-object v0
 
-    :cond_d
+    :cond_1
     invoke-virtual {p1}, Ljava/util/concurrent/CountDownLatch;->await()V
 
     iget-object p1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->boxedResult:Ljava/lang/Object;
@@ -210,32 +210,32 @@
 
     iget-boolean v0, p0, Lcom/jichi/ob/ui/SyncRunRetry;->finished:Z
 
-    if-eqz v0, :cond_5
+    if-eqz v0, :cond_0
 
     return-void
 
-    :cond_5
+    :cond_0
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lcom/jichi/ob/ui/SyncRunRetry;->finished:Z
 
-    :try_start_8
+    :try_start_0
     const-string v0, "fail"
 
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_13
+    if-eqz v0, :cond_1
 
-    const-string v0, "\u274c "
+    const-string/jumbo v0, "\u274c "
 
-    goto :goto_15
+    goto :goto_0
 
-    :cond_13
-    const-string v0, "\u2705 "
+    :cond_1
+    const-string/jumbo v0, "\u2705 "
 
-    :goto_15
+    :goto_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->activity:Lcom/jichi/ob/MainActivity;
 
     invoke-direct {p0}, Lcom/jichi/ob/ui/SyncRunRetry;->title()Ljava/lang/String;
@@ -269,15 +269,15 @@
     move-result-object v0
 
     invoke-static {v1, v0}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
-    :try_end_39
-    .catchall {:try_start_8 .. :try_end_39} :catchall_3a
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    goto :goto_3b
+    goto :goto_1
 
-    :catchall_3a
+    :catchall_0
     move-exception v0
 
-    :goto_3b
+    :goto_1
     iget v0, p0, Lcom/jichi/ob/ui/SyncRunRetry;->index:I
 
     invoke-static {v0, p1, p2}, Lcom/jichi/ob/ui/SyncRunReport;->finishRetry(ILjava/lang/String;Ljava/lang/String;)V
@@ -288,15 +288,15 @@
 .method public static start(Lcom/jichi/ob/MainActivity;ILcom/jichi/ob/model/ActivityRecord;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/DataSource;)V
     .locals 7
 
-    if-eqz p0, :cond_21
+    if-eqz p0, :cond_1
 
-    if-eqz p2, :cond_21
+    if-eqz p2, :cond_1
 
-    if-nez p4, :cond_7
+    if-nez p4, :cond_0
 
-    goto :goto_21
+    goto :goto_0
 
-    :cond_7
+    :cond_0
     new-instance v6, Lcom/jichi/ob/ui/SyncRunRetry;
 
     move-object v0, v6
@@ -327,8 +327,8 @@
 
     return-void
 
-    :cond_21
-    :goto_21
+    :cond_1
+    :goto_0
     return-void
 .end method
 
@@ -337,33 +337,33 @@
 
     const-string v0, ""
 
-    :try_start_2
+    :try_start_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->target:Lcom/jichi/ob/model/DataSource;
 
-    if-eqz v1, :cond_13
+    if-eqz v1, :cond_1
 
     invoke-virtual {v1}, Lcom/jichi/ob/model/DataSource;->getDisplayName()Ljava/lang/String;
 
     move-result-object v1
 
-    if-nez v1, :cond_d
+    if-nez v1, :cond_0
 
-    goto :goto_13
+    goto :goto_0
 
-    :cond_d
+    :cond_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->target:Lcom/jichi/ob/model/DataSource;
 
     invoke-virtual {v1}, Lcom/jichi/ob/model/DataSource;->getDisplayName()Ljava/lang/String;
 
     move-result-object v0
-    :try_end_13
-    .catchall {:try_start_2 .. :try_end_13} :catchall_14
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    :cond_13
-    :goto_13
+    :cond_1
+    :goto_0
     return-object v0
 
-    :catchall_14
+    :catchall_0
     move-exception v1
 
     return-object v0
@@ -374,33 +374,33 @@
 
     const-string v0, ""
 
-    :try_start_2
+    :try_start_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->record:Lcom/jichi/ob/model/ActivityRecord;
 
-    if-eqz v1, :cond_13
+    if-eqz v1, :cond_1
 
     invoke-virtual {v1}, Lcom/jichi/ob/model/ActivityRecord;->getTitle()Ljava/lang/String;
 
     move-result-object v1
 
-    if-nez v1, :cond_d
+    if-nez v1, :cond_0
 
-    goto :goto_13
+    goto :goto_0
 
-    :cond_d
+    :cond_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->record:Lcom/jichi/ob/model/ActivityRecord;
 
     invoke-virtual {v1}, Lcom/jichi/ob/model/ActivityRecord;->getTitle()Ljava/lang/String;
 
     move-result-object v0
-    :try_end_13
-    .catchall {:try_start_2 .. :try_end_13} :catchall_14
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    :cond_13
-    :goto_13
+    :cond_1
+    :goto_0
     return-object v0
 
-    :catchall_14
+    :catchall_0
     move-exception v1
 
     return-object v0
@@ -423,11 +423,11 @@
 
     iget-object p1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->latch:Ljava/util/concurrent/CountDownLatch;
 
-    if-eqz p1, :cond_9
+    if-eqz p1, :cond_0
 
     invoke-virtual {p1}, Ljava/util/concurrent/CountDownLatch;->countDown()V
 
-    :cond_9
+    :cond_0
     return-void
 .end method
 
@@ -436,7 +436,7 @@
 
     const-string v0, "fail"
 
-    :try_start_2
+    :try_start_0
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->activity:Lcom/jichi/ob/MainActivity;
 
     invoke-direct {p0}, Lcom/jichi/ob/ui/SyncRunRetry;->title()Ljava/lang/String;
@@ -451,7 +451,7 @@
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v5, "\ud83d\udd01 \u5355\u6761\u91cd\u8bd5: "
+    const-string/jumbo v5, "\ud83d\udd01 \u5355\u6761\u91cd\u8bd5: "
 
     invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -485,27 +485,27 @@
 
     const/4 v3, 0x0
 
-    if-eqz v2, :cond_38
+    if-eqz v2, :cond_0
 
     check-cast v1, [B
 
-    goto :goto_39
+    goto :goto_0
 
-    :cond_38
+    :cond_0
     move-object v1, v3
 
-    :goto_39
-    if-eqz v1, :cond_d3
+    :goto_0
+    if-eqz v1, :cond_d
 
     array-length v2, v1
 
     const/16 v4, 0x64
 
-    if-ge v2, v4, :cond_42
+    if-ge v2, v4, :cond_1
 
-    goto/16 :goto_d3
+    goto/16 :goto_a
 
-    :cond_42
+    :cond_1
     iget-object v2, p0, Lcom/jichi/ob/ui/SyncRunRetry;->activity:Lcom/jichi/ob/MainActivity;
 
     iget-object v4, p0, Lcom/jichi/ob/ui/SyncRunRetry;->source:Lcom/jichi/ob/model/DataSource;
@@ -522,140 +522,140 @@
 
     move-result-object v4
 
-    if-nez v4, :cond_55
+    if-nez v4, :cond_2
 
-    :goto_54
-    goto :goto_5c
+    :goto_1
+    goto :goto_2
 
-    :cond_55
+    :cond_2
     iget-object v3, p0, Lcom/jichi/ob/ui/SyncRunRetry;->target:Lcom/jichi/ob/model/DataSource;
 
     invoke-virtual {v4, v3}, Lcom/jichi/ob/util/PrefsManager;->getCredential(Lcom/jichi/ob/model/DataSource;)Ljava/lang/String;
 
     move-result-object v3
 
-    goto :goto_54
+    goto :goto_1
 
-    :goto_5c
+    :goto_2
     const/4 v5, 0x0
 
-    if-nez v4, :cond_61
+    if-nez v4, :cond_3
 
     move v6, v5
 
-    goto :goto_65
+    goto :goto_3
 
-    :cond_61
+    :cond_3
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatOk()I
 
     move-result v6
 
-    :goto_65
-    if-nez v4, :cond_69
+    :goto_3
+    if-nez v4, :cond_4
 
     move v7, v5
 
-    goto :goto_6d
+    goto :goto_4
 
-    :cond_69
+    :cond_4
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatSkip()I
 
     move-result v7
 
-    :goto_6d
-    if-nez v4, :cond_71
+    :goto_4
+    if-nez v4, :cond_5
 
     move v8, v5
 
-    goto :goto_75
+    goto :goto_5
 
-    :cond_71
+    :cond_5
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatFail()I
 
     move-result v8
 
-    :goto_75
+    :goto_5
     invoke-direct {p0, v1, v2, v3}, Lcom/jichi/ob/ui/SyncRunRetry;->callUpload([BLjava/io/File;Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v1
 
-    if-nez v4, :cond_7d
+    if-nez v4, :cond_6
 
     move v2, v5
 
-    goto :goto_82
+    goto :goto_6
 
-    :cond_7d
+    :cond_6
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatOk()I
 
     move-result v2
 
     sub-int/2addr v2, v6
 
-    :goto_82
-    if-nez v4, :cond_86
+    :goto_6
+    if-nez v4, :cond_7
 
     move v3, v5
 
-    goto :goto_8b
+    goto :goto_7
 
-    :cond_86
+    :cond_7
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatSkip()I
 
     move-result v3
 
     sub-int/2addr v3, v7
 
-    :goto_8b
-    if-nez v4, :cond_8e
+    :goto_7
+    if-nez v4, :cond_8
 
-    goto :goto_94
+    goto :goto_8
 
-    :cond_8e
+    :cond_8
     invoke-virtual {v4}, Lcom/jichi/ob/util/PrefsManager;->getStatFail()I
 
     move-result v4
-    :try_end_92
-    .catchall {:try_start_2 .. :try_end_92} :catchall_e5
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     sub-int v5, v4, v8
 
-    :goto_94
+    :goto_8
     const-string v4, "ok"
 
-    if-lez v2, :cond_9c
+    if-lez v2, :cond_9
 
     nop
 
-    :try_start_99
-    const-string v1, "\u91cd\u8bd5\u4e0a\u4f20\u6210\u529f"
+    :try_start_1
+    const-string/jumbo v1, "\u91cd\u8bd5\u4e0a\u4f20\u6210\u529f"
 
-    goto :goto_cf
+    goto :goto_9
 
-    :cond_9c
-    if-lez v3, :cond_a3
+    :cond_9
+    if-lez v3, :cond_a
 
-    const-string v4, "skip"
+    const-string/jumbo v4, "skip"
 
-    const-string v1, "\u91cd\u8bd5\u540e\u5e73\u53f0\u5df2\u5b58\u5728\uff08\u8df3\u8fc7\uff09"
+    const-string/jumbo v1, "\u91cd\u8bd5\u540e\u5e73\u53f0\u5df2\u5b58\u5728\uff08\u8df3\u8fc7\uff09"
 
-    goto :goto_cf
+    goto :goto_9
 
-    :cond_a3
-    if-lez v5, :cond_aa
+    :cond_a
+    if-lez v5, :cond_b
 
     nop
 
-    const-string v1, "\u91cd\u8bd5\u4ecd\u5931\u8d25\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
+    const-string/jumbo v1, "\u91cd\u8bd5\u4ecd\u5931\u8d25\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
 
     move-object v4, v0
 
-    goto :goto_cf
+    goto :goto_9
 
-    :cond_aa
+    :cond_b
     instance-of v2, v1, Lkotlin/Triple;
 
-    if-eqz v2, :cond_cb
+    if-eqz v2, :cond_c
 
     check-cast v1, Lkotlin/Triple;
 
@@ -665,7 +665,7 @@
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v3, "\u91cd\u8bd5\u5df2\u5b8c\u6210\uff08"
+    const-string/jumbo v3, "\u91cd\u8bd5\u5df2\u5b8c\u6210\uff08"
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -675,7 +675,7 @@
 
     move-result-object v1
 
-    const-string v2, "\uff09\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
+    const-string/jumbo v2, "\uff09\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -685,51 +685,51 @@
 
     move-result-object v1
 
-    goto :goto_cf
+    goto :goto_9
 
-    :cond_cb
+    :cond_c
     nop
 
-    const-string v1, "\u91cd\u8bd5\u672a\u8fd4\u56de\u7ed3\u679c\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
+    const-string/jumbo v1, "\u91cd\u8bd5\u672a\u8fd4\u56de\u7ed3\u679c\uff0c\u8be6\u89c1\u8fd0\u884c\u65e5\u5fd7"
 
     move-object v4, v0
 
-    :goto_cf
+    :goto_9
     invoke-direct {p0, v4, v1}, Lcom/jichi/ob/ui/SyncRunRetry;->finish(Ljava/lang/String;Ljava/lang/String;)V
 
-    goto :goto_fc
+    goto :goto_b
 
-    :cond_d3
-    :goto_d3
+    :cond_d
+    :goto_a
     iget-object v1, p0, Lcom/jichi/ob/ui/SyncRunRetry;->activity:Lcom/jichi/ob/MainActivity;
 
     invoke-static {v1}, Lcom/jichi/ob/MainActivity;->access$getPrefs$p(Lcom/jichi/ob/MainActivity;)Lcom/jichi/ob/util/PrefsManager;
 
     move-result-object v1
 
-    if-eqz v1, :cond_df
+    if-eqz v1, :cond_e
 
     const/4 v2, 0x1
 
     invoke-virtual {v1, v0, v2}, Lcom/jichi/ob/util/PrefsManager;->addStat(Ljava/lang/String;I)V
 
-    :cond_df
-    const-string v1, "\u4e0b\u8f7d\u5931\u8d25\uff08\u6587\u4ef6\u6570\u636e\u65e0\u6548\u6216\u4e3a\u7a7a\uff09"
+    :cond_e
+    const-string/jumbo v1, "\u4e0b\u8f7d\u5931\u8d25\uff08\u6587\u4ef6\u6570\u636e\u65e0\u6548\u6216\u4e3a\u7a7a\uff09"
 
     invoke-direct {p0, v0, v1}, Lcom/jichi/ob/ui/SyncRunRetry;->finish(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_e4
-    .catchall {:try_start_99 .. :try_end_e4} :catchall_e5
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     return-void
 
-    :catchall_e5
+    :catchall_0
     move-exception v1
 
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v3, "\u91cd\u8bd5\u5f02\u5e38: "
+    const-string/jumbo v3, "\u91cd\u8bd5\u5f02\u5e38: "
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -745,6 +745,6 @@
 
     invoke-direct {p0, v0, v1}, Lcom/jichi/ob/ui/SyncRunRetry;->finish(Ljava/lang/String;Ljava/lang/String;)V
 
-    :goto_fc
+    :goto_b
     return-void
 .end method

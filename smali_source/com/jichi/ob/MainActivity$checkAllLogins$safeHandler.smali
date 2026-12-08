@@ -28,7 +28,7 @@
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string p1, "\u767b\u5f55\u68c0\u6d4b\u515c\u5e95\u5f02\u5e38: "
+    const-string/jumbo p1, "\u767b\u5f55\u68c0\u6d4b\u515c\u5e95\u5f02\u5e38: "
 
     invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

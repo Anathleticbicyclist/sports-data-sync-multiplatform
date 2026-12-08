@@ -329,6 +329,14 @@
 
     move-result-object v3
 
+    const-string v4, "User-Agent"
+
+    const-string v5, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+    invoke-virtual {v3, v4, v5}, Lokhttp3/Request$Builder;->addHeader(Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request$Builder;
+
+    move-result-object v3
+
     .line 89
     check-cast p1, Lokhttp3/RequestBody;
 

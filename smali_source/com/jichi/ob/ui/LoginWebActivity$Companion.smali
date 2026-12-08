@@ -873,7 +873,6 @@
 
     aput-object v2, v1, v9
 
-    # v9.5.4: 国际站实际站点 origin，切换站点时一并清 cookie/localStorage
     const-string v2, "https://active.brytonsport.com"
 
     const/4 v4, 0x2
@@ -886,7 +885,7 @@
 
     new-array v2, v8, [Ljava/lang/String;
 
-    const-string v4, "www.brytonsports.cn"
+    const-string/jumbo v4, "www.brytonsports.cn"
 
     aput-object v4, v2, v7
 
@@ -1399,8 +1398,6 @@
 
     :goto_4
     return-void
-
-    nop
 
     :sswitch_data_0
     .sparse-switch

@@ -15,7 +15,7 @@
 
 # direct methods
 .method private constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 23
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -24,7 +24,7 @@
 .end method
 
 .method private static findActivity([B)[I
-    .registers 21
+    .locals 20
 
     move-object/from16 v0, p0
 
@@ -48,12 +48,12 @@
     new-array v3, v3, [I
 
     .line 60
-    :goto_13
+    :goto_0
     array-length v8, v0
 
     const/4 v9, 0x0
 
-    if-ge v2, v8, :cond_11e
+    if-ge v2, v8, :cond_10
 
     .line 61
     aget-byte v8, v0, v2
@@ -66,17 +66,17 @@
 
     const/4 v13, 0x1
 
-    if-eqz v12, :cond_24
+    if-eqz v12, :cond_0
 
     move v12, v13
 
-    goto :goto_25
+    goto :goto_1
 
-    :cond_24
+    :cond_0
     move v12, v1
 
-    :goto_25
-    if-eqz v12, :cond_41
+    :goto_1
+    if-eqz v12, :cond_3
 
     shr-int/lit8 v8, v10, 0x1
 
@@ -87,12 +87,12 @@
     .line 69
     aget-boolean v10, v7, v11
 
-    if-nez v10, :cond_32
+    if-nez v10, :cond_1
 
     return-object v9
 
     .line 72
-    :cond_32
+    :cond_1
     aget v10, v3, v11
 
     and-int/lit8 v12, v10, -0x20
@@ -101,34 +101,34 @@
 
     and-int/lit8 v10, v10, 0x1f
 
-    if-ge v8, v10, :cond_3d
+    if-ge v8, v10, :cond_2
 
     add-int/lit8 v12, v12, 0x20
 
     .line 77
-    :cond_3d
+    :cond_2
     aput v12, v3, v11
 
-    goto/16 :goto_ae
+    goto/16 :goto_4
 
-    :cond_41
+    :cond_3
     add-int/lit8 v10, v2, 0x1
 
     .line 81
     aget-boolean v12, v7, v11
 
-    if-nez v12, :cond_ac
+    if-nez v12, :cond_8
 
     add-int/lit8 v10, v2, 0x6
 
     .line 83
     array-length v12, v0
 
-    if-le v10, v12, :cond_4d
+    if-le v10, v12, :cond_4
 
     return-object v9
 
-    :cond_4d
+    :cond_4
     add-int/lit8 v9, v2, 0x2
 
     .line 86
@@ -138,21 +138,21 @@
 
     add-int/lit8 v12, v2, 0x3
 
-    if-nez v9, :cond_5c
+    if-nez v9, :cond_5
 
     .line 87
     invoke-static {v0, v12}, Lcom/jichi/ob/util/XingzheFitNormalizer;->u16le([BI)I
 
     move-result v12
 
-    goto :goto_60
+    goto :goto_2
 
-    :cond_5c
+    :cond_5
     invoke-static {v0, v12}, Lcom/jichi/ob/util/XingzheFitNormalizer;->u16be([BI)I
 
     move-result v12
 
-    :goto_60
+    :goto_2
     add-int/lit8 v2, v2, 0x5
 
     .line 88
@@ -167,8 +167,8 @@
 
     move v15, v1
 
-    :goto_6b
-    if-ge v15, v2, :cond_90
+    :goto_3
+    if-ge v15, v2, :cond_6
 
     mul-int/lit8 v16, v15, 0x3
 
@@ -209,17 +209,17 @@
 
     const/4 v13, 0x1
 
-    goto :goto_6b
+    goto :goto_3
 
-    :cond_90
+    :cond_6
     and-int/lit8 v1, v8, 0x20
 
-    if-eqz v1, :cond_a0
+    if-eqz v1, :cond_7
 
     .line 99
     array-length v1, v0
 
-    if-ge v10, v1, :cond_a0
+    if-ge v10, v1, :cond_7
 
     .line 100
     aget-byte v1, v0, v10
@@ -232,7 +232,7 @@
 
     add-int/2addr v10, v1
 
-    :cond_a0
+    :cond_7
     move v2, v10
 
     .line 104
@@ -249,15 +249,15 @@
     .line 107
     aput-boolean v1, v7, v11
 
-    goto/16 :goto_11b
+    goto/16 :goto_7
 
-    :cond_ac
+    :cond_8
     const/4 v12, -0x1
 
     move v2, v10
 
     .line 113
-    :goto_ae
+    :goto_4
     aget-object v1, v6, v11
 
     .line 114
@@ -273,12 +273,12 @@
     const/4 v13, 0x0
 
     .line 119
-    :goto_b7
+    :goto_5
     array-length v9, v1
 
     move-object/from16 v17, v4
 
-    if-ge v13, v9, :cond_f6
+    if-ge v13, v9, :cond_c
 
     .line 120
     aget v9, v1, v13
@@ -297,24 +297,24 @@
     .line 122
     array-length v5, v0
 
-    if-le v1, v5, :cond_cd
+    if-le v1, v5, :cond_9
 
     const/4 v5, 0x0
 
     return-object v5
 
-    :cond_cd
+    :cond_9
     const/16 v5, 0x22
 
-    if-ne v8, v5, :cond_ec
+    if-ne v8, v5, :cond_b
 
     const/4 v5, 0x4
 
-    if-ne v4, v5, :cond_ec
+    if-ne v4, v5, :cond_b
 
     const/16 v4, 0xfd
 
-    if-ne v9, v4, :cond_e1
+    if-ne v9, v4, :cond_a
 
     .line 127
     invoke-static {v0, v2, v10}, Lcom/jichi/ob/util/XingzheFitNormalizer;->readU32([BII)I
@@ -325,12 +325,12 @@
 
     move-result-object v14
 
-    goto :goto_ec
+    goto :goto_6
 
-    :cond_e1
+    :cond_a
     const/4 v4, 0x5
 
-    if-ne v9, v4, :cond_ec
+    if-ne v9, v4, :cond_b
 
     .line 129
     invoke-static {v0, v2, v10}, Lcom/jichi/ob/util/XingzheFitNormalizer;->readU32([BII)I
@@ -341,8 +341,8 @@
 
     move-result-object v15
 
-    :cond_ec
-    :goto_ec
+    :cond_b
+    :goto_6
     add-int/lit8 v13, v13, 0x3
 
     move v2, v1
@@ -353,16 +353,16 @@
 
     move-object/from16 v5, v19
 
-    goto :goto_b7
+    goto :goto_5
 
-    :cond_f6
+    :cond_c
     move-object/from16 v19, v5
 
     const/16 v1, 0x22
 
-    if-ne v8, v1, :cond_117
+    if-ne v8, v1, :cond_f
 
-    if-eqz v14, :cond_104
+    if-eqz v14, :cond_d
 
     .line 137
     invoke-virtual {v14}, Ljava/lang/Integer;->intValue()I
@@ -371,18 +371,18 @@
 
     aput v1, v3, v11
 
-    :cond_104
-    if-eqz v14, :cond_10a
+    :cond_d
+    if-eqz v14, :cond_e
 
     .line 139
     invoke-virtual {v14}, Ljava/lang/Integer;->intValue()I
 
     move-result v12
 
-    :cond_10a
-    if-ltz v12, :cond_117
+    :cond_e
+    if-ltz v12, :cond_f
 
-    if-eqz v15, :cond_117
+    if-eqz v15, :cond_f
 
     .line 141
     invoke-virtual {v15}, Ljava/lang/Integer;->intValue()I
@@ -395,48 +395,48 @@
 
     return-object v0
 
-    :cond_117
+    :cond_f
     move-object/from16 v4, v17
 
     move-object/from16 v5, v19
 
-    :goto_11b
+    :goto_7
     const/4 v1, 0x0
 
-    goto/16 :goto_13
+    goto/16 :goto_0
 
-    :cond_11e
+    :cond_10
     move-object v1, v9
 
     return-object v1
 .end method
 
 .method public static normalize([B)[B
-    .registers 4
+    .locals 3
 
-    if-eqz p0, :cond_21
+    if-eqz p0, :cond_2
 
     .line 28
-    :try_start_2
+    :try_start_0
     array-length v0, p0
 
     const/16 v1, 0x10
 
-    if-ge v0, v1, :cond_8
+    if-ge v0, v1, :cond_0
 
-    goto :goto_21
+    goto :goto_0
 
     .line 31
-    :cond_8
+    :cond_0
     invoke-static {p0}, Lcom/jichi/ob/util/XingzheFitNormalizer;->findActivity([B)[I
 
     move-result-object v0
 
-    if-nez v0, :cond_f
+    if-nez v0, :cond_1
 
     return-object p0
 
-    :cond_f
+    :cond_1
     const/4 v1, 0x0
 
     .line 35
@@ -449,7 +449,7 @@
 
     sub-int/2addr v0, v1
 
-    if-nez v0, :cond_21
+    if-nez v0, :cond_2
 
     const/16 v0, 0x7080
 
@@ -457,23 +457,23 @@
     invoke-static {p0, v0}, Lcom/jichi/ob/util/FitUtcShift;->shift([BI)[B
 
     move-result-object v0
-    :try_end_1e
-    .catchall {:try_start_2 .. :try_end_1e} :catchall_21
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    if-eqz v0, :cond_21
+    if-eqz v0, :cond_2
 
     move-object p0, v0
 
-    :catchall_21
-    :cond_21
-    :goto_21
+    :catchall_0
+    :cond_2
+    :goto_0
     return-object p0
 .end method
 
 .method private static readU32([BII)I
-    .registers 4
+    .locals 1
 
-    if-nez p2, :cond_20
+    if-nez p2, :cond_0
 
     .line 158
     aget-byte p2, p0, p1
@@ -504,14 +504,14 @@
 
     aget-byte p0, p0, p1
 
-    :goto_1c
+    :goto_0
     shl-int/lit8 p0, p0, 0x18
 
     or-int/2addr p0, p2
 
     return p0
 
-    :cond_20
+    :cond_0
     add-int/lit8 p2, p1, 0x3
 
     .line 163
@@ -541,11 +541,11 @@
 
     aget-byte p0, p0, p1
 
-    goto :goto_1c
+    goto :goto_0
 .end method
 
 .method private static u16be([BI)I
-    .registers 3
+    .locals 1
 
     .line 153
     aget-byte v0, p0, p1
@@ -566,7 +566,7 @@
 .end method
 
 .method private static u16le([BI)I
-    .registers 3
+    .locals 1
 
     .line 149
     aget-byte v0, p0, p1

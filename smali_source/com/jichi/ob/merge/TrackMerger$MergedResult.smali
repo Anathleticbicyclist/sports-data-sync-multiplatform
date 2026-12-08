@@ -967,21 +967,6 @@
     return-wide v0
 .end method
 
-.method public final setTotalDurationSec(J)V
-    .locals 4
-
-    const-wide/16 v0, 0x0
-
-    cmp-long v2, p1, v0
-
-    if-lez v2, :cond_0
-
-    iput-wide p1, p0, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->totalDurationSec:J
-
-    :cond_0
-    return-void
-.end method
-
 .method public final getTotalDurationSec()J
     .locals 2
 
@@ -1141,6 +1126,21 @@
     add-int/2addr v0, v1
 
     return v0
+.end method
+
+.method public final setTotalDurationSec(J)V
+    .locals 4
+
+    const-wide/16 v0, 0x0
+
+    cmp-long v2, p1, v0
+
+    if-lez v2, :cond_0
+
+    iput-wide p1, p0, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->totalDurationSec:J
+
+    :cond_0
+    return-void
 .end method
 
 .method public toString()Ljava/lang/String;

@@ -1068,7 +1068,7 @@
     sput-object v0, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
 
     .line 97
-    const-string/jumbo v0, "v9.7.0"
+    const-string/jumbo v0, "v9.7.1"
 
     sput-object v0, Lcom/jichi/ob/MainActivity;->APP_VERSION:Ljava/lang/String;
 
@@ -2567,7 +2567,7 @@
 
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
-    goto/16 :goto_28
+    goto/16 :goto_29
 
     :pswitch_4
     iget-boolean v0, v11, Lcom/jichi/ob/MainActivity$downloadActivity$1;->Z$0:Z
@@ -2914,7 +2914,7 @@
 
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
-    goto/16 :goto_29
+    goto/16 :goto_2a
 
     :pswitch_11
     iget-boolean v0, v11, Lcom/jichi/ob/MainActivity$downloadActivity$1;->Z$0:Z
@@ -2942,12 +2942,12 @@
 
     move-object/from16 p5, v9
 
-    goto/16 :goto_2b
+    goto/16 :goto_2c
 
     :catch_1
     move-object/from16 p5, v9
 
-    goto/16 :goto_2f
+    goto/16 :goto_30
 
     :pswitch_12
     iget v0, v11, Lcom/jichi/ob/MainActivity$downloadActivity$1;->I$0:I
@@ -2972,7 +2972,7 @@
 
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
-    goto/16 :goto_32
+    goto/16 :goto_33
 
     :pswitch_13
     iget-boolean v0, v11, Lcom/jichi/ob/MainActivity$downloadActivity$1;->Z$0:Z
@@ -2995,7 +2995,7 @@
 
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
-    goto/16 :goto_34
+    goto/16 :goto_35
 
     :pswitch_14
     iget-boolean v0, v11, Lcom/jichi/ob/MainActivity$downloadActivity$1;->Z$0:Z
@@ -3018,7 +3018,7 @@
 
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
-    goto/16 :goto_37
+    goto/16 :goto_38
 
     :pswitch_15
     invoke-static {v3}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
@@ -3053,27 +3053,27 @@
 
     const-string v10, "igpsportApi"
 
-    if-eq v6, v14, :cond_54
+    if-eq v6, v14, :cond_56
 
     const/4 v12, 0x2
 
-    if-eq v6, v12, :cond_51
+    if-eq v6, v12, :cond_53
 
     const/4 v10, 0x3
 
-    if-eq v6, v10, :cond_4c
+    if-eq v6, v10, :cond_4e
 
     const/4 v10, 0x4
 
-    if-eq v6, v10, :cond_43
+    if-eq v6, v10, :cond_45
 
     const/4 v4, 0x5
 
-    if-eq v6, v4, :cond_3f
+    if-eq v6, v4, :cond_41
 
     const/4 v4, 0x7
 
-    if-eq v6, v4, :cond_3b
+    if-eq v6, v4, :cond_3d
 
     const/16 v10, 0x1c
 
@@ -3178,7 +3178,7 @@
 
     if-ne v3, v5, :cond_6
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_6
     :goto_3
@@ -3254,7 +3254,7 @@
 
     if-ne v3, v5, :cond_9
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_9
     :goto_6
@@ -3360,7 +3360,7 @@
 
     if-ne v3, v5, :cond_e
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_e
     :goto_8
@@ -3435,7 +3435,7 @@
 
     if-ne v3, v5, :cond_12
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_12
     :goto_b
@@ -3506,7 +3506,7 @@
 
     if-ne v3, v5, :cond_15
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_15
     :goto_d
@@ -3577,7 +3577,7 @@
 
     if-ne v3, v5, :cond_18
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_18
     :goto_f
@@ -3651,7 +3651,7 @@
 
     if-ne v3, v5, :cond_1b
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     .line 3174
     :cond_1b
@@ -3667,7 +3667,7 @@
 
     move-object v9, v3
 
-    goto/16 :goto_30
+    goto/16 :goto_31
 
     .line 3263
     :goto_12
@@ -3691,7 +3691,7 @@
 
     invoke-direct {v1, v0}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
 
-    goto/16 :goto_30
+    goto/16 :goto_31
 
     .line 3253
     :pswitch_1d
@@ -3782,7 +3782,7 @@
 
     if-ne v3, v5, :cond_20
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_20
     :goto_15
@@ -3966,7 +3966,7 @@
 
     if-ne v12, v5, :cond_29
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_29
     move-object/from16 v14, p2
@@ -4147,7 +4147,7 @@
 
     if-ne v3, v5, :cond_2f
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_2f
     :goto_1d
@@ -4219,7 +4219,7 @@
 
     if-ne v3, v5, :cond_31
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_31
     :goto_1f
@@ -4291,7 +4291,7 @@
 
     if-ne v3, v5, :cond_33
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_33
     :goto_21
@@ -4357,7 +4357,7 @@
 
     if-ne v3, v5, :cond_35
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_35
     :goto_23
@@ -4425,7 +4425,7 @@
 
     if-ne v3, v5, :cond_37
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_37
     :goto_25
@@ -4485,7 +4485,7 @@
 
     if-ne v3, v5, :cond_39
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     :cond_39
     :goto_26
@@ -4500,7 +4500,7 @@
 
     iget-object v4, v1, Lcom/jichi/ob/MainActivity;->brytonApi:Lcom/jichi/ob/api/BrytonApi;
 
-    if-nez v4, :cond_brA
+    if-nez v4, :cond_3b
 
     const-string v4, "brytonApi"
 
@@ -4508,12 +4508,12 @@
 
     move-object/from16 v9, p5
 
-    goto :goto_brB
+    goto :goto_27
 
-    :cond_brA
+    :cond_3b
     move-object v9, v4
 
-    :goto_brB
+    :goto_27
     iget-object v3, v1, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
 
     invoke-virtual {v3}, Lcom/jichi/ob/util/PrefsManager;->getBrytonCookie()Ljava/lang/String;
@@ -4558,14 +4558,14 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_brB2
+    if-ne v3, v5, :cond_3c
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
-    :cond_brB2
-    goto/16 :goto_28
+    :cond_3c
+    goto/16 :goto_29
 
-    :cond_3b
+    :cond_3d
     move-object/from16 v15, p3
 
     move-object/from16 p5, v9
@@ -4573,7 +4573,7 @@
     .line 3286
     iget-object v4, v1, Lcom/jichi/ob/MainActivity;->cycityApi:Lcom/jichi/ob/api/CyCityApi;
 
-    if-nez v4, :cond_3c
+    if-nez v4, :cond_3e
 
     const-string v4, "cycityApi"
 
@@ -4581,23 +4581,23 @@
 
     move-object/from16 v9, p5
 
-    goto :goto_27
+    goto :goto_28
 
-    :cond_3c
+    :cond_3e
     move-object v9, v4
 
-    :goto_27
+    :goto_28
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getExtra()Ljava/lang/String;
 
     move-result-object v4
 
-    if-nez v4, :cond_3d
+    if-nez v4, :cond_3f
 
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v4
 
-    :cond_3d
+    :cond_3f
     invoke-static {v0}, Lkotlin/coroutines/jvm/internal/SpillingKt;->nullOutSpilledVariable(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
@@ -4632,17 +4632,17 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_3e
+    if-ne v3, v5, :cond_40
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
-    :cond_3e
-    :goto_28
+    :cond_40
+    :goto_29
     check-cast v3, [B
 
     return-object v3
 
-    :cond_3f
+    :cond_41
     move-object/from16 v15, p3
 
     move-object/from16 p5, v9
@@ -4650,7 +4650,7 @@
     .line 3213
     iget-object v6, v1, Lcom/jichi/ob/MainActivity;->blackbirdApi:Lcom/jichi/ob/api/BlackbirdApi;
 
-    if-nez v6, :cond_40
+    if-nez v6, :cond_42
 
     const-string v6, "blackbirdApi"
 
@@ -4658,7 +4658,7 @@
 
     move-object/from16 v6, p5
 
-    :cond_40
+    :cond_42
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v8
@@ -4705,13 +4705,13 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_41
+    if-ne v3, v5, :cond_43
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
     .line 3174
-    :cond_41
-    :goto_29
+    :cond_43
+    :goto_2a
     check-cast v3, [B
 
     .line 3215
@@ -4730,7 +4730,7 @@
 
     move-result v0
 
-    if-lez v0, :cond_42
+    if-lez v0, :cond_44
 
     .line 3217
     sget-object v0, Lcom/jichi/ob/api/BlackbirdApi;->Companion:Lcom/jichi/ob/api/BlackbirdApi$Companion;
@@ -4787,12 +4787,12 @@
 
     move-result-object v0
 
-    :goto_2a
+    :goto_2b
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_42
+    if-eqz v2, :cond_44
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -4809,12 +4809,12 @@
 
     invoke-direct {v1, v2}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
 
-    goto :goto_2a
+    goto :goto_2b
 
-    :cond_42
+    :cond_44
     return-object v3
 
-    :cond_43
+    :cond_45
     move-object/from16 v15, p3
 
     move-object v7, v3
@@ -4825,7 +4825,7 @@
     :try_start_3
     iget-object v3, v1, Lcom/jichi/ob/MainActivity;->mageneApi:Lcom/jichi/ob/api/MageneApi;
 
-    if-nez v3, :cond_44
+    if-nez v3, :cond_46
 
     const-string v3, "mageneApi"
 
@@ -4833,7 +4833,7 @@
 
     move-object/from16 v3, p5
 
-    :cond_44
+    :cond_46
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v6
@@ -4870,15 +4870,15 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_45
+    if-ne v3, v5, :cond_47
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
-    :cond_45
+    :cond_47
     move v0, v2
 
     .line 3174
-    :goto_2b
+    :goto_2c
     check-cast v3, Lcom/jichi/ob/api/MageneApi$MageneFitResult;
 
     .line 3196
@@ -4886,7 +4886,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_47
+    if-eqz v2, :cond_49
 
     invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getData()[B
 
@@ -4896,38 +4896,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_47
-
-    iget-object v2, v1, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
-
-    if-nez v2, :cond_46
-
-    invoke-static {v8}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
-
-    move-object/from16 v2, p5
-
-    :cond_46
-    invoke-virtual {v2}, Lcom/jichi/ob/util/PrefsManager;->isGcj02FitContent()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_4a
-
-    if-eqz v0, :cond_4a
-
-    goto :goto_2c
-
-    .line 3198
-    :cond_47
-    invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getData()[B
-
-    move-result-object v2
-
-    invoke-direct {v1, v2}, Lcom/jichi/ob/MainActivity;->isFit([B)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_4a
+    if-eqz v2, :cond_49
 
     iget-object v2, v1, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
 
@@ -4938,31 +4907,62 @@
     move-object/from16 v2, p5
 
     :cond_48
+    invoke-virtual {v2}, Lcom/jichi/ob/util/PrefsManager;->isGcj02FitContent()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_4c
+
+    if-eqz v0, :cond_4c
+
+    goto :goto_2d
+
+    .line 3198
+    :cond_49
+    invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getData()[B
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Lcom/jichi/ob/MainActivity;->isFit([B)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_4c
+
+    iget-object v2, v1, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    if-nez v2, :cond_4a
+
+    invoke-static {v8}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    move-object/from16 v2, p5
+
+    :cond_4a
     invoke-virtual {v2}, Lcom/jichi/ob/util/PrefsManager;->isGcj02Qiniu()Z
 
     move-result v2
 
-    if-eqz v2, :cond_4a
+    if-eqz v2, :cond_4c
 
-    if-eqz v0, :cond_4a
+    if-eqz v0, :cond_4c
 
     .line 3202
-    :goto_2c
+    :goto_2d
     invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getFromFitContent()Z
 
     move-result v0
 
-    if-eqz v0, :cond_49
+    if-eqz v0, :cond_4b
 
     const-string v0, "fit_content"
 
-    goto :goto_2d
+    goto :goto_2e
 
-    :cond_49
+    :cond_4b
     const-string/jumbo v0, "\u4e03\u725b\u4e91\u76f4\u94fe(\u624b\u52a8\u5f00\u542f)"
 
     .line 3203
-    :goto_2d
+    :goto_2e
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -4994,36 +4994,36 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_4b
+    if-nez v0, :cond_4d
 
     invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getData()[B
 
     move-result-object v0
 
-    goto :goto_2e
+    goto :goto_2f
 
     .line 3208
-    :cond_4a
+    :cond_4c
     invoke-virtual {v3}, Lcom/jichi/ob/api/MageneApi$MageneFitResult;->getData()[B
 
     move-result-object v0
     :try_end_3
     .catch Lcom/jichi/ob/api/MageneApi$NoFileException; {:try_start_3 .. :try_end_3} :catch_2
 
-    :cond_4b
-    :goto_2e
+    :cond_4d
+    :goto_2f
     move-object v9, v0
 
-    goto :goto_30
+    goto :goto_31
 
     :catch_2
-    :goto_2f
+    :goto_30
     move-object/from16 v9, p5
 
-    :goto_30
+    :goto_31
     return-object v9
 
-    :cond_4c
+    :cond_4e
     move-object/from16 v15, p3
 
     move-object v7, v3
@@ -5035,15 +5035,15 @@
 
     move-object/from16 v4, p2
 
-    if-ne v4, v3, :cond_4d
+    if-ne v4, v3, :cond_4f
 
     move v13, v14
 
     .line 3182
-    :cond_4d
+    :cond_4f
     iget-object v3, v1, Lcom/jichi/ob/MainActivity;->xingzheApi:Lcom/jichi/ob/api/XingzheApi;
 
-    if-nez v3, :cond_4e
+    if-nez v3, :cond_50
 
     const-string/jumbo v3, "xingzheApi"
 
@@ -5051,12 +5051,12 @@
 
     move-object/from16 v9, p5
 
-    goto :goto_31
+    goto :goto_32
 
-    :cond_4e
+    :cond_50
     move-object v9, v3
 
-    :goto_31
+    :goto_32
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v3
@@ -5095,14 +5095,14 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_4f
+    if-ne v3, v5, :cond_51
 
-    goto/16 :goto_36
+    goto/16 :goto_37
 
-    :cond_4f
+    :cond_51
     move v0, v13
 
-    :goto_32
+    :goto_33
     check-cast v3, Lkotlin/Pair;
 
     invoke-virtual {v3}, Lkotlin/Pair;->component1()Ljava/lang/Object;
@@ -5117,7 +5117,7 @@
 
     check-cast v3, Lcom/jichi/ob/model/FileKind;
 
-    if-eqz v0, :cond_50
+    if-eqz v0, :cond_52
 
     .line 3183
     invoke-virtual {v3}, Lcom/jichi/ob/model/FileKind;->getDisplayName()Ljava/lang/String;
@@ -5140,10 +5140,10 @@
 
     invoke-direct {v1, v0}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
 
-    :cond_50
+    :cond_52
     return-object v2
 
-    :cond_51
+    :cond_53
     move-object/from16 v4, p2
 
     move-object/from16 v15, p3
@@ -5155,18 +5155,18 @@
     .line 3178
     iget-object v3, v1, Lcom/jichi/ob/MainActivity;->igpsportApi:Lcom/jichi/ob/api/IgpsportApi;
 
-    if-nez v3, :cond_52
+    if-nez v3, :cond_54
 
     invoke-static {v10}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     move-object/from16 v6, p5
 
-    goto :goto_33
+    goto :goto_34
 
-    :cond_52
+    :cond_54
     move-object v6, v3
 
-    :goto_33
+    :goto_34
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v8
@@ -5209,17 +5209,17 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_53
+    if-ne v3, v5, :cond_55
 
-    goto :goto_36
+    goto :goto_37
 
-    :cond_53
-    :goto_34
+    :cond_55
+    :goto_35
     check-cast v3, [B
 
     return-object v3
 
-    :cond_54
+    :cond_56
     move-object/from16 v4, p2
 
     move-object/from16 v15, p3
@@ -5231,18 +5231,18 @@
     .line 3177
     iget-object v3, v1, Lcom/jichi/ob/MainActivity;->igpsportApi:Lcom/jichi/ob/api/IgpsportApi;
 
-    if-nez v3, :cond_55
+    if-nez v3, :cond_57
 
     invoke-static {v10}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     move-object/from16 v6, p5
 
-    goto :goto_35
+    goto :goto_36
 
-    :cond_55
+    :cond_57
     move-object v6, v3
 
-    :goto_35
+    :goto_36
     invoke-virtual {v15}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
 
     move-result-object v8
@@ -5289,13 +5289,13 @@
 
     move-result-object v3
 
-    if-ne v3, v5, :cond_56
+    if-ne v3, v5, :cond_58
 
-    :goto_36
+    :goto_37
     return-object v5
 
-    :cond_56
-    :goto_37
+    :cond_58
+    :goto_38
     check-cast v3, [B
 
     return-object v3
@@ -8178,7 +8178,7 @@
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v0, "strava callback: type="
+    const-string/jumbo v0, "strava callback: type="
 
     invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -8206,7 +8206,7 @@
 
     if-ge v1, v0, :cond_1
 
-    const-string v0, "strava cookie too short (<20), ignored"
+    const-string/jumbo v0, "strava cookie too short (<20), ignored"
 
     invoke-static {p0, v0}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
@@ -10049,7 +10049,6 @@
 
     .line 173
     :cond_3
-
     invoke-virtual {v8}, Ljava/lang/String;->hashCode()I
 
     move-result v12
@@ -11739,8 +11738,6 @@
     :goto_e
     return-void
 
-    nop
-
     :sswitch_data_0
     .sparse-switch
         -0x7aa89db3 -> :sswitch_16
@@ -11940,6 +11937,8 @@
     goto :goto_0
 
     :catch_0
+    invoke-static {p0, v0}, Lcom/jichi/ob/ObApp;->fallbackWrite(Ljava/io/File;Ljava/lang/String;)V
+
     :try_start_2
     sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
     :try_end_2
@@ -19685,7 +19684,7 @@
     goto :goto_0
 
     :cond_1
-    const-string v1, "strava cookie too short (<20), ignored"
+    const-string/jumbo v1, "strava cookie too short (<20), ignored"
 
     invoke-static {p0, v1}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
@@ -26849,63 +26848,19 @@
 
     const-string/jumbo v5, "\ud83d\udeb4 \u9e21\u7fc5\u5e78\u54f2\u8fc8\u8fdbOB(\u5f00\u53d1\u4f53\u9a8c\u7248) "
 
+
+    const/4 v7, 0x0
+
     .line 315
     new-instance v6, Ljava/io/File;
 
     invoke-virtual {v1}, Lcom/jichi/ob/MainActivity;->getCacheDir()Ljava/io/File;
 
-    move-result-object v7
-
-    const-string v8, "last_crash.txt"
-
-    invoke-direct {v6, v7, v8}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-
-    const/4 v7, 0x0
-
-    .line 317
-    :try_start_0
-    sget-object v8, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
-
-    invoke-virtual {v8}, Lcom/jichi/ob/MainActivity$Companion;->getSAVE_DIR()Ljava/io/File;
-
     move-result-object v8
 
-    .line 318
-    invoke-virtual {v8}, Ljava/io/File;->exists()Z
+    const-string v10, "last_crash.txt"
 
-    move-result v9
-
-    if-nez v9, :cond_0
-
-    invoke-virtual {v8}, Ljava/io/File;->mkdirs()Z
-
-    .line 319
-    :cond_0
-    new-instance v9, Ljava/io/File;
-
-    const-string v10, "crash_last.txt"
-
-    invoke-direct {v9, v8, v10}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    :catch_0
-    move-object v9, v7
-
-    .line 321
-    :goto_0
-    invoke-static {}, Ljava/lang/Thread;->getDefaultUncaughtExceptionHandler()Ljava/lang/Thread$UncaughtExceptionHandler;
-
-    move-result-object v8
-
-    .line 322
-    new-instance v10, Lcom/jichi/ob/MainActivity$$ExternalSyntheticLambda19;
-
-    invoke-direct {v10, v6, v9, v8}, Lcom/jichi/ob/MainActivity$$ExternalSyntheticLambda19;-><init>(Ljava/io/File;Ljava/io/File;Ljava/lang/Thread$UncaughtExceptionHandler;)V
-
-    invoke-static {v10}, Ljava/lang/Thread;->setDefaultUncaughtExceptionHandler(Ljava/lang/Thread$UncaughtExceptionHandler;)V
+    invoke-direct {v6, v8, v10}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
     .line 333
     new-instance v14, Lcom/jichi/ob/util/PrefsManager;
@@ -32724,6 +32679,15 @@
 .method public final startAutoSync$app_devRelease()V
     .locals 10
 
+    invoke-virtual {p0}, Lcom/jichi/ob/MainActivity;->checkTrialFeature()Z
+
+    move-result v0
+
+    if-nez v0, :cond_trial_pass
+
+    return-void
+
+    :cond_trial_pass
     .line 3022
     const-string v0, "jichi_ob_autosync_work"
 

@@ -53,7 +53,7 @@
 
 # virtual methods
 .method public final compare(Ljava/lang/Object;Ljava/lang/Object;)I
-    .locals 4
+    .locals 6
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(TT;TT;)I"
@@ -62,6 +62,9 @@
 
     .line 102
     check-cast p1, Lcom/jichi/ob/merge/TrackMerger$Segment;
+
+    # 保留原始段引用，供时间相同时的次级键使用
+    move-object v4, p1
 
     .line 329
     invoke-virtual {p1}, Lcom/jichi/ob/merge/TrackMerger$Segment;->getPoints()Ljava/util/List;
@@ -97,6 +100,9 @@
 
     check-cast p2, Lcom/jichi/ob/merge/TrackMerger$Segment;
 
+    # 保留原始段引用，供时间相同时的次级键使用
+    move-object v5, p2
+
     .line 329
     invoke-virtual {p2}, Lcom/jichi/ob/merge/TrackMerger$Segment;->getPoints()Ljava/util/List;
 
@@ -126,5 +132,43 @@
 
     move-result p1
 
+    # 次级键：首点时间相同时按段名做稳定排序
+    if-nez p1, :cond_2
+
+    invoke-virtual {v4}, Lcom/jichi/ob/merge/TrackMerger$Segment;->getName()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {v5}, Lcom/jichi/ob/merge/TrackMerger$Segment;->getName()Ljava/lang/String;
+
+    move-result-object p2
+
+    if-nez p1, :cond_a
+
+    if-nez p2, :cond_b
+
+    invoke-virtual {p1, p2}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
+
+    move-result p1
+
+    goto :goto_1
+
+    :cond_a
+    if-nez p2, :cond_c
+
+    const/4 p1, -0x1
+
+    goto :goto_1
+
+    :cond_c
+    const/4 p1, 0x0
+
+    goto :goto_1
+
+    :cond_b
+    const/4 p1, 0x1
+
+    :goto_1
+    :cond_2
     return p1
 .end method

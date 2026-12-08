@@ -4927,14 +4927,11 @@
 
     instance-of v2, v1, Lcom/jichi/ob/MainActivity;
 
-    if-eqz v2, :cond_7
+    if-eqz v2, :cond_8
 
     move-object v3, v1
 
     check-cast v3, Lcom/jichi/ob/MainActivity;
-
-    :cond_7
-    if-eqz v3, :cond_8
 
     .line 123
     invoke-virtual {v3}, Lcom/jichi/ob/MainActivity;->closeCreateTask()V

@@ -9,7 +9,7 @@
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v9.7.0-brightgreen)]()
+[![Version](https://img.shields.io/badge/Version-v9.7.1-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
 一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明国际 / 佳明中国 / 高驰中国 / Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / CyCity** 二十一平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到iGPSPORT/百锐腾；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
@@ -28,18 +28,18 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 |------|------|
 | 应用名称 | 鸡翅幸哲迈进OB(开发体验版) |
 | 包名 | `com.jichi.ob.dev` |
-| 当前版本 | v9.7.0 |
+| 当前版本 | v9.7.1 |
 | 最低系统 | Android 8.0 (API 26) |
 | 目标系统 | Android 16 (API 36) |
 | 开发语言 | Kotlin |
 | 稳定版下载 | [点击下载稳定版](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase)（日常使用建议稳定版，更加稳定） |
-| 体验版下载 | [v9.7.0 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.0/jichi-ob-dev-9.7.0.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
+| 体验版下载 | [v9.7.1 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.1/jichi-ob-dev-9.7.1.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
 | 用户手册 | [v9.5.5 完整使用手册 (PDF, 81页)](docs/manual-v9.5.5.pdf) |
 | 联系我们 | [加入Outbase俱乐部](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f)（反馈问题、测试新功能、与主理人交流） |
 
 > 若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。
 
-> 🧩 源码说明（重要）：`smali_source/` 是 v9.7.0 实际出包源（apktool 回编即得本 Release 的 APK）；`app/src/main/java/` 是 9.7.0 APK 的 Java/Kotlin 反编译参考树，文件已补齐（118 个，含合并、新建任务、体验码、热力图、临时码表），但**不能直接 gradle 编译**——它是反编译产物，且模型层仍是 9.6.8 版本。详见 [源码说明.md](源码说明.md)。
+> 🧩 源码说明（重要）：`smali_source/` 是 v9.7.1 实际出包源（apktool 回编即得本 Release 的 APK）；`app/src/main/java/` 是 9.7.0 APK 的 Java/Kotlin 反编译参考树，文件已补齐（118 个，含合并、新建任务、体验码、热力图、临时码表），但**不能直接 gradle 编译**——它是反编译产物，且模型层仍是 9.6.8 版本。详见 [源码说明.md](源码说明.md)。
 
 ---
 
@@ -440,6 +440,13 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ---
 
 ## 📋 更新日志
+
+### v9.7.1
+- 优化迈金骑行台数据传输其他平台算法
+- 优化黑鸟上传其他平台稳定性
+- 优化数据合并算法
+- 优化开发测试体验
+- 版本号 9.7.1（versionCode 97001）
 
 ### v9.7.0
 - 修复「上传 Outbase 却报 Strava 登录已失效」：Outbase 分支上传完没有 return，结果被紧邻的 Strava 分支覆盖；现在 Outbase 传完直接返回自己的结果，与 Strava 是否登录无关

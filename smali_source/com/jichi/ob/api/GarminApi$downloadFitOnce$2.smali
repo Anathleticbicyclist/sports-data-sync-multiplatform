@@ -655,8 +655,6 @@
 
     move-result-object v10
 
-    # v9.5.3 (B 方案): 网页登录分支改为直接复用 OkHttp 兜底（CookieManager 取 cookie + Accept:*/*）
-    # 原指令若走网页分支必定进入 WebView+JS 桥接；此处强制跳到 :cond_d 走原生下载
     if-eqz v10, :cond_d
 
     .line 1412
@@ -696,7 +694,7 @@
 
     move-result v6
 
-    goto :cond_d
+    goto/16 :goto_6
 
     .line 1413
     invoke-static {}, Lcom/jichi/ob/api/GarminApi;->access$getSharedWebView$cp()Landroid/webkit/WebView;
@@ -849,6 +847,7 @@
 
     .line 1451
     :cond_d
+    :goto_6
     iget-object v0, v1, Lcom/jichi/ob/api/GarminApi$downloadFitOnce$2;->this$0:Lcom/jichi/ob/api/GarminApi;
 
     iget-object v2, v1, Lcom/jichi/ob/api/GarminApi$downloadFitOnce$2;->$ds:Lcom/jichi/ob/model/DataSource;
@@ -884,7 +883,7 @@
 
     move-result-object v0
 
-    :goto_6
+    :goto_7
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
@@ -912,7 +911,7 @@
     .line 1454
     invoke-virtual {v2, v5, v3}, Lokhttp3/Request$Builder;->addHeader(Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request$Builder;
 
-    goto :goto_6
+    goto :goto_7
 
     .line 1455
     :cond_e
@@ -985,7 +984,7 @@
 
     if-nez v3, :cond_10
 
-    goto :goto_7
+    goto :goto_8
 
     :cond_10
     invoke-static {v0, v3}, Lcom/jichi/ob/api/GarminApi;->access$unzipFit(Lcom/jichi/ob/api/GarminApi;[B)[B
@@ -1002,7 +1001,7 @@
 
     .line 1458
     :cond_11
-    :goto_7
+    :goto_8
     invoke-static {v2, v9}, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable;Ljava/lang/Throwable;)V
     :try_end_d
     .catch Ljava/io/IOException; {:try_start_d .. :try_end_d} :catch_1

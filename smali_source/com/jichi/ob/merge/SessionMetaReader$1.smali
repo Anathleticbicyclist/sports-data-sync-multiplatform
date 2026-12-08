@@ -47,7 +47,7 @@
 
 # direct methods
 .method constructor <init>([I[D[J[I[I[D[D[D[J[J[ILjava/util/HashMap;[I)V
-    .registers 14
+    .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
@@ -89,7 +89,7 @@
 
 # virtual methods
 .method public onMesg(Lcom/garmin/fit/Mesg;)V
-    .registers 11
+    .locals 9
 
     .line 56
     invoke-virtual {p1}, Lcom/garmin/fit/Mesg;->getNum()I
@@ -102,7 +102,7 @@
 
     const/4 v3, 0x0
 
-    if-ne v0, v1, :cond_e6
+    if-ne v0, v1, :cond_5
 
     .line 58
     iget-object v0, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$sesCount:[I
@@ -123,7 +123,7 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_43
+    if-eqz p1, :cond_0
 
     .line 61
     invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
@@ -132,7 +132,7 @@
 
     cmpl-float v1, v1, v2
 
-    if-lez v1, :cond_43
+    if-lez v1, :cond_0
 
     .line 62
     iget-object v1, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$timer:[D
@@ -169,19 +169,19 @@
     aput-wide v5, v1, v4
 
     .line 65
-    :cond_43
+    :cond_0
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getTotalCalories()Ljava/lang/Integer;
 
     move-result-object p1
 
-    if-eqz p1, :cond_5a
+    if-eqz p1, :cond_1
 
     .line 66
     invoke-virtual {p1}, Ljava/lang/Integer;->intValue()I
 
     move-result v1
 
-    if-lez v1, :cond_5a
+    if-lez v1, :cond_1
 
     .line 67
     iget-object v1, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$calories:[I
@@ -197,12 +197,12 @@
     aput v4, v1, v3
 
     .line 69
-    :cond_5a
+    :cond_1
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getTotalDistance()Ljava/lang/Float;
 
     move-result-object p1
 
-    if-eqz p1, :cond_82
+    if-eqz p1, :cond_2
 
     .line 70
     invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
@@ -211,7 +211,7 @@
 
     cmpl-float v1, v1, v2
 
-    if-lez v1, :cond_82
+    if-lez v1, :cond_2
 
     .line 71
     iget-object v1, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$distance:[D
@@ -244,12 +244,12 @@
     aput-wide v4, v1, v2
 
     .line 74
-    :cond_82
+    :cond_2
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getMaxSpeed()Ljava/lang/Float;
 
     move-result-object p1
 
-    if-eqz p1, :cond_9b
+    if-eqz p1, :cond_3
 
     .line 75
     invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
@@ -264,7 +264,7 @@
 
     cmpl-double v1, v1, v5
 
-    if-lez v1, :cond_9b
+    if-lez v1, :cond_3
 
     .line 76
     invoke-virtual {p1}, Ljava/lang/Float;->doubleValue()D
@@ -274,12 +274,12 @@
     aput-wide v1, v4, v3
 
     .line 78
-    :cond_9b
+    :cond_3
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getStartTime()Lcom/garmin/fit/DateTime;
 
     move-result-object p1
 
-    if-eqz p1, :cond_bf
+    if-eqz p1, :cond_4
 
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getStartTime()Lcom/garmin/fit/DateTime;
 
@@ -289,7 +289,7 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_bf
+    if-eqz p1, :cond_4
 
     .line 79
     iget-object p1, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$segStart:[J
@@ -313,12 +313,12 @@
     aput-wide v4, p1, v1
 
     .line 81
-    :cond_bf
+    :cond_4
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getTimestamp()Lcom/garmin/fit/DateTime;
 
     move-result-object p1
 
-    if-eqz p1, :cond_13b
+    if-eqz p1, :cond_a
 
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getTimestamp()Lcom/garmin/fit/DateTime;
 
@@ -328,7 +328,7 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_13b
+    if-eqz p1, :cond_a
 
     .line 82
     invoke-virtual {v0}, Lcom/garmin/fit/SessionMesg;->getTimestamp()Lcom/garmin/fit/DateTime;
@@ -350,17 +350,17 @@
 
     cmp-long v2, v0, v4
 
-    if-lez v2, :cond_13b
+    if-lez v2, :cond_a
 
     .line 84
     aput-wide v0, p1, v3
 
-    goto :goto_13b
+    goto :goto_0
 
-    :cond_e6
+    :cond_5
     const/16 v1, 0x14
 
-    if-ne v0, v1, :cond_13b
+    if-ne v0, v1, :cond_a
 
     .line 88
     iget-object v0, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$recCount:[I
@@ -381,7 +381,7 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_13b
+    if-eqz p1, :cond_a
 
     invoke-virtual {v0}, Lcom/garmin/fit/RecordMesg;->getTimestamp()Lcom/garmin/fit/DateTime;
 
@@ -391,17 +391,17 @@
 
     move-result-object p1
 
-    if-nez p1, :cond_108
+    if-nez p1, :cond_6
 
-    goto :goto_13b
+    goto :goto_0
 
     .line 93
-    :cond_108
+    :cond_6
     invoke-virtual {v0}, Lcom/garmin/fit/RecordMesg;->getEnhancedSpeed()Ljava/lang/Float;
 
     move-result-object p1
 
-    if-eqz p1, :cond_116
+    if-eqz p1, :cond_7
 
     .line 94
     invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
@@ -410,16 +410,16 @@
 
     cmpg-float v1, v1, v2
 
-    if-gtz v1, :cond_11a
+    if-gtz v1, :cond_8
 
     .line 95
-    :cond_116
+    :cond_7
     invoke-virtual {v0}, Lcom/garmin/fit/RecordMesg;->getSpeed()Ljava/lang/Float;
 
     move-result-object p1
 
-    :cond_11a
-    if-eqz p1, :cond_13b
+    :cond_8
+    if-eqz p1, :cond_a
 
     .line 97
     invoke-virtual {p1}, Ljava/lang/Float;->floatValue()F
@@ -428,12 +428,12 @@
 
     cmpg-float v1, v1, v2
 
-    if-gtz v1, :cond_125
+    if-gtz v1, :cond_9
 
-    goto :goto_13b
+    goto :goto_0
 
     .line 100
-    :cond_125
+    :cond_9
     iget-object v1, p0, Lcom/jichi/ob/merge/SessionMetaReader$1;->val$speedMap:Ljava/util/HashMap;
 
     invoke-virtual {v0}, Lcom/garmin/fit/RecordMesg;->getTimestamp()Lcom/garmin/fit/DateTime;
@@ -457,7 +457,7 @@
 
     nop
 
-    :cond_13b
-    :goto_13b
+    :cond_a
+    :goto_0
     return-void
 .end method

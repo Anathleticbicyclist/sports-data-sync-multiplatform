@@ -25,7 +25,7 @@
 
 # direct methods
 .method constructor <init>(Ljava/lang/String;Ljava/lang/Runnable;)V
-    .registers 3
+    .locals 0
 
     .line 278
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 
 # virtual methods
 .method public run()V
-    .registers 2
+    .locals 1
 
     .line 285
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader$TileTask;->body:Ljava/lang/Runnable;

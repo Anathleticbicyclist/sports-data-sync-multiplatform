@@ -61,7 +61,6 @@
 
 
 # static fields
-# v9.5.4: BASE/LOGIN_URL 改为在 <clinit> 中按当前站点（国内站/国际站）动态初始化
 .field private static final BASE:Ljava/lang/String;
 
 .field public static final Companion:Lcom/jichi/ob/api/BrytonApi$Companion;
@@ -240,7 +239,6 @@
 
     aput-object p1, v0, v1
 
-    # v9.5.4: 新站 API 鉴权走 Meteor 三件套（X-User-Id / X-Auth-Token / x-api-key），Cookie 保留
     const-string v1, "X-User-Id"
 
     invoke-static {}, Lcom/jichi/ob/util/BrytonSite;->getUserId()Ljava/lang/String;
@@ -269,7 +267,7 @@
 
     aput-object p1, v0, v1
 
-    const-string v1, "x-api-key"
+    const-string/jumbo v1, "x-api-key"
 
     const-string p1, "UHIJdntFZFkZaVJsInRHfRcYES08Fwp0Bwkf"
 

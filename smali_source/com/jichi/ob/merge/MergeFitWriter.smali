@@ -15,7 +15,7 @@
 
 # direct methods
 .method public constructor <init>()V
-    .registers 1
+    .locals 0
 
     .line 32
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -24,12 +24,12 @@
 .end method
 
 .method public static build(Lcom/jichi/ob/merge/TrackMerger$MergedResult;Ljava/lang/String;Lcom/jichi/ob/merge/MergeMetrics;)[B
-    .registers 7
+    .locals 4
 
     const/4 p1, 0x0
 
     .line 293
-    :try_start_1
+    :try_start_0
     const-string v0, "mfit"
 
     const-string v1, ".fit"
@@ -37,11 +37,11 @@
     invoke-static {v0, v1}, Ljava/io/File;->createTempFile(Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;
 
     move-result-object v0
-    :try_end_9
-    .catchall {:try_start_1 .. :try_end_9} :catchall_3c
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     .line 294
-    :try_start_9
+    :try_start_1
     invoke-virtual {v0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
 
     move-result-object v1
@@ -49,22 +49,22 @@
     invoke-static {p0, v1, p2}, Lcom/jichi/ob/merge/MergeFitWriter;->write(Lcom/jichi/ob/merge/TrackMerger$MergedResult;Ljava/lang/String;Lcom/jichi/ob/merge/MergeMetrics;)Z
 
     move-result p0
-    :try_end_11
-    .catchall {:try_start_9 .. :try_end_11} :catchall_3d
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
-    if-nez p0, :cond_19
+    if-nez p0, :cond_1
 
-    if-eqz v0, :cond_18
+    if-eqz v0, :cond_0
 
     .line 313
     invoke-virtual {v0}, Ljava/io/File;->delete()Z
 
-    :cond_18
+    :cond_0
     return-object p1
 
     .line 297
-    :cond_19
-    :try_start_19
+    :cond_1
+    :try_start_2
     new-instance p0, Ljava/io/FileInputStream;
 
     invoke-direct {p0, v0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
@@ -80,8 +80,8 @@
 
     const/4 v2, 0x0
 
-    :goto_26
-    if-ge v2, p2, :cond_33
+    :goto_0
+    if-ge v2, p2, :cond_3
 
     sub-int v3, p2, v2
 
@@ -90,44 +90,44 @@
 
     move-result v3
 
-    if-gtz v3, :cond_31
+    if-gtz v3, :cond_2
 
-    goto :goto_33
+    goto :goto_1
 
-    :cond_31
+    :cond_2
     add-int/2addr v2, v3
 
-    goto :goto_26
+    goto :goto_0
 
     .line 307
-    :cond_33
-    :goto_33
+    :cond_3
+    :goto_1
     invoke-virtual {p0}, Ljava/io/FileInputStream;->close()V
-    :try_end_36
-    .catchall {:try_start_19 .. :try_end_36} :catchall_3d
+    :try_end_2
+    .catchall {:try_start_2 .. :try_end_2} :catchall_1
 
-    if-eqz v0, :cond_3b
+    if-eqz v0, :cond_4
 
     .line 313
     invoke-virtual {v0}, Ljava/io/File;->delete()Z
 
-    :cond_3b
+    :cond_4
     return-object v1
 
-    :catchall_3c
+    :catchall_0
     move-object v0, p1
 
-    :catchall_3d
-    if-eqz v0, :cond_42
+    :catchall_1
+    if-eqz v0, :cond_5
 
     invoke-virtual {v0}, Ljava/io/File;->delete()Z
 
-    :cond_42
+    :cond_5
     return-object p1
 .end method
 
 .method private static buildDays(Ljava/util/List;)[J
-    .registers 13
+    .locals 12
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -149,12 +149,12 @@
     move v4, v3
 
     .line 322
-    :goto_9
+    :goto_0
     invoke-interface {p0}, Ljava/util/List;->size()I
 
     move-result v5
 
-    if-ge v4, v5, :cond_36
+    if-ge v4, v5, :cond_1
 
     .line 323
     invoke-interface {p0, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -182,7 +182,7 @@
 
     cmp-long v11, v5, v1
 
-    if-eqz v11, :cond_33
+    if-eqz v11, :cond_0
 
     mul-long/2addr v9, v5
 
@@ -197,21 +197,21 @@
 
     move-wide v1, v5
 
-    :cond_33
+    :cond_0
     add-int/lit8 v4, v4, 0x1
 
-    goto :goto_9
+    goto :goto_0
 
     .line 330
-    :cond_36
+    :cond_1
     invoke-virtual {v0}, Ljava/util/ArrayList;->size()I
 
     move-result p0
 
     new-array v1, p0, [J
 
-    :goto_3c
-    if-ge v3, p0, :cond_4d
+    :goto_1
+    if-ge v3, p0, :cond_2
 
     .line 332
     invoke-virtual {v0, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
@@ -228,14 +228,14 @@
 
     add-int/lit8 v3, v3, 0x1
 
-    goto :goto_3c
+    goto :goto_1
 
-    :cond_4d
+    :cond_2
     return-object v1
 .end method
 
 .method private static buildLap(Ljava/util/List;IJJZLcom/jichi/ob/merge/MergeMetrics;)Lcom/garmin/fit/LapMesg;
-    .registers 42
+    .locals 34
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -261,12 +261,12 @@
     const/4 v4, 0x0
 
     .line 349
-    :goto_8
+    :goto_0
     invoke-interface/range {p0 .. p0}, Ljava/util/List;->size()I
 
     move-result v7
 
-    if-ge v4, v7, :cond_2b
+    if-ge v4, v7, :cond_2
 
     .line 350
     invoke-interface {v0, v4}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -285,33 +285,33 @@
 
     cmp-long v9, v7, p2
 
-    if-ltz v9, :cond_28
+    if-ltz v9, :cond_1
 
     cmp-long v7, v7, p4
 
-    if-gez v7, :cond_28
+    if-gez v7, :cond_1
 
-    if-gez v5, :cond_27
+    if-gez v5, :cond_0
 
     move v5, v4
 
-    :cond_27
+    :cond_0
     move v6, v4
 
-    :cond_28
+    :cond_1
     add-int/lit8 v4, v4, 0x1
 
-    goto :goto_8
+    goto :goto_0
 
-    :cond_2b
-    if-ltz v5, :cond_2fb
+    :cond_2
+    if-ltz v5, :cond_1e
 
-    if-gt v6, v5, :cond_31
+    if-gt v6, v5, :cond_3
 
-    goto/16 :goto_2fb
+    goto/16 :goto_e
 
     .line 362
-    :cond_31
+    :cond_3
     invoke-interface {v0, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v7
@@ -339,12 +339,12 @@
 
     cmpg-double v11, v9, v7
 
-    if-gez v11, :cond_4d
+    if-gez v11, :cond_4
 
     move-wide v9, v7
 
-    :cond_4d
-    if-eqz v1, :cond_61
+    :cond_4
+    if-eqz v1, :cond_5
 
     .line 370
     invoke-interface {v0, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -365,12 +365,12 @@
 
     move-result v2
 
-    :cond_61
+    :cond_5
     const-wide/16 v13, -0x1
 
-    if-eqz v1, :cond_81
+    if-eqz v1, :cond_7
 
-    if-ltz v2, :cond_81
+    if-ltz v2, :cond_7
 
     .line 374
     invoke-virtual/range {p7 .. p7}, Lcom/jichi/ob/merge/MergeMetrics;->getSegDistM()[D
@@ -382,40 +382,40 @@
 
     move-result-object v3
 
-    if-eqz v15, :cond_77
+    if-eqz v15, :cond_6
 
     .line 376
     array-length v11, v15
 
-    if-ge v2, v11, :cond_77
+    if-ge v2, v11, :cond_6
 
     .line 377
     aget-wide v11, v15, v2
 
-    goto :goto_79
+    goto :goto_1
 
-    :cond_77
+    :cond_6
     const-wide/high16 v11, -0x4010000000000000L    # -1.0
 
-    :goto_79
-    if-eqz v3, :cond_83
+    :goto_1
+    if-eqz v3, :cond_8
 
     .line 379
     array-length v15, v3
 
-    if-ge v2, v15, :cond_83
+    if-ge v2, v15, :cond_8
 
     .line 380
     aget-wide v13, v3, v2
 
-    goto :goto_83
+    goto :goto_2
 
-    :cond_81
+    :cond_7
     const-wide/high16 v11, -0x4010000000000000L    # -1.0
 
     .line 384
-    :cond_83
-    :goto_83
+    :cond_8
+    :goto_2
     invoke-interface {v0, v6}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v2
@@ -464,8 +464,8 @@
 
     move-wide/from16 v21, v19
 
-    :goto_b2
-    if-gt v15, v6, :cond_13d
+    :goto_3
+    if-gt v15, v6, :cond_f
 
     add-int/lit8 v7, v15, -0x1
 
@@ -506,18 +506,18 @@
 
     cmp-long v8, v30, v19
 
-    if-lez v8, :cond_e2
+    if-lez v8, :cond_9
 
     const-wide/16 v28, 0x3c
 
     cmp-long v8, v30, v28
 
-    if-gtz v8, :cond_e2
+    if-gtz v8, :cond_9
 
     add-long v21, v21, v30
 
     .line 400
-    :cond_e2
+    :cond_9
     invoke-interface {v0, v7}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v7
@@ -545,26 +545,26 @@
 
     cmpl-double v28, v7, v28
 
-    if-lez v28, :cond_101
+    if-lez v28, :cond_a
 
     add-double v23, v23, v7
 
-    goto :goto_10a
+    goto :goto_4
 
-    :cond_101
+    :cond_a
     const-wide/high16 v28, -0x4020000000000000L    # -0.5
 
     cmpg-double v28, v7, v28
 
-    if-gez v28, :cond_10a
+    if-gez v28, :cond_b
 
     neg-double v7, v7
 
     add-double v25, v25, v7
 
-    :cond_10a
-    :goto_10a
-    if-eqz v1, :cond_11f
+    :cond_b
+    :goto_4
+    if-eqz v1, :cond_c
 
     .line 409
     invoke-interface {v0, v15}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -585,13 +585,13 @@
 
     move-result-object v7
 
-    goto :goto_120
+    goto :goto_5
 
-    :cond_11f
+    :cond_c
     const/4 v7, 0x0
 
-    :goto_120
-    if-eqz v7, :cond_133
+    :goto_5
+    if-eqz v7, :cond_d
 
     .line 410
     invoke-virtual {v7}, Ljava/lang/Float;->floatValue()F
@@ -604,7 +604,7 @@
 
     cmpl-double v8, v8, v4
 
-    if-lez v8, :cond_135
+    if-lez v8, :cond_e
 
     .line 411
     invoke-virtual {v7}, Ljava/lang/Float;->floatValue()F
@@ -613,22 +613,22 @@
 
     float-to-double v4, v4
 
-    goto :goto_135
+    goto :goto_6
 
-    :cond_133
+    :cond_d
     move-wide/from16 v28, v9
 
-    :cond_135
-    :goto_135
+    :cond_e
+    :goto_6
     add-int/lit8 v15, v15, 0x1
 
     move-wide/from16 v9, v28
 
     const-wide/16 v7, 0x0
 
-    goto/16 :goto_b2
+    goto/16 :goto_3
 
-    :cond_13d
+    :cond_f
     move-wide/from16 v28, v9
 
     move-wide/from16 v30, v4
@@ -653,8 +653,8 @@
 
     const/16 v17, 0x0
 
-    :goto_14e
-    if-gt v5, v6, :cond_1ae
+    :goto_7
+    if-gt v5, v6, :cond_15
 
     .line 416
     invoke-interface {v0, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -668,7 +668,7 @@
 
     move-result v32
 
-    if-lez v32, :cond_173
+    if-lez v32, :cond_11
 
     .line 418
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getHr()I
@@ -686,7 +686,7 @@
 
     move-result v1
 
-    if-le v1, v7, :cond_171
+    if-le v1, v7, :cond_10
 
     .line 421
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getHr()I
@@ -695,16 +695,16 @@
 
     move v7, v1
 
-    :cond_171
+    :cond_10
     move/from16 v1, p2
 
     .line 424
-    :cond_173
+    :cond_11
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getCad()I
 
     move-result v32
 
-    if-lez v32, :cond_18f
+    if-lez v32, :cond_12
 
     .line 425
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getCad()I
@@ -722,7 +722,7 @@
 
     move-result v1
 
-    if-le v1, v10, :cond_191
+    if-le v1, v10, :cond_13
 
     .line 428
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getCad()I
@@ -731,19 +731,19 @@
 
     move v10, v1
 
-    goto :goto_191
+    goto :goto_8
 
-    :cond_18f
+    :cond_12
     move/from16 p2, v1
 
     .line 431
-    :cond_191
-    :goto_191
+    :cond_13
+    :goto_8
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getPower()I
 
     move-result v1
 
-    if-lez v1, :cond_1a9
+    if-lez v1, :cond_14
 
     .line 432
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getPower()I
@@ -759,7 +759,7 @@
 
     move-result v1
 
-    if-le v1, v4, :cond_1a9
+    if-le v1, v4, :cond_14
 
     .line 435
     invoke-virtual/range {v18 .. v18}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getPower()I
@@ -768,37 +768,37 @@
 
     move v4, v1
 
-    :cond_1a9
+    :cond_14
     add-int/lit8 v5, v5, 0x1
 
     move/from16 v1, p2
 
-    goto :goto_14e
+    goto :goto_7
 
-    :cond_1ae
+    :cond_15
     const-wide/16 v32, 0x0
 
     cmpl-double v5, v11, v32
 
-    if-lez v5, :cond_1b5
+    if-lez v5, :cond_16
 
-    goto :goto_1b7
+    goto :goto_9
 
-    :cond_1b5
+    :cond_16
     move-wide/from16 v11, v28
 
-    :goto_1b7
+    :goto_9
     cmp-long v5, v13, v19
 
-    if-lez v5, :cond_1bc
+    if-lez v5, :cond_17
 
-    goto :goto_1be
+    goto :goto_a
 
-    :cond_1bc
+    :cond_17
     move-wide/from16 v13, v21
 
     .line 443
-    :goto_1be
+    :goto_a
     new-instance v5, Lcom/garmin/fit/LapMesg;
 
     invoke-direct {v5}, Lcom/garmin/fit/LapMesg;-><init>()V
@@ -812,30 +812,30 @@
 
     invoke-virtual {v5, v4}, Lcom/garmin/fit/LapMesg;->setMessageIndex(Ljava/lang/Integer;)V
 
-    if-eqz p6, :cond_1d1
+    if-eqz p6, :cond_18
 
     .line 445
     sget-object v4, Lcom/garmin/fit/Sport;->RUNNING:Lcom/garmin/fit/Sport;
 
-    goto :goto_1d3
+    goto :goto_b
 
-    :cond_1d1
+    :cond_18
     sget-object v4, Lcom/garmin/fit/Sport;->CYCLING:Lcom/garmin/fit/Sport;
 
-    :goto_1d3
+    :goto_b
     invoke-virtual {v5, v4}, Lcom/garmin/fit/LapMesg;->setSport(Lcom/garmin/fit/Sport;)V
 
-    if-eqz p6, :cond_1db
+    if-eqz p6, :cond_19
 
     .line 446
     sget-object v4, Lcom/garmin/fit/SubSport;->GENERIC:Lcom/garmin/fit/SubSport;
 
-    goto :goto_1dd
+    goto :goto_c
 
-    :cond_1db
+    :cond_19
     sget-object v4, Lcom/garmin/fit/SubSport;->ROAD:Lcom/garmin/fit/SubSport;
 
-    :goto_1dd
+    :goto_c
     invoke-virtual {v5, v4}, Lcom/garmin/fit/LapMesg;->setSubSport(Lcom/garmin/fit/SubSport;)V
 
     .line 447
@@ -943,7 +943,7 @@
 
     cmp-long v2, v13, v19
 
-    if-lez v2, :cond_24c
+    if-lez v2, :cond_1a
 
     long-to-double v2, v13
 
@@ -951,13 +951,13 @@
 
     double-to-float v2, v11
 
-    goto :goto_24d
+    goto :goto_d
 
-    :cond_24c
+    :cond_1a
     const/4 v2, 0x0
 
     .line 456
-    :goto_24d
+    :goto_d
     invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
 
     move-result-object v3
@@ -989,7 +989,7 @@
 
     invoke-virtual {v5, v2}, Lcom/garmin/fit/LapMesg;->setEnhancedMaxSpeed(Ljava/lang/Float;)V
 
-    if-lez v1, :cond_280
+    if-lez v1, :cond_1b
 
     .line 462
     div-int v1, v16, v1
@@ -1011,8 +1011,8 @@
 
     invoke-virtual {v5, v1}, Lcom/garmin/fit/LapMesg;->setMaxHeartRate(Ljava/lang/Short;)V
 
-    :cond_280
-    if-lez p4, :cond_294
+    :cond_1b
+    if-lez p4, :cond_1c
 
     .line 466
     div-int v8, p3, p4
@@ -1034,8 +1034,8 @@
 
     invoke-virtual {v5, v1}, Lcom/garmin/fit/LapMesg;->setMaxCadence(Ljava/lang/Short;)V
 
-    :cond_294
-    if-lez v17, :cond_2a6
+    :cond_1c
+    if-lez v17, :cond_1d
 
     .line 470
     div-int v1, p2, v17
@@ -1054,7 +1054,7 @@
     invoke-virtual {v5, v1}, Lcom/garmin/fit/LapMesg;->setMaxPower(Ljava/lang/Integer;)V
 
     .line 473
-    :cond_2a6
+    :cond_1d
     invoke-interface {v0, v15}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v1
@@ -1140,31 +1140,31 @@
 
     return-object v5
 
-    :cond_2fb
-    :goto_2fb
+    :cond_1e
+    :goto_e
     const/4 v0, 0x0
 
     return-object v0
 .end method
 
 .method private static isRunning(Ljava/lang/String;)Z
-    .registers 3
+    .locals 2
 
     const/4 v0, 0x0
 
-    if-nez p0, :cond_4
+    if-nez p0, :cond_0
 
     return v0
 
     .line 341
-    :cond_4
-    const-string v1, "\u8dd1"
+    :cond_0
+    const-string/jumbo v1, "\u8dd1"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v1
 
-    if-gez v1, :cond_1c
+    if-gez v1, :cond_1
 
     const-string v1, "run"
 
@@ -1172,7 +1172,7 @@
 
     move-result v1
 
-    if-gez v1, :cond_1c
+    if-gez v1, :cond_1
 
     const-string v1, "Run"
 
@@ -1180,17 +1180,17 @@
 
     move-result p0
 
-    if-ltz p0, :cond_1d
+    if-ltz p0, :cond_2
 
-    :cond_1c
+    :cond_1
     const/4 v0, 0x1
 
-    :cond_1d
+    :cond_2
     return v0
 .end method
 
 .method private static semi(D)I
-    .registers 4
+    .locals 2
 
     const-wide v0, 0x4166c16c16c16c17L    # 1.1930464711111112E7
 
@@ -1202,7 +1202,7 @@
 .end method
 
 .method public static toFitSec(J)J
-    .registers 7
+    .locals 5
 
     const-wide v0, 0x174876e800L
 
@@ -1210,7 +1210,7 @@
 
     const-wide/32 v1, 0x259d4c00
 
-    if-lez v0, :cond_11
+    if-lez v0, :cond_0
 
     const-wide/16 v3, 0x3e8
 
@@ -1221,24 +1221,24 @@
 
     return-wide p0
 
-    :cond_11
+    :cond_0
     sub-long/2addr p0, v1
 
     return-wide p0
 .end method
 
 .method private static toMs(J)J
-    .registers 4
+    .locals 2
 
     const-wide v0, 0x174876e800L
 
     cmp-long v0, p0, v0
 
-    if-lez v0, :cond_a
+    if-lez v0, :cond_0
 
     return-wide p0
 
-    :cond_a
+    :cond_0
     const-wide/16 v0, 0x3e8
 
     mul-long/2addr p0, v0
@@ -1247,19 +1247,19 @@
 .end method
 
 .method public static write(Lcom/jichi/ob/merge/TrackMerger$MergedResult;Ljava/lang/String;Lcom/jichi/ob/merge/MergeMetrics;)Z
-    .registers 38
+    .locals 35
 
     move-object/from16 v8, p2
 
     const/4 v9, 0x0
 
     .line 60
-    :try_start_3
+    :try_start_0
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getPoints()Ljava/util/List;
 
     move-result-object v10
 
-    if-eqz v10, :cond_4b3
+    if-eqz v10, :cond_2c
 
     .line 61
     invoke-interface {v10}, Ljava/util/List;->size()I
@@ -1268,12 +1268,12 @@
 
     const/4 v1, 0x2
 
-    if-ge v0, v1, :cond_12
+    if-ge v0, v1, :cond_0
 
-    goto/16 :goto_4b3
+    goto/16 :goto_15
 
     .line 64
-    :cond_12
+    :cond_0
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getStartTime()J
 
     move-result-wide v0
@@ -1293,7 +1293,7 @@
 
     const-wide/16 v13, 0x0
 
-    if-eqz v8, :cond_3a
+    if-eqz v8, :cond_1
 
     .line 67
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getEndSec()J
@@ -1302,7 +1302,7 @@
 
     cmp-long v2, v2, v13
 
-    if-lez v2, :cond_3a
+    if-lez v2, :cond_1
 
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getEndSec()J
 
@@ -1310,50 +1310,50 @@
 
     cmp-long v2, v2, v11
 
-    if-lez v2, :cond_3a
+    if-lez v2, :cond_1
 
     .line 68
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getEndSec()J
 
     move-result-wide v0
 
-    :cond_3a
+    :cond_1
     move-wide v15, v0
 
     cmp-long v0, v15, v11
 
-    if-gtz v0, :cond_40
+    if-gtz v0, :cond_2
 
     return v9
 
-    :cond_40
-    if-eqz v8, :cond_47
+    :cond_2
+    if-eqz v8, :cond_3
 
     .line 76
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getDayStartTimes()[J
 
     move-result-object v1
 
-    goto :goto_48
+    goto :goto_0
 
-    :cond_47
+    :cond_3
     const/4 v1, 0x0
 
-    :goto_48
-    if-eqz v1, :cond_4d
+    :goto_0
+    if-eqz v1, :cond_4
 
     .line 78
     array-length v2, v1
 
-    if-nez v2, :cond_51
+    if-nez v2, :cond_5
 
     .line 79
-    :cond_4d
+    :cond_4
     invoke-static {v10}, Lcom/jichi/ob/merge/MergeFitWriter;->buildDays(Ljava/util/List;)[J
 
     move-result-object v1
 
-    :cond_51
+    :cond_5
     move-object v7, v1
 
     .line 82
@@ -1368,13 +1368,13 @@
 
     move-result v2
 
-    if-eqz v2, :cond_62
+    if-eqz v2, :cond_6
 
     .line 84
     invoke-virtual {v1}, Ljava/io/File;->delete()Z
 
     .line 86
-    :cond_62
+    :cond_6
     new-instance v6, Lcom/garmin/fit/FileEncoder;
 
     sget-object v2, Lcom/garmin/fit/Fit$ProtocolVersion;->V2_0:Lcom/garmin/fit/Fit$ProtocolVersion;
@@ -1446,30 +1446,30 @@
 
     invoke-direct {v1}, Lcom/garmin/fit/SportMesg;-><init>()V
 
-    if-eqz v17, :cond_b0
+    if-eqz v17, :cond_7
 
     .line 100
     sget-object v2, Lcom/garmin/fit/Sport;->RUNNING:Lcom/garmin/fit/Sport;
 
-    goto :goto_b2
+    goto :goto_1
 
-    :cond_b0
+    :cond_7
     sget-object v2, Lcom/garmin/fit/Sport;->CYCLING:Lcom/garmin/fit/Sport;
 
-    :goto_b2
+    :goto_1
     invoke-virtual {v1, v2}, Lcom/garmin/fit/SportMesg;->setSport(Lcom/garmin/fit/Sport;)V
 
-    if-eqz v17, :cond_ba
+    if-eqz v17, :cond_8
 
     .line 101
     sget-object v2, Lcom/garmin/fit/SubSport;->GENERIC:Lcom/garmin/fit/SubSport;
 
-    goto :goto_bc
+    goto :goto_2
 
-    :cond_ba
+    :cond_8
     sget-object v2, Lcom/garmin/fit/SubSport;->ROAD:Lcom/garmin/fit/SubSport;
 
-    :goto_bc
+    :goto_2
     invoke-virtual {v1, v2}, Lcom/garmin/fit/SportMesg;->setSubSport(Lcom/garmin/fit/SubSport;)V
 
     .line 102
@@ -1518,39 +1518,39 @@
 
     new-array v2, v2, [I
 
-    if-eqz v8, :cond_f3
+    if-eqz v8, :cond_9
 
     .line 116
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getSegStartSec()[J
 
     move-result-object v3
 
-    goto :goto_f4
+    goto :goto_3
 
-    :cond_f3
+    :cond_9
     const/4 v3, 0x0
 
-    :goto_f4
-    if-eqz v3, :cond_f8
+    :goto_3
+    if-eqz v3, :cond_a
 
     .line 117
     array-length v4, v3
 
-    goto :goto_f9
+    goto :goto_4
 
-    :cond_f8
+    :cond_a
     move v4, v9
 
-    :goto_f9
+    :goto_4
     move v5, v9
 
     .line 118
-    :goto_fa
+    :goto_5
     invoke-interface {v10}, Ljava/util/List;->size()I
 
     move-result v0
 
-    if-ge v5, v0, :cond_12d
+    if-ge v5, v0, :cond_c
 
     .line 119
     invoke-interface {v10, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1569,7 +1569,7 @@
 
     aput-wide v19, v1, v5
 
-    if-eqz v8, :cond_125
+    if-eqz v8, :cond_b
 
     .line 120
     invoke-interface {v10, v5}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1590,27 +1590,27 @@
 
     move-result v0
 
-    goto :goto_126
+    goto :goto_6
 
-    :cond_125
+    :cond_b
     const/4 v0, -0x1
 
-    :goto_126
+    :goto_6
     aput v0, v2, v5
 
     add-int/lit8 v5, v5, 0x1
 
     const-wide/16 v13, 0x0
 
-    goto :goto_fa
+    goto :goto_5
 
-    :cond_12d
+    :cond_c
     const/4 v13, 0x1
 
     move v0, v13
 
     .line 122
-    :goto_12f
+    :goto_7
     invoke-interface {v10}, Ljava/util/List;->size()I
 
     move-result v5
@@ -1619,7 +1619,7 @@
 
     const-wide/16 v23, 0x3e8
 
-    if-ge v0, v5, :cond_183
+    if-ge v0, v5, :cond_e
 
     add-int/lit8 v5, v0, -0x1
 
@@ -1658,22 +1658,22 @@
 
     cmpg-double v14, v27, v25
 
-    if-gez v14, :cond_180
+    if-gez v14, :cond_d
 
     const-wide/16 v19, 0x258
 
     cmp-long v14, v29, v19
 
-    if-gtz v14, :cond_180
+    if-gtz v14, :cond_d
 
     .line 127
     aget v5, v2, v5
 
     add-int/2addr v5, v13
 
-    if-ltz v5, :cond_180
+    if-ltz v5, :cond_d
 
-    if-ge v5, v4, :cond_180
+    if-ge v5, v4, :cond_d
 
     .line 128
     aget-wide v19, v3, v5
@@ -1682,7 +1682,7 @@
 
     cmp-long v14, v19, v21
 
-    if-lez v14, :cond_180
+    if-lez v14, :cond_d
 
     .line 129
     aput v5, v2, v0
@@ -1696,13 +1696,13 @@
     .line 130
     aput-wide v19, v1, v0
 
-    :cond_180
+    :cond_d
     add-int/lit8 v0, v0, 0x1
 
-    goto :goto_12f
+    goto :goto_7
 
     .line 135
-    :cond_183
+    :cond_e
     invoke-interface {v10, v9}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
     move-result-object v0
@@ -1718,22 +1718,22 @@
 
     const-wide/16 v25, 0x0
 
-    if-eqz v8, :cond_19b
+    if-eqz v8, :cond_f
 
     aget v0, v2, v9
 
-    if-lez v0, :cond_19b
+    if-lez v0, :cond_f
 
     invoke-virtual {v8, v0}, Lcom/jichi/ob/merge/MergeMetrics;->offsetBefore(I)D
 
     move-result-wide v27
 
-    goto :goto_19d
+    goto :goto_8
 
-    :cond_19b
+    :cond_f
     move-wide/from16 v27, v25
 
-    :goto_19d
+    :goto_8
     add-double v3, v3, v27
 
     .line 137
@@ -1744,14 +1744,14 @@
     move-wide/from16 v27, v25
 
     .line 139
-    :goto_1a4
+    :goto_9
     invoke-interface {v10}, Ljava/util/List;->size()I
 
     move-result v5
 
     const/16 v29, 0x0
 
-    if-ge v0, v5, :cond_2a6
+    if-ge v0, v5, :cond_1a
 
     .line 140
     invoke-interface {v10, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1762,11 +1762,11 @@
 
     .line 141
     aget-wide v30, v1, v0
-    :try_end_1b4
-    .catchall {:try_start_3 .. :try_end_1b4} :catchall_4b5
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
     .line 142
-    :try_start_1b4
+    :try_start_1
     new-instance v9, Lcom/garmin/fit/RecordMesg;
 
     invoke-direct {v9}, Lcom/garmin/fit/RecordMesg;-><init>()V
@@ -1824,13 +1824,13 @@
 
     move-result v13
 
-    if-nez v13, :cond_204
+    if-nez v13, :cond_10
 
     invoke-static {v3, v4}, Ljava/lang/Double;->isInfinite(D)Z
 
     move-result v13
 
-    if-nez v13, :cond_204
+    if-nez v13, :cond_10
 
     double-to-float v3, v3
 
@@ -1849,7 +1849,7 @@
     invoke-virtual {v9, v3}, Lcom/garmin/fit/RecordMesg;->setEnhancedAltitude(Ljava/lang/Float;)V
 
     .line 154
-    :cond_204
+    :cond_10
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getDistM()D
 
     move-result-wide v3
@@ -1859,23 +1859,23 @@
 
     move-result v13
 
-    if-nez v13, :cond_222
+    if-nez v13, :cond_12
 
     invoke-static {v3, v4}, Ljava/lang/Double;->isInfinite(D)Z
 
     move-result v13
 
-    if-eqz v13, :cond_215
+    if-eqz v13, :cond_11
 
-    goto :goto_222
+    goto :goto_a
 
-    :cond_215
-    if-eqz v8, :cond_224
+    :cond_11
+    if-eqz v8, :cond_13
 
     .line 158
     aget v13, v2, v0
 
-    if-lez v13, :cond_224
+    if-lez v13, :cond_13
 
     .line 160
     invoke-virtual {v8, v13}, Lcom/jichi/ob/merge/MergeMetrics;->offsetBefore(I)D
@@ -1884,14 +1884,14 @@
 
     add-double v3, v3, v33
 
-    goto :goto_224
+    goto :goto_b
 
-    :cond_222
-    :goto_222
+    :cond_12
+    :goto_a
     move-wide/from16 v3, v33
 
-    :cond_224
-    :goto_224
+    :cond_13
+    :goto_b
     double-to-float v13, v3
 
     .line 163
@@ -1901,7 +1901,7 @@
 
     invoke-virtual {v9, v13}, Lcom/garmin/fit/RecordMesg;->setDistance(Ljava/lang/Float;)V
 
-    if-eqz v8, :cond_23a
+    if-eqz v8, :cond_14
 
     move-object v13, v1
 
@@ -1916,17 +1916,17 @@
 
     move-result-object v1
 
-    goto :goto_23e
+    goto :goto_c
 
-    :cond_23a
+    :cond_14
     move-object v13, v1
 
     move-object/from16 v33, v2
 
     const/4 v1, 0x0
 
-    :goto_23e
-    if-eqz v1, :cond_261
+    :goto_c
+    if-eqz v1, :cond_15
 
     .line 169
     invoke-virtual {v1}, Ljava/lang/Float;->floatValue()F
@@ -1935,7 +1935,7 @@
 
     cmpl-float v2, v2, v29
 
-    if-lez v2, :cond_261
+    if-lez v2, :cond_15
 
     .line 170
     invoke-virtual {v9, v1}, Lcom/garmin/fit/RecordMesg;->setSpeed(Ljava/lang/Float;)V
@@ -1954,7 +1954,7 @@
 
     cmpl-double v2, v2, v27
 
-    if-lez v2, :cond_263
+    if-lez v2, :cond_16
 
     .line 173
     invoke-virtual {v1}, Ljava/lang/Float;->floatValue()F
@@ -1965,19 +1965,19 @@
 
     move-wide/from16 v27, v1
 
-    goto :goto_263
+    goto :goto_d
 
-    :cond_261
+    :cond_15
     move-wide/from16 v30, v3
 
     .line 179
-    :cond_263
-    :goto_263
+    :cond_16
+    :goto_d
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getHr()I
 
     move-result v1
 
-    if-lez v1, :cond_275
+    if-lez v1, :cond_17
 
     .line 180
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getHr()I
@@ -1993,12 +1993,12 @@
     invoke-virtual {v9, v1}, Lcom/garmin/fit/RecordMesg;->setHeartRate(Ljava/lang/Short;)V
 
     .line 182
-    :cond_275
+    :cond_17
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getCad()I
 
     move-result v1
 
-    if-lez v1, :cond_287
+    if-lez v1, :cond_18
 
     .line 183
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getCad()I
@@ -2014,12 +2014,12 @@
     invoke-virtual {v9, v1}, Lcom/garmin/fit/RecordMesg;->setCadence(Ljava/lang/Short;)V
 
     .line 185
-    :cond_287
+    :cond_18
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getPower()I
 
     move-result v1
 
-    if-lez v1, :cond_298
+    if-lez v1, :cond_19
 
     .line 186
     invoke-virtual {v5}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getPower()I
@@ -2033,7 +2033,7 @@
     invoke-virtual {v9, v1}, Lcom/garmin/fit/RecordMesg;->setPower(Ljava/lang/Integer;)V
 
     .line 188
-    :cond_298
+    :cond_19
     invoke-virtual {v6, v9}, Lcom/garmin/fit/FileEncoder;->write(Lcom/garmin/fit/Mesg;)V
 
     add-int/lit8 v0, v0, 0x1
@@ -2048,18 +2048,18 @@
 
     const/4 v13, 0x1
 
-    goto/16 :goto_1a4
+    goto/16 :goto_9
 
-    :cond_2a6
+    :cond_1a
     const/4 v1, 0x0
 
     const/4 v9, 0x0
 
     .line 193
-    :goto_2a8
+    :goto_e
     array-length v0, v7
 
-    if-ge v1, v0, :cond_2db
+    if-ge v1, v0, :cond_1d
 
     .line 194
     aget-wide v2, v7, v1
@@ -2073,7 +2073,7 @@
     .line 195
     array-length v0, v7
 
-    if-ge v13, v0, :cond_2bd
+    if-ge v13, v0, :cond_1b
 
     aget-wide v4, v7, v13
 
@@ -2081,14 +2081,14 @@
 
     move-result-wide v4
 
-    goto :goto_2c0
+    goto :goto_f
 
-    :cond_2bd
+    :cond_1b
     const-wide/16 v4, 0x1
 
     add-long/2addr v4, v15
 
-    :goto_2c0
+    :goto_f
     move-object v0, v10
 
     move/from16 v18, v13
@@ -2106,23 +2106,23 @@
 
     move-result-object v0
 
-    if-eqz v0, :cond_2d5
+    if-eqz v0, :cond_1c
 
     .line 198
     invoke-virtual {v13, v0}, Lcom/garmin/fit/FileEncoder;->write(Lcom/garmin/fit/Mesg;)V
 
     add-int/lit8 v9, v9, 0x1
 
-    :cond_2d5
+    :cond_1c
     move-object v6, v13
 
     move/from16 v1, v18
 
     move-object/from16 v7, v30
 
-    goto :goto_2a8
+    goto :goto_e
 
-    :cond_2db
+    :cond_1d
     move-object v13, v6
 
     .line 204
@@ -2130,45 +2130,45 @@
 
     invoke-direct {v0}, Lcom/garmin/fit/SessionMesg;-><init>()V
 
-    if-lez v9, :cond_2e4
+    if-lez v9, :cond_1e
 
-    goto :goto_2e5
+    goto :goto_10
 
-    :cond_2e4
+    :cond_1e
     const/4 v9, 0x1
 
     .line 206
-    :goto_2e5
+    :goto_10
     invoke-static {v9}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v1
 
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setNumLaps(Ljava/lang/Integer;)V
 
-    if-eqz v17, :cond_2f1
+    if-eqz v17, :cond_1f
 
     .line 207
     sget-object v1, Lcom/garmin/fit/Sport;->RUNNING:Lcom/garmin/fit/Sport;
 
-    goto :goto_2f3
+    goto :goto_11
 
-    :cond_2f1
+    :cond_1f
     sget-object v1, Lcom/garmin/fit/Sport;->CYCLING:Lcom/garmin/fit/Sport;
 
-    :goto_2f3
+    :goto_11
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setSport(Lcom/garmin/fit/Sport;)V
 
-    if-eqz v17, :cond_2fb
+    if-eqz v17, :cond_20
 
     .line 208
     sget-object v1, Lcom/garmin/fit/SubSport;->GENERIC:Lcom/garmin/fit/SubSport;
 
-    goto :goto_2fd
+    goto :goto_12
 
-    :cond_2fb
+    :cond_20
     sget-object v1, Lcom/garmin/fit/SubSport;->ROAD:Lcom/garmin/fit/SubSport;
 
-    :goto_2fd
+    :goto_12
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setSubSport(Lcom/garmin/fit/SubSport;)V
 
     .line 209
@@ -2205,7 +2205,7 @@
 
     move-result-wide v3
 
-    if-eqz v8, :cond_351
+    if-eqz v8, :cond_24
 
     .line 217
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getTotalDistanceM()D
@@ -2214,7 +2214,7 @@
 
     cmpl-double v5, v5, v25
 
-    if-lez v5, :cond_330
+    if-lez v5, :cond_21
 
     .line 218
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getTotalDistanceM()D
@@ -2222,7 +2222,7 @@
     move-result-wide v1
 
     .line 220
-    :cond_330
+    :cond_21
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getTotalTimerSec()J
 
     move-result-wide v5
@@ -2231,7 +2231,7 @@
 
     cmp-long v5, v5, v17
 
-    if-lez v5, :cond_33e
+    if-lez v5, :cond_22
 
     .line 221
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getTotalTimerSec()J
@@ -2239,7 +2239,7 @@
     move-result-wide v3
 
     .line 223
-    :cond_33e
+    :cond_22
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getCalories()I
 
     move-result v5
@@ -2251,24 +2251,24 @@
 
     cmpl-double v6, v6, v25
 
-    if-lez v6, :cond_34e
+    if-lez v6, :cond_23
 
     .line 225
     invoke-virtual/range {p2 .. p2}, Lcom/jichi/ob/merge/MergeMetrics;->getMaxSpeedMps()D
 
     move-result-wide v27
 
-    :cond_34e
+    :cond_23
     move-wide/from16 v6, v27
 
-    goto :goto_354
+    goto :goto_13
 
-    :cond_351
+    :cond_24
     move-wide/from16 v6, v27
 
     const/4 v5, 0x0
 
-    :goto_354
+    :goto_13
     double-to-float v8, v1
 
     .line 229
@@ -2335,7 +2335,7 @@
 
     invoke-virtual {v0, v9}, Lcom/garmin/fit/SessionMesg;->setTotalDescent(Ljava/lang/Integer;)V
 
-    if-lez v5, :cond_399
+    if-lez v5, :cond_25
 
     .line 237
     invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -2344,12 +2344,12 @@
 
     invoke-virtual {v0, v5}, Lcom/garmin/fit/SessionMesg;->setTotalCalories(Ljava/lang/Integer;)V
 
-    :cond_399
+    :cond_25
     const-wide/16 v11, 0x0
 
     cmp-long v5, v3, v11
 
-    if-lez v5, :cond_3a3
+    if-lez v5, :cond_26
 
     long-to-double v3, v3
 
@@ -2357,13 +2357,13 @@
 
     double-to-float v1, v1
 
-    goto :goto_3a5
+    goto :goto_14
 
-    :cond_3a3
+    :cond_26
     move/from16 v1, v29
 
     .line 240
-    :goto_3a5
+    :goto_14
     invoke-static {v1}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
 
     move-result-object v2
@@ -2381,7 +2381,7 @@
 
     cmpl-float v2, v1, v29
 
-    if-lez v2, :cond_3c6
+    if-lez v2, :cond_27
 
     .line 244
     invoke-static {v1}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
@@ -2398,12 +2398,12 @@
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setEnhancedMaxSpeed(Ljava/lang/Float;)V
 
     .line 247
-    :cond_3c6
+    :cond_27
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgHr()I
 
     move-result v1
 
-    if-lez v1, :cond_3d8
+    if-lez v1, :cond_28
 
     .line 248
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgHr()I
@@ -2419,12 +2419,12 @@
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setAvgHeartRate(Ljava/lang/Short;)V
 
     .line 250
-    :cond_3d8
+    :cond_28
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getMaxHr()I
 
     move-result v1
 
-    if-lez v1, :cond_3ea
+    if-lez v1, :cond_29
 
     .line 251
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getMaxHr()I
@@ -2440,12 +2440,12 @@
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setMaxHeartRate(Ljava/lang/Short;)V
 
     .line 253
-    :cond_3ea
+    :cond_29
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgCad()I
 
     move-result v1
 
-    if-lez v1, :cond_3fc
+    if-lez v1, :cond_2a
 
     .line 254
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgCad()I
@@ -2461,12 +2461,12 @@
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setAvgCadence(Ljava/lang/Short;)V
 
     .line 256
-    :cond_3fc
+    :cond_2a
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgPower()I
 
     move-result v1
 
-    if-lez v1, :cond_40d
+    if-lez v1, :cond_2b
 
     .line 257
     invoke-virtual/range {p0 .. p0}, Lcom/jichi/ob/merge/TrackMerger$MergedResult;->getAvgPower()I
@@ -2480,7 +2480,7 @@
     invoke-virtual {v0, v1}, Lcom/garmin/fit/SessionMesg;->setAvgPower(Ljava/lang/Integer;)V
 
     .line 259
-    :cond_40d
+    :cond_2b
     invoke-virtual {v14}, Lcom/jichi/ob/GpxToFitConverter$TrackPoint;->getLat()D
 
     move-result-wide v1
@@ -2644,27 +2644,27 @@
 
     .line 282
     invoke-virtual {v13}, Lcom/garmin/fit/FileEncoder;->close()V
-    :try_end_4af
-    .catchall {:try_start_1b4 .. :try_end_4af} :catchall_4b1
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     const/4 v0, 0x1
 
     return v0
 
-    :catchall_4b1
+    :catchall_0
     const/4 v0, 0x0
 
-    goto :goto_4b6
+    goto :goto_16
 
-    :cond_4b3
-    :goto_4b3
+    :cond_2c
+    :goto_15
     move v0, v9
 
     return v0
 
-    :catchall_4b5
+    :catchall_1
     move v0, v9
 
-    :goto_4b6
+    :goto_16
     return v0
 .end method

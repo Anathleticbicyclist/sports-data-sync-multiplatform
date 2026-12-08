@@ -50,9 +50,9 @@
     .end annotation
 .end field
 
-.field final synthetic $wv:Landroid/webkit/WebView;
-
 .field final synthetic $done:Lkotlin/jvm/internal/Ref$BooleanRef;
+
+.field final synthetic $wv:Landroid/webkit/WebView;
 
 
 # direct methods
@@ -94,12 +94,12 @@
 
     iget-boolean v0, v0, Lkotlin/jvm/internal/Ref$BooleanRef;->element:Z
 
-    if-eqz v0, :cond_done_ok
+    if-eqz v0, :cond_0
 
     return-void
 
-    :cond_done_ok
     .line 1112
+    :cond_0
     iget-object v0, p0, Lcom/jichi/ob/api/GarminApi$uploadViaWebView$2$1$1$checkResult$1;->$attempts:Lkotlin/jvm/internal/Ref$IntRef;
 
     iget v0, v0, Lkotlin/jvm/internal/Ref$IntRef;->element:I

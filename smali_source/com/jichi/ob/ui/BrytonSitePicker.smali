@@ -24,7 +24,7 @@
 
     invoke-direct {v0, p0}, Landroidx/appcompat/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    const-string v1, "\u767e\u9510\u817e\u7ad9\u70b9"
+    const-string/jumbo v1, "\u767e\u9510\u817e\u7ad9\u70b9"
 
     check-cast v1, Ljava/lang/CharSequence;
 
@@ -36,13 +36,13 @@
 
     const/4 v2, 0x0
 
-    const-string v3, "\u56fd\u5185\u7ad9\uff08www.brytonsports.cn\uff09"
+    const-string/jumbo v3, "\u56fd\u5185\u7ad9\uff08www.brytonsports.cn\uff09"
 
     aput-object v3, v1, v2
 
     const/4 v2, 0x1
 
-    const-string v3, "\u56fd\u9645\u7ad9\uff08active.brytonsport.com\uff09"
+    const-string/jumbo v3, "\u56fd\u9645\u7ad9\uff08active.brytonsport.com\uff09"
 
     aput-object v3, v1, v2
 

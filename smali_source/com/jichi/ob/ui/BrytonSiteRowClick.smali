@@ -1,7 +1,9 @@
 .class public final Lcom/jichi/ob/ui/BrytonSiteRowClick;
 .super Ljava/lang/Object;
-.implements Landroid/view/View$OnClickListener;
 .source "BrytonSiteRowClick.java"
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
 
 
 # instance fields

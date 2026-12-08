@@ -335,6 +335,7 @@
     invoke-static/range {p1 .. p1}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
     iget-object v2, v0, Lcom/jichi/ob/api/MageneApi$getActivities$2;->$token:Ljava/lang/String;
+
     invoke-static {v2}, Lcom/jichi/ob/util/MageneCapabilitySync;->sync(Ljava/lang/String;)I
 
     .line 204
@@ -376,7 +377,7 @@
 
     iget v8, v0, Lcom/jichi/ob/api/MageneApi$getActivities$2;->$limit:I
 
-    if-ge v7, v8, :cond_16
+    if-ge v7, v8, :cond_17
 
     .line 209
     new-instance v7, Lorg/json/JSONObject;
@@ -514,7 +515,7 @@
 
     const/16 v13, 0x193
 
-    if-eq v11, v13, :cond_risk
+    if-eq v11, v13, :cond_16
 
     .line 224
     new-instance v11, Lorg/json/JSONObject;
@@ -536,7 +537,7 @@
 
     const/16 v13, 0x193
 
-    if-eq v14, v13, :cond_risk
+    if-eq v14, v13, :cond_16
 
     const/16 v12, 0xc8
 
@@ -561,7 +562,7 @@
 
     move-result-object v13
 
-    if-eqz v13, :cond_16
+    if-eqz v13, :cond_17
 
     .line 231
     invoke-virtual {v13}, Lorg/json/JSONArray;->length()I
@@ -975,7 +976,7 @@
     move v4, v7
 
     :goto_9
-    if-eqz v4, :cond_16
+    if-eqz v4, :cond_17
 
     .line 274
     invoke-virtual {v13}, Lorg/json/JSONArray;->length()I
@@ -1149,16 +1150,21 @@
 
     throw v1
 
-    :cond_risk
+    :cond_16
     new-instance v1, Lcom/jichi/ob/api/MageneRiskControlException;
+
     const/16 v2, 0x64
+
     invoke-static {v10, v2}, Lkotlin/text/StringsKt;->take(Ljava/lang/String;I)Ljava/lang/String;
+
     move-result-object v2
+
     invoke-direct {v1, v2}, Lcom/jichi/ob/api/MageneRiskControlException;-><init>(Ljava/lang/String;)V
+
     throw v1
 
     .line 278
-    :cond_16
+    :cond_17
     :goto_b
     invoke-interface {v6}, Ljava/util/List;->size()I
 

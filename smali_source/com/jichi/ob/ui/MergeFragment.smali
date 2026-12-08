@@ -370,11 +370,11 @@
 
 .field private mergeAdapter:Lcom/jichi/ob/ui/MergeFragment$MergeAdapter;
 
+.field public mergeSegBytes:Ljava/util/List;
+
 .field private mergeStepHint:Landroid/widget/TextView;
 
 .field private mergeTitle:Landroid/widget/TextView;
-
-.field public mergeSegBytes:Ljava/util/List;
 
 .field private mergedResult:Lcom/jichi/ob/merge/TrackMerger$MergedResult;
 
@@ -5626,14 +5626,11 @@
 
     instance-of v2, v0, Lcom/jichi/ob/MainActivity;
 
-    if-eqz v2, :cond_6
+    if-eqz v2, :cond_7
 
     move-object v1, v0
 
     check-cast v1, Lcom/jichi/ob/MainActivity;
-
-    :cond_6
-    if-eqz v1, :cond_7
 
     invoke-virtual {v1}, Lcom/jichi/ob/MainActivity;->closeMerge()V
 
@@ -9049,9 +9046,6 @@
 
 .method private final processLocalFiles(Ljava/util/List;Ljava/util/List;)V
     .locals 8
-    # r13: 记录中心合并路径把原始字节挂到字段，供 SessionMetaReader/写出器用
-    iput-object p2, p0, Lcom/jichi/ob/ui/MergeFragment;->mergeSegBytes:Ljava/util/List;
-
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -9062,6 +9056,8 @@
             "[B>;)V"
         }
     .end annotation
+
+    iput-object p2, p0, Lcom/jichi/ob/ui/MergeFragment;->mergeSegBytes:Ljava/util/List;
 
     .line 858
     invoke-interface {p1}, Ljava/util/List;->isEmpty()Z

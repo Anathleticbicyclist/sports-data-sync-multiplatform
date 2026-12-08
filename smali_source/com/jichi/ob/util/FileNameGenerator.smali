@@ -354,6 +354,81 @@
     return-void
 .end method
 
+.method public static brandSuffix(Ljava/lang/String;)Ljava/lang/String;
+    .locals 5
+
+    if-eqz p0, :cond_2
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-eqz v0, :cond_2
+
+    const-string v1, "_From_MaixiangOb"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-object p0
+
+    :cond_0
+    const/16 v0, 0x2e
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v2
+
+    if-ltz v2, :cond_1
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const/4 v4, 0x0
+
+    invoke-virtual {p0, v4, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_1
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_2
+    return-object p0
+.end method
+
 .method private final clean(Ljava/lang/String;)Ljava/lang/String;
     .locals 3
 
@@ -675,7 +750,7 @@
     const-wide v16, 0x426d1a94a2000000L    # 1.0E12
 
     :catch_1
-    const/16 v1, 0xf
+    const/16 v1, 0x10
 
     .line 69
     new-array v1, v1, [Ljava/lang/String;
@@ -775,6 +850,12 @@
 
     .line 83
     const-string v11, "EEE MMM dd HH:mm:ss zzz yyyy"
+
+    aput-object v11, v1, v6
+
+    const/16 v6, 0xf
+
+    const-string/jumbo v11, "yyyy.MM.dd"
 
     aput-object v11, v1, v6
 
@@ -1186,6 +1267,10 @@
     move-result-object p1
 
     invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p1}, Lcom/jichi/ob/util/FileNameGenerator;->brandSuffix(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 

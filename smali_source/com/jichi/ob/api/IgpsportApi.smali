@@ -288,16 +288,16 @@
     .line 128
     const-string p1, "Origin"
 
-    if-eqz p2, :cond_origin_cn
+    if-eqz p2, :cond_0
 
     const-string v1, "https://app.igpsport.com"
 
-    goto :goto_origin
+    goto :goto_0
 
-    :cond_origin_cn
+    :cond_0
     const-string v1, "https://app.igpsport.cn"
 
-    :goto_origin
+    :goto_0
     invoke-static {p1, v1}, Lkotlin/TuplesKt;->to(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
 
     move-result-object p1
@@ -309,16 +309,16 @@
     .line 129
     const-string p1, "Referer"
 
-    if-eqz p2, :cond_referer_cn
+    if-eqz p2, :cond_1
 
     const-string v1, "https://app.igpsport.com/"
 
-    goto :goto_referer
+    goto :goto_1
 
-    :cond_referer_cn
+    :cond_1
     const-string v1, "https://app.igpsport.cn/"
 
-    :goto_referer
+    :goto_1
     invoke-static {p1, v1}, Lkotlin/TuplesKt;->to(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
 
     move-result-object p1
@@ -430,13 +430,13 @@
 
     const/4 v1, 0x0
 
-    const-string v2, "StartTime"
+    const-string/jumbo v2, "startTime"
 
     aput-object v2, v0, v1
 
     const/4 v1, 0x1
 
-    const-string/jumbo v2, "startTime"
+    const-string v2, "StartTime"
 
     aput-object v2, v0, v1
 

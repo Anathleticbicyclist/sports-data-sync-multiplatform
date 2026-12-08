@@ -24,6 +24,32 @@
 
 .field public static amber_highlight:I = 0x7f050331
 
+.field public static bc_accent:I = 0x7f05034e
+
+.field public static bc_accent_dark:I = 0x7f05034f
+
+.field public static bc_bg:I = 0x7f050350
+
+.field public static bc_card:I = 0x7f050351
+
+.field public static bc_cream:I = 0x7f050352
+
+.field public static bc_danger:I = 0x7f050353
+
+.field public static bc_divider:I = 0x7f050354
+
+.field public static bc_orange:I = 0x7f050355
+
+.field public static bc_speed_color:I = 0x7f050356
+
+.field public static bc_text_primary:I = 0x7f050357
+
+.field public static bc_text_secondary:I = 0x7f050358
+
+.field public static bc_warning:I = 0x7f050359
+
+.field public static bc_white:I = 0x7f05035a
+
 .field public static bg_light:I = 0x7f050021
 
 .field public static black:I = 0x7f050022
@@ -163,19 +189,6 @@
 .field public static zepp_blue:I = 0x7f05032b
 
 .field public static zwift_purple:I = 0x7f05032c
-.field public static bc_white:I = 0x7f05035a
-.field public static bc_warning:I = 0x7f050359
-.field public static bc_text_secondary:I = 0x7f050358
-.field public static bc_text_primary:I = 0x7f050357
-.field public static bc_speed_color:I = 0x7f050356
-.field public static bc_orange:I = 0x7f050355
-.field public static bc_divider:I = 0x7f050354
-.field public static bc_danger:I = 0x7f050353
-.field public static bc_cream:I = 0x7f050352
-.field public static bc_card:I = 0x7f050351
-.field public static bc_bg:I = 0x7f050350
-.field public static bc_accent_dark:I = 0x7f05034f
-.field public static bc_accent:I = 0x7f05034e
 
 
 # direct methods

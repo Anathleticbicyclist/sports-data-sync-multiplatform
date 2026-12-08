@@ -45,7 +45,6 @@
     <color name="about_card_amber">#ff2a2413</color>
     <color name="about_card_blue">#ff16233a</color>
     <color name="about_card_white">#ff1a2436</color>
-    <color name="about_card_green">#ff1e2f25</color>
     <color name="about_chevron">#ff8a97ad</color>
     <color name="amber_highlight">#fff5a623</color>
     <color name="btn_text_on_primary">#ff1e293b</color>
@@ -75,4 +74,18 @@
     <color name="web_login_fail_body">#ff8a97ad</color>
     <color name="web_login_fail_title">#ffe8edf5</color>
     <color name="web_login_link">#ff4d9fff</color>
+    <color name="about_card_green">#ff1e2f25</color>
+    <color name="bc_accent">#ff4caf50</color>
+    <color name="bc_accent_dark">#ff2e7d32</color>
+    <color name="bc_bg">#ff12161c</color>
+    <color name="bc_card">#ff1b2129</color>
+    <color name="bc_cream">#fffff0e2</color>
+    <color name="bc_danger">#ffef5350</color>
+    <color name="bc_divider">#ff2a3040</color>
+    <color name="bc_orange">#fffb8c38</color>
+    <color name="bc_speed_color">#ff4dabff</color>
+    <color name="bc_text_primary">#ffe7ecf3</color>
+    <color name="bc_text_secondary">#ff9aa3af</color>
+    <color name="bc_warning">#fff59e0b</color>
+    <color name="bc_white">#ffffffff</color>
 </resources>

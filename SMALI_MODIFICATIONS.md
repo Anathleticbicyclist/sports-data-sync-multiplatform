@@ -385,3 +385,39 @@ apksigner sign --ks jichi-ob-dev.keystore --ks-key-alias jichiobdev \
 - 文件级比对：回编后反编译与干净基准只差 apktool.yml、清单、关于页布局、本 smali、`BuildConfig`、`MainActivity`、`UpdateChecker` 七项；资源表、权限、组件零变化。
 - 结构复核：成品反编译后 `:pswitch_22` 结尾为 `check-cast` + `goto :goto_1a`，`:pswitch_strava` 仅能从分发表 `index19` 进入。
 - 真机验证：探针包确认旧包确实进的是 `uploadToStravaWeb`（报错带 `A|` 前缀）；本版出包后再跑 iGPSPORT→Outbase 手动同步，日志应为「📤 上传到 Outbase ...」→ 成功或「Outbase上传失败: ...」，不再出现 Strava 文案。
+
+---
+
+## v9.7.1 Smali 源码与修改说明
+
+> 本节对应 `smali_source/` 现状：v9.7.1 实际出包源（5 个 dex 的 `com/jichi/ob` 已合并回写；Wahoo 开发者凭证与体验码盐值按仓库口径为占位符）。
+
+### 修改清单（摘要）
+1. **迈金 iGP 时区**：新增 `util/MageneIgpTz.smali` 时区修正器，接入 iGPSPORT 上传链路（全字段时区平移）。
+2. **黑鸟 Outbase 稳定性**：上传失败/阶段日志与收尾修复（沿 9.7.0 分发收尾方向）。
+3. **轨迹合并 A 档**：多日合并取各段码表原值、按天分圈口径修正。
+4. **百锐腾映射**：BRYTON 平台映射补挂。
+5. **同步目标持久化**：设置页目标选择保存/恢复。
+6. **体验码门禁**：一对多选择/恢复钳制、自动同步开关（无码拦住回滚、有码正常开启排程）与 startAutoSync 入口共 5 处；分支方向逐条修正（曾两次 if 方向写反，已按真值表复核）。
+7. **关于页**：新增「✉️ 邮件申请临时体验码」卡片（复制邮箱 / 打开邮件预填设备码）。
+8. **同步页**：删除「本次运行明细」按钮及 4 个入口（attach/弹窗/数据保留）。
+9. **临时码表导出**：首次导出目录创建失败修复。
+10. **热力图**：线宽五档细线（滑条档位）。
+11. **崩溃日志**：`ObCrashHandler` 早期注册 + 写失败回退标记，日志落公共目录 `Download/鸡翅幸哲迈进OB/crash/`。
+12. **上传/下载标注**：来源行不标「暂不支持上传」，仅目标行 6 个未实现平台置灰标注（fb/kp/po/tp/2b/wi）。
+13. **版本对齐**：`BuildConfig` → 9.7.1 / 0x17ae9（97001）；关于页、`app/build.gradle` 同步。
+
+### 启动闪退修复（r31–r36 真机回归）
+- 清单 `android:name` 改全限定 `com.jichi.ob.ObApp`（相对名按 dev 包名解析出不存在的类导致无日志闪退），并补 `com/jichi/ob/dev/ObApp.smali` 壳类双保险。
+- `MainActivity.onCreate` 补回 v6（cacheDir last_crash）初始化，消除悬空寄存器。
+- `AboutFragment.onViewCreated` 根布局存 v4，修复 3 处 findViewById 被 `move-result-object p1` 抢占。
+- 全树悬空寄存器扫描与官方基线逐条一致（144 处，零新增）。
+
+### 未改动（重点核对项）
+- `TrialLicense` 门禁算法本体（体验码校验逻辑）：仅盐值字符串为占位符。
+- AutoSyncWorker 运行期验证、五处门禁之外的各平台上传/下载实现：0 改动。
+
+### 验证
+- apktool 回编 → zipalign → apksigner（v1/v2/v3）全程通过；dexdump 方法边界核验无截断。
+- 门禁分支真值表逐条核对（无码拦住回滚 / 有码正常开启排程）。
+- 真机 r32 起可正常启动；r36 修复自动同步开关方向后待真机复验。

@@ -32,7 +32,7 @@
 
 # direct methods
 .method private constructor <init>()V
-    .registers 3
+    .locals 2
 
     .line 38
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -58,7 +58,7 @@
 .end method
 
 .method synthetic constructor <init>(Lcom/jichi/ob/api/FitDeviceFixer$Def-IA;)V
-    .registers 2
+    .locals 0
 
     invoke-direct {p0}, Lcom/jichi/ob/api/FitDeviceFixer$Def;-><init>()V
 

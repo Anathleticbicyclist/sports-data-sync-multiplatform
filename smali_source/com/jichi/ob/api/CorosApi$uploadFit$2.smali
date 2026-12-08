@@ -364,14 +364,14 @@
     :goto_0
     move/from16 v34, v10
 
-    goto/16 :goto_1
+    goto/16 :goto_2
 
     :catch_0
     move-exception v0
 
     move-object v10, v2
 
-    goto/16 :goto_14
+    goto/16 :goto_15
 
     :cond_0
     new-instance v0, Ljava/lang/IllegalStateException;
@@ -504,7 +504,7 @@
     .line 287
     array-length v4, v2
 
-    goto :cond_4
+    goto :goto_1
 
     .line 290
     new-instance v0, Ljava/lang/StringBuilder;
@@ -528,7 +528,7 @@
     return-object v0
 
     .line 293
-    :cond_4
+    :goto_1
     iget-object v13, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->this$0:Lcom/jichi/ob/api/CorosApi;
 
     iget-object v15, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->$cred:Ljava/lang/String;
@@ -563,11 +563,11 @@
 
     move-result-object v2
 
-    if-ne v2, v0, :cond_5
+    if-ne v2, v0, :cond_4
 
     return-object v0
 
-    :cond_5
+    :cond_4
     move-object v15, v3
 
     move v0, v4
@@ -577,7 +577,7 @@
     goto/16 :goto_0
 
     .line 278
-    :goto_1
+    :goto_2
     check-cast v2, Ljava/lang/String;
 
     .line 294
@@ -616,7 +616,7 @@
 
     const/4 v9, 0x0
 
-    if-lez v5, :cond_6
+    if-lez v5, :cond_5
 
     iget-object v5, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->$activityId:Ljava/lang/String;
 
@@ -636,10 +636,10 @@
 
     move-result-object v5
 
-    goto :goto_2
+    goto :goto_3
 
     .line 297
-    :cond_6
+    :cond_5
     iget-object v5, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->$fileName:Ljava/lang/String;
 
     const/16 v10, 0x2f
@@ -673,7 +673,7 @@
     move-result-object v5
 
     .line 298
-    :goto_2
+    :goto_3
     iget-object v7, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->$fitData:[B
 
     array-length v7, v7
@@ -766,20 +766,20 @@
 
     const-string v13, "https://trainingcn.coros.com"
 
-    if-eqz v2, :cond_7
+    if-eqz v2, :cond_6
 
     :try_start_4
     invoke-virtual {v2}, Lcom/jichi/ob/api/CorosApi$Region;->getHost()Ljava/lang/String;
 
     move-result-object v2
 
-    if-nez v2, :cond_8
+    if-nez v2, :cond_7
 
-    :cond_7
+    :cond_6
     move-object v2, v13
 
     .line 304
-    :cond_8
+    :cond_7
     invoke-virtual {v6}, Lcom/jichi/ob/api/CorosApi$Sts;->getService()Ljava/lang/String;
 
     move-result-object v14
@@ -939,33 +939,33 @@
 
     const-string v25, ""
 
-    if-eqz v24, :cond_a
+    if-eqz v24, :cond_9
 
     :try_start_6
     invoke-virtual/range {v24 .. v24}, Lokhttp3/ResponseBody;->string()Ljava/lang/String;
 
     move-result-object v24
 
-    if-nez v24, :cond_9
+    if-nez v24, :cond_8
 
-    goto :goto_3
+    goto :goto_4
 
-    :cond_9
+    :cond_8
     move-object/from16 v26, v24
 
     move-object/from16 v24, v14
 
     move-object/from16 v14, v26
 
-    goto :goto_4
+    goto :goto_5
 
-    :cond_a
-    :goto_3
+    :cond_9
+    :goto_4
     move-object/from16 v24, v14
 
     move-object/from16 v14, v25
 
-    :goto_4
+    :goto_5
     move-object/from16 v26, v13
 
     .line 313
@@ -1018,7 +1018,7 @@
 
     const/16 v9, 0xc8
 
-    if-eq v8, v9, :cond_b
+    if-eq v8, v9, :cond_a
 
     invoke-virtual/range {v24 .. v24}, Lokhttp3/Response;->code()I
 
@@ -1050,7 +1050,7 @@
     return-object v0
 
     .line 315
-    :cond_b
+    :cond_a
     :try_start_8
     new-instance v8, Lorg/json/JSONObject;
 
@@ -1081,7 +1081,7 @@
 
     const/16 v0, 0xc8
 
-    if-eq v9, v0, :cond_d
+    if-eq v9, v0, :cond_c
 
     :try_start_9
     invoke-virtual {v8, v13}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
@@ -1094,7 +1094,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_d
+    if-nez v0, :cond_c
 
     .line 317
     invoke-virtual {v8, v15}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
@@ -1105,7 +1105,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_d
+    if-nez v0, :cond_c
 
     invoke-virtual {v8, v11}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
 
@@ -1117,11 +1117,11 @@
 
     move-result v0
 
-    if-eqz v0, :cond_c
+    if-eqz v0, :cond_b
 
-    goto :goto_5
+    goto :goto_6
 
-    :cond_c
+    :cond_b
     const/16 v0, 0x96
 
     .line 318
@@ -1154,8 +1154,8 @@
 
     return-object v0
 
-    :cond_d
-    :goto_5
+    :cond_c
+    :goto_6
     move-object/from16 v0, v17
 
     .line 319
@@ -1169,29 +1169,29 @@
     .line 320
     const-string v13, "credentials"
 
-    if-eqz v9, :cond_f
+    if-eqz v9, :cond_e
 
     :try_start_c
     invoke-virtual {v9, v13}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v17
 
-    if-nez v17, :cond_e
+    if-nez v17, :cond_d
 
-    goto :goto_6
+    goto :goto_7
 
-    :cond_e
+    :cond_d
     move-object/from16 v39, v17
 
     move-object/from16 v17, v5
 
     move-object/from16 v5, v39
 
-    goto :goto_8
+    goto :goto_9
 
-    :cond_f
-    :goto_6
-    if-eqz v9, :cond_10
+    :cond_e
+    :goto_7
+    if-eqz v9, :cond_f
 
     move-object/from16 v17, v5
 
@@ -1201,22 +1201,22 @@
 
     move-result-object v5
 
-    goto :goto_7
+    goto :goto_8
 
-    :cond_10
+    :cond_f
     move-object/from16 v17, v5
 
     const/4 v5, 0x0
 
-    :goto_7
-    if-nez v5, :cond_11
+    :goto_8
+    if-nez v5, :cond_10
 
     .line 321
     invoke-virtual {v8, v13}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
 
-    if-nez v5, :cond_11
+    if-nez v5, :cond_10
 
     const/16 v8, 0x96
 
@@ -1250,8 +1250,8 @@
     return-object v0
 
     .line 322
-    :cond_11
-    :goto_8
+    :cond_10
+    :goto_9
     :try_start_e
     invoke-static {v6, v5}, Lcom/jichi/ob/api/CorosApi;->access$decodeSts(Lcom/jichi/ob/api/CorosApi;Ljava/lang/String;)Lorg/json/JSONObject;
 
@@ -1268,12 +1268,12 @@
     move-result-object v8
 
     .line 326
-    :goto_9
+    :goto_a
     invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v9
 
-    if-eqz v9, :cond_12
+    if-eqz v9, :cond_11
 
     invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -1289,10 +1289,10 @@
 
     invoke-virtual {v9, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    goto :goto_9
+    goto :goto_a
 
     .line 327
-    :cond_12
+    :cond_11
     const-string v8, "AccessKeyId"
 
     invoke-virtual {v5, v8}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
@@ -1365,7 +1365,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_13
+    if-eqz v2, :cond_12
 
     iget-object v2, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->this$0:Lcom/jichi/ob/api/CorosApi;
 
@@ -1377,10 +1377,10 @@
 
     move/from16 v4, v34
 
-    goto :goto_a
+    goto :goto_b
 
     .line 333
-    :cond_13
+    :cond_12
     iget-object v2, v1, Lcom/jichi/ob/api/CorosApi$uploadFit$2;->this$0:Lcom/jichi/ob/api/CorosApi;
 
     move-object/from16 v29, v2
@@ -1403,8 +1403,8 @@
 
     move/from16 v4, v34
 
-    :goto_a
-    if-eqz v2, :cond_14
+    :goto_b
+    if-eqz v2, :cond_13
 
     .line 336
     invoke-virtual/range {v27 .. v27}, Lcom/jichi/ob/api/CorosApi$Sts;->getService()Ljava/lang/String;
@@ -1473,7 +1473,7 @@
 
     return-object v2
 
-    :cond_14
+    :cond_13
     move/from16 v5, v38
 
     .line 339
@@ -1665,12 +1665,12 @@
 
     move-result-object v5
 
-    :goto_b
+    :goto_c
     invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v6
 
-    if-eqz v6, :cond_15
+    if-eqz v6, :cond_14
 
     invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -1693,10 +1693,10 @@
     .line 353
     invoke-virtual {v3, v7, v6}, Lokhttp3/Request$Builder;->addHeader(Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request$Builder;
 
-    goto :goto_b
+    goto :goto_c
 
     .line 354
-    :cond_15
+    :cond_14
     invoke-static {}, Lcom/jichi/ob/api/CorosApi;->access$getREGIONCONFIG$cp()Ljava/util/Map;
 
     move-result-object v5
@@ -1711,18 +1711,18 @@
 
     check-cast v5, Lcom/jichi/ob/api/CorosApi$Region;
 
-    if-eqz v5, :cond_16
+    if-eqz v5, :cond_15
 
     invoke-virtual {v5}, Lcom/jichi/ob/api/CorosApi$Region;->getHost()Ljava/lang/String;
 
     move-result-object v5
 
-    if-nez v5, :cond_17
+    if-nez v5, :cond_16
 
-    :cond_16
+    :cond_15
     move-object/from16 v5, v28
 
-    :cond_17
+    :cond_16
     move-object/from16 v9, v36
 
     invoke-virtual {v3, v9, v5}, Lokhttp3/Request$Builder;->addHeader(Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request$Builder;
@@ -1742,26 +1742,26 @@
 
     check-cast v4, Lcom/jichi/ob/api/CorosApi$Region;
 
-    if-eqz v4, :cond_19
+    if-eqz v4, :cond_18
 
     invoke-virtual {v4}, Lcom/jichi/ob/api/CorosApi$Region;->getHost()Ljava/lang/String;
 
     move-result-object v4
 
-    if-nez v4, :cond_18
-
-    goto :goto_c
-
-    :cond_18
-    move-object v13, v4
+    if-nez v4, :cond_17
 
     goto :goto_d
 
-    :cond_19
-    :goto_c
+    :cond_17
+    move-object v13, v4
+
+    goto :goto_e
+
+    :cond_18
+    :goto_d
     move-object/from16 v13, v28
 
-    :goto_d
+    :goto_e
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -1824,19 +1824,19 @@
 
     move-result-object v4
 
-    if-eqz v4, :cond_1a
+    if-eqz v4, :cond_19
 
     invoke-virtual {v4}, Lokhttp3/ResponseBody;->string()Ljava/lang/String;
 
     move-result-object v4
 
-    if-nez v4, :cond_1b
+    if-nez v4, :cond_1a
 
-    :cond_1a
+    :cond_19
     move-object/from16 v4, v25
 
     .line 359
-    :cond_1b
+    :cond_1a
     invoke-virtual {v3}, Lokhttp3/Response;->code()I
 
     move-result v5
@@ -1884,7 +1884,7 @@
 
     const/16 v6, 0xc8
 
-    if-eq v5, v6, :cond_1c
+    if-eq v5, v6, :cond_1b
 
     invoke-virtual {v3}, Lokhttp3/Response;->code()I
 
@@ -1934,7 +1934,7 @@
     return-object v0
 
     .line 361
-    :cond_1c
+    :cond_1b
     :try_start_12
     new-instance v3, Lorg/json/JSONObject;
 
@@ -1943,13 +1943,13 @@
     .catch Ljava/lang/Exception; {:try_start_12 .. :try_end_12} :catch_1
     .catchall {:try_start_12 .. :try_end_12} :catchall_0
 
-    goto :goto_e
+    goto :goto_f
 
     :catch_1
     const/4 v3, 0x0
 
-    :goto_e
-    if-eqz v3, :cond_1d
+    :goto_f
+    if-eqz v3, :cond_1c
 
     .line 363
     :try_start_13
@@ -1957,13 +1957,13 @@
 
     move-result-object v5
 
-    if-nez v5, :cond_1e
+    if-nez v5, :cond_1d
 
-    :cond_1d
+    :cond_1c
     move-object/from16 v5, v25
 
-    :cond_1e
-    if-eqz v3, :cond_1f
+    :cond_1d
+    if-eqz v3, :cond_1e
 
     .line 364
     const-string v6, "message"
@@ -1972,13 +1972,13 @@
 
     move-result-object v6
 
-    if-nez v6, :cond_20
+    if-nez v6, :cond_1f
 
-    :cond_1f
+    :cond_1e
     move-object/from16 v6, v25
 
-    :cond_20
-    if-eqz v3, :cond_21
+    :cond_1f
+    if-eqz v3, :cond_20
 
     .line 365
     const-string v7, "apiCode"
@@ -1987,48 +1987,48 @@
 
     move-result-object v7
 
-    if-nez v7, :cond_22
+    if-nez v7, :cond_21
 
-    :cond_21
+    :cond_20
     move-object/from16 v7, v25
 
-    :cond_22
-    if-eqz v3, :cond_23
+    :cond_21
+    if-eqz v3, :cond_22
 
     .line 366
     invoke-virtual {v3, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    goto :goto_f
+    goto :goto_10
 
-    :cond_23
+    :cond_22
     const/4 v0, 0x0
 
-    :goto_f
+    :goto_10
     const/4 v3, 0x0
 
-    if-eqz v0, :cond_24
+    if-eqz v0, :cond_23
 
     .line 367
     invoke-virtual {v0, v11, v3}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
 
     move-result v8
 
-    goto :goto_10
+    goto :goto_11
 
-    :cond_24
+    :cond_23
     move v8, v3
 
-    :goto_10
-    if-eqz v0, :cond_25
+    :goto_11
+    if-eqz v0, :cond_24
 
     .line 368
     invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    if-eqz v0, :cond_25
+    if-eqz v0, :cond_24
 
     const/16 v9, 0x12c
 
@@ -2036,12 +2036,12 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_26
+    if-nez v0, :cond_25
 
-    :cond_25
+    :cond_24
     move-object/from16 v0, v25
 
-    :cond_26
+    :cond_25
     move-object/from16 v9, v17
 
     .line 369
@@ -2049,16 +2049,16 @@
 
     move-result v9
 
-    if-eqz v9, :cond_27
+    if-eqz v9, :cond_26
 
     const/4 v13, 0x2
 
-    if-ne v8, v13, :cond_27
+    if-ne v8, v13, :cond_26
 
     const/4 v3, 0x1
 
     .line 370
-    :cond_27
+    :cond_26
     new-instance v9, Ljava/lang/StringBuilder;
 
     invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
@@ -2126,7 +2126,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_2a
+    if-nez v0, :cond_29
 
     move-object v0, v6
 
@@ -2142,7 +2142,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_2a
+    if-nez v0, :cond_29
 
     move-object v0, v6
 
@@ -2156,7 +2156,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_28
+    if-eqz v0, :cond_27
 
     move-object v0, v6
 
@@ -2170,21 +2170,21 @@
 
     move-result v0
 
-    if-eqz v0, :cond_28
+    if-eqz v0, :cond_27
+
+    goto :goto_14
+
+    :cond_27
+    if-eqz v3, :cond_28
+
+    const/4 v0, 0x0
+
+    :goto_12
+    const/4 v3, 0x0
 
     goto :goto_13
 
     :cond_28
-    if-eqz v3, :cond_29
-
-    const/4 v0, 0x0
-
-    :goto_11
-    const/4 v3, 0x0
-
-    goto :goto_12
-
-    :cond_29
     const/16 v0, 0xfa
 
     .line 375
@@ -2252,20 +2252,20 @@
     :try_end_13
     .catchall {:try_start_13 .. :try_end_13} :catchall_0
 
-    goto :goto_11
+    goto :goto_12
 
     .line 357
-    :goto_12
+    :goto_13
     :try_start_14
     invoke-static {v2, v3}, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable;Ljava/lang/Throwable;)V
     :try_end_14
     .catch Ljava/lang/Exception; {:try_start_14 .. :try_end_14} :catch_2
 
-    goto :goto_15
+    goto :goto_16
 
     .line 373
-    :cond_2a
-    :goto_13
+    :cond_29
+    :goto_14
     :try_start_15
     const-string/jumbo v0, "\u9ad8\u9a70\u767b\u5f55\u5df2\u8fc7\u671f\uff0c\u8bf7\u91cd\u65b0\u767b\u5f55\u9ad8\u9a70"
     :try_end_15
@@ -2325,7 +2325,7 @@
     :catch_2
     move-exception v0
 
-    goto :goto_14
+    goto :goto_15
 
     :catch_3
     move-exception v0
@@ -2333,7 +2333,7 @@
     move-object/from16 v10, v27
 
     .line 378
-    :goto_14
+    :goto_15
     const-string/jumbo v2, "uploadFit error"
 
     move-object v3, v0
@@ -2361,6 +2361,6 @@
 
     move-result-object v0
 
-    :goto_15
+    :goto_16
     return-object v0
 .end method

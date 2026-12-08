@@ -72,7 +72,7 @@
 
 # direct methods
 .method static bridge synthetic -$$Nest$fgetqueue(Lcom/jichi/ob/heatmap/HeatmapTileLoader;)Ljava/util/List;
-    .registers 1
+    .locals 0
 
     iget-object p0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->queue:Ljava/util/List;
 
@@ -80,7 +80,7 @@
 .end method
 
 .method static bridge synthetic -$$Nest$fputworker(Lcom/jichi/ob/heatmap/HeatmapTileLoader;Ljava/lang/Thread;)V
-    .registers 2
+    .locals 0
 
     iput-object p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->worker:Ljava/lang/Thread;
 
@@ -88,7 +88,7 @@
 .end method
 
 .method static bridge synthetic -$$Nest$mdownload(Lcom/jichi/ob/heatmap/HeatmapTileLoader;IIIZ)Landroid/graphics/Bitmap;
-    .registers 5
+    .locals 0
 
     invoke-direct {p0, p1, p2, p3, p4}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->download(IIIZ)Landroid/graphics/Bitmap;
 
@@ -98,7 +98,7 @@
 .end method
 
 .method static bridge synthetic -$$Nest$mhandleResult(Lcom/jichi/ob/heatmap/HeatmapTileLoader;Ljava/lang/String;Landroid/graphics/Bitmap;Ljava/io/File;)V
-    .registers 4
+    .locals 0
 
     invoke-direct {p0, p1, p2, p3}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->handleResult(Ljava/lang/String;Landroid/graphics/Bitmap;Ljava/io/File;)V
 
@@ -106,7 +106,7 @@
 .end method
 
 .method static bridge synthetic -$$Nest$mtileFile(Lcom/jichi/ob/heatmap/HeatmapTileLoader;IIIZ)Ljava/io/File;
-    .registers 5
+    .locals 0
 
     invoke-direct {p0, p1, p2, p3, p4}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->tileFile(IIIZ)Ljava/io/File;
 
@@ -116,7 +116,7 @@
 .end method
 
 .method static constructor <clinit>()V
-    .registers 2
+    .locals 2
 
     .line 23
     const-string v0, "https://basemaps.cartocdn.com/light_all/%d/%d/%d.png"
@@ -142,7 +142,7 @@
 .end method
 
 .method public constructor <init>(Landroid/content/Context;)V
-    .registers 4
+    .locals 2
 
     .line 46
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -195,11 +195,11 @@
     move-result-object v0
 
     .line 48
-    if-eqz v0, :cond_2d
+    if-eqz v0, :cond_0
 
     move-object p1, v0
 
-    :cond_2d
+    :cond_0
     iput-object p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->ctx:Landroid/content/Context;
 
     .line 49
@@ -218,13 +218,13 @@
 
     move-result v0
 
-    if-nez v0, :cond_43
+    if-nez v0, :cond_1
 
     .line 51
     invoke-virtual {p1}, Ljava/io/File;->mkdirs()Z
 
     .line 53
-    :cond_43
+    :cond_1
     iput-object p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->cacheDir:Ljava/io/File;
 
     .line 54
@@ -232,7 +232,7 @@
 .end method
 
 .method private cacheRoot()Ljava/lang/String;
-    .registers 3
+    .locals 2
 
     .line 57
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->ctx:Landroid/content/Context;
@@ -244,7 +244,7 @@
     move-result-object v0
 
     .line 58
-    if-eqz v0, :cond_e
+    if-eqz v0, :cond_0
 
     .line 59
     invoke-virtual {v0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
@@ -254,7 +254,7 @@
     return-object v0
 
     .line 61
-    :cond_e
+    :cond_0
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->ctx:Landroid/content/Context;
 
     invoke-virtual {v0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
@@ -269,30 +269,30 @@
 .end method
 
 .method private download(IIIZ)Landroid/graphics/Bitmap;
-    .registers 14
+    .locals 9
 
     .line 234
-    if-eqz p4, :cond_5
+    if-eqz p4, :cond_0
 
     sget-object p4, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->DARK_SOURCES:[Ljava/lang/String;
 
-    goto :goto_7
+    goto :goto_0
 
-    :cond_5
+    :cond_0
     sget-object p4, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->LIGHT_SOURCES:[Ljava/lang/String;
 
     .line 235
-    :goto_7
+    :goto_0
     array-length v0, p4
 
     const/4 v1, 0x0
 
     move v2, v1
 
-    :goto_a
+    :goto_1
     const/4 v3, 0x0
 
-    if-ge v2, v0, :cond_cb
+    if-ge v2, v0, :cond_c
 
     aget-object v4, p4, v2
 
@@ -303,7 +303,7 @@
     nop
 
     .line 239
-    :try_start_11
+    :try_start_0
     new-instance v5, Ljava/net/URL;
 
     const/4 v6, 0x3
@@ -344,14 +344,14 @@
     move-result-object v4
 
     check-cast v4, Ljava/net/HttpURLConnection;
-    :try_end_37
-    .catch Ljava/lang/Exception; {:try_start_11 .. :try_end_37} :catch_b3
-    .catchall {:try_start_11 .. :try_end_37} :catchall_9e
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_7
+    .catchall {:try_start_0 .. :try_end_0} :catchall_1
 
     .line 241
     const/16 v5, 0x9c4
 
-    :try_start_39
+    :try_start_1
     invoke-virtual {v4, v5}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
     .line 242
@@ -360,7 +360,7 @@
     .line 243
     const-string v5, "User-Agent"
 
-    const-string v6, "JichiOB-Dev/9.5.6 (Android heatmap)"
+    const-string v6, "JichiOB-Dev/9.5.7 (Android heatmap)"
 
     invoke-virtual {v4, v5, v6}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
@@ -384,21 +384,21 @@
 
     const/16 v7, 0x12c
 
-    if-lt v5, v6, :cond_5c
+    if-lt v5, v6, :cond_1
 
-    if-lt v5, v7, :cond_63
+    if-lt v5, v7, :cond_2
 
-    :cond_5c
-    if-lt v5, v7, :cond_90
+    :cond_1
+    if-lt v5, v7, :cond_7
 
     const/16 v6, 0x190
 
-    if-lt v5, v6, :cond_63
+    if-lt v5, v6, :cond_2
 
-    goto :goto_90
+    goto :goto_8
 
     .line 250
-    :cond_63
+    :cond_2
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
 
     move-result-object v3
@@ -407,274 +407,274 @@
     invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
 
     move-result-object v5
-    :try_end_6b
-    .catch Ljava/lang/Exception; {:try_start_39 .. :try_end_6b} :catch_9c
-    .catchall {:try_start_39 .. :try_end_6b} :catchall_9a
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_4
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
     .line 252
-    if-eqz v5, :cond_81
+    if-eqz v5, :cond_5
 
     .line 253
     nop
 
     .line 258
-    if-eqz v3, :cond_76
+    if-eqz v3, :cond_3
 
     .line 259
-    :try_start_70
+    :try_start_2
     invoke-virtual {v3}, Ljava/io/InputStream;->close()V
-    :try_end_73
-    .catch Ljava/lang/Exception; {:try_start_70 .. :try_end_73} :catch_74
+    :try_end_2
+    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_0
 
-    goto :goto_76
+    goto :goto_2
 
     .line 261
-    :catch_74
+    :catch_0
     move-exception p1
 
-    goto :goto_77
+    goto :goto_3
 
     .line 262
-    :cond_76
-    :goto_76
+    :cond_3
+    :goto_2
     nop
 
     .line 264
-    :goto_77
-    if-eqz v4, :cond_7f
+    :goto_3
+    if-eqz v4, :cond_4
 
     .line 265
-    :try_start_79
+    :try_start_3
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
-    :try_end_7c
-    .catch Ljava/lang/Exception; {:try_start_79 .. :try_end_7c} :catch_7d
+    :try_end_3
+    .catch Ljava/lang/Exception; {:try_start_3 .. :try_end_3} :catch_1
 
-    goto :goto_7f
+    goto :goto_4
 
     .line 267
-    :catch_7d
+    :catch_1
     move-exception p1
 
-    goto :goto_80
+    goto :goto_5
 
     .line 268
-    :cond_7f
-    :goto_7f
+    :cond_4
+    :goto_4
     nop
 
     .line 253
-    :goto_80
+    :goto_5
     return-object v5
 
     .line 258
-    :cond_81
-    if-eqz v3, :cond_89
+    :cond_5
+    if-eqz v3, :cond_6
 
     .line 259
-    :try_start_83
+    :try_start_4
     invoke-virtual {v3}, Ljava/io/InputStream;->close()V
-    :try_end_86
-    .catch Ljava/lang/Exception; {:try_start_83 .. :try_end_86} :catch_87
+    :try_end_4
+    .catch Ljava/lang/Exception; {:try_start_4 .. :try_end_4} :catch_2
 
-    goto :goto_89
+    goto :goto_6
 
     .line 261
-    :catch_87
+    :catch_2
     move-exception v3
 
-    goto :goto_8a
+    goto :goto_7
 
     .line 262
-    :cond_89
-    :goto_89
+    :cond_6
+    :goto_6
     nop
 
     .line 264
-    :goto_8a
-    if-eqz v4, :cond_c6
+    :goto_7
+    if-eqz v4, :cond_b
 
     .line 265
-    :try_start_8c
+    :try_start_5
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
-    :try_end_8f
-    .catch Ljava/lang/Exception; {:try_start_8c .. :try_end_8f} :catch_c4
+    :try_end_5
+    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_5} :catch_9
 
-    goto :goto_c6
+    goto :goto_11
 
     .line 258
-    :cond_90
-    :goto_90
+    :cond_7
+    :goto_8
     nop
 
     .line 262
     nop
 
     .line 264
-    if-eqz v4, :cond_c6
+    if-eqz v4, :cond_b
 
     .line 265
-    :try_start_94
+    :try_start_6
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
-    :try_end_97
-    .catch Ljava/lang/Exception; {:try_start_94 .. :try_end_97} :catch_98
+    :try_end_6
+    .catch Ljava/lang/Exception; {:try_start_6 .. :try_end_6} :catch_3
 
-    goto :goto_c6
+    goto :goto_11
 
     .line 267
-    :catch_98
+    :catch_3
     move-exception v3
 
     .line 248
-    goto :goto_c7
+    goto :goto_12
 
     .line 257
-    :catchall_9a
+    :catchall_0
     move-exception p1
 
-    goto :goto_a0
+    goto :goto_9
 
     .line 255
-    :catch_9c
+    :catch_4
     move-exception v5
 
-    goto :goto_b5
+    goto :goto_e
 
     .line 257
-    :catchall_9e
+    :catchall_1
     move-exception p1
 
     move-object v4, v3
 
     .line 258
-    :goto_a0
-    if-eqz v3, :cond_a8
+    :goto_9
+    if-eqz v3, :cond_8
 
     .line 259
-    :try_start_a2
+    :try_start_7
     invoke-virtual {v3}, Ljava/io/InputStream;->close()V
-    :try_end_a5
-    .catch Ljava/lang/Exception; {:try_start_a2 .. :try_end_a5} :catch_a6
+    :try_end_7
+    .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_7} :catch_5
 
-    goto :goto_a8
+    goto :goto_a
 
     .line 261
-    :catch_a6
+    :catch_5
     move-exception p2
 
-    goto :goto_a9
+    goto :goto_b
 
     .line 262
-    :cond_a8
-    :goto_a8
+    :cond_8
+    :goto_a
     nop
 
     .line 264
-    :goto_a9
-    if-eqz v4, :cond_b1
+    :goto_b
+    if-eqz v4, :cond_9
 
     .line 265
-    :try_start_ab
+    :try_start_8
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
-    :try_end_ae
-    .catch Ljava/lang/Exception; {:try_start_ab .. :try_end_ae} :catch_af
+    :try_end_8
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_8} :catch_6
 
-    goto :goto_b1
+    goto :goto_c
 
     .line 267
-    :catch_af
+    :catch_6
     move-exception p2
 
-    goto :goto_b2
+    goto :goto_d
 
     .line 268
-    :cond_b1
-    :goto_b1
+    :cond_9
+    :goto_c
     nop
 
     .line 269
-    :goto_b2
+    :goto_d
     throw p1
 
     .line 255
-    :catch_b3
+    :catch_7
     move-exception v4
 
     move-object v4, v3
 
     .line 258
-    :goto_b5
-    if-eqz v3, :cond_bd
+    :goto_e
+    if-eqz v3, :cond_a
 
     .line 259
-    :try_start_b7
+    :try_start_9
     invoke-virtual {v3}, Ljava/io/InputStream;->close()V
-    :try_end_ba
-    .catch Ljava/lang/Exception; {:try_start_b7 .. :try_end_ba} :catch_bb
+    :try_end_9
+    .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_9} :catch_8
 
-    goto :goto_bd
+    goto :goto_f
 
     .line 261
-    :catch_bb
+    :catch_8
     move-exception v3
 
-    goto :goto_be
+    goto :goto_10
 
     .line 262
-    :cond_bd
-    :goto_bd
+    :cond_a
+    :goto_f
     nop
 
     .line 264
-    :goto_be
-    if-eqz v4, :cond_c6
+    :goto_10
+    if-eqz v4, :cond_b
 
     .line 265
-    :try_start_c0
+    :try_start_a
     invoke-virtual {v4}, Ljava/net/HttpURLConnection;->disconnect()V
-    :try_end_c3
-    .catch Ljava/lang/Exception; {:try_start_c0 .. :try_end_c3} :catch_c4
+    :try_end_a
+    .catch Ljava/lang/Exception; {:try_start_a .. :try_end_a} :catch_9
 
-    goto :goto_c6
+    goto :goto_11
 
     .line 267
-    :catch_c4
+    :catch_9
     move-exception v3
 
     .line 269
-    goto :goto_c7
+    goto :goto_12
 
     .line 268
-    :cond_c6
-    :goto_c6
+    :cond_b
+    :goto_11
     nop
 
     .line 235
-    :goto_c7
+    :goto_12
     add-int/lit8 v2, v2, 0x1
 
-    goto/16 :goto_a
+    goto/16 :goto_1
 
     .line 271
-    :cond_cb
+    :cond_c
     return-object v3
 .end method
 
 .method private handleResult(Ljava/lang/String;Landroid/graphics/Bitmap;Ljava/io/File;)V
-    .registers 5
+    .locals 1
 
     .line 182
     const/4 v0, 0x1
 
-    if-eqz p2, :cond_21
+    if-eqz p2, :cond_2
 
     .line 183
-    if-eqz p3, :cond_8
+    if-eqz p3, :cond_0
 
     .line 184
     invoke-direct {p0, p3, p2}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->save(Ljava/io/File;Landroid/graphics/Bitmap;)V
 
     .line 186
-    :cond_8
+    :cond_0
     iget-object p3, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->memCache:Landroid/util/LruCache;
 
     invoke-virtual {p3, p1, p2}, Landroid/util/LruCache;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -683,7 +683,7 @@
     monitor-enter p0
 
     .line 188
-    :try_start_e
+    :try_start_0
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->okTiles:I
 
     add-int/2addr p1, v0
@@ -693,7 +693,7 @@
     .line 189
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
 
-    if-lez p1, :cond_1c
+    if-lez p1, :cond_1
 
     .line 190
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
@@ -703,26 +703,26 @@
     iput p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
 
     .line 192
-    :cond_1c
+    :cond_1
     monitor-exit p0
 
-    goto :goto_3d
+    goto :goto_0
 
-    :catchall_1e
+    :catchall_0
     move-exception p1
 
     monitor-exit p0
-    :try_end_20
-    .catchall {:try_start_e .. :try_end_20} :catchall_1e
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw p1
 
     .line 194
-    :cond_21
+    :cond_2
     monitor-enter p0
 
     .line 195
-    :try_start_22
+    :try_start_1
     iget-object p2, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failed:Ljava/util/Set;
 
     invoke-interface {p2, p1}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
@@ -737,7 +737,7 @@
     .line 197
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
 
-    if-lez p1, :cond_35
+    if-lez p1, :cond_3
 
     .line 198
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
@@ -747,37 +747,37 @@
     iput p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
 
     .line 200
-    :cond_35
+    :cond_3
     iget p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failTiles:I
 
     const/4 p2, 0x4
 
-    if-lt p1, p2, :cond_3c
+    if-lt p1, p2, :cond_4
 
     .line 201
     iput-boolean v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->offline:Z
 
     .line 203
-    :cond_3c
+    :cond_4
     monitor-exit p0
 
     .line 205
-    :goto_3d
+    :goto_0
     return-void
 
     .line 203
-    :catchall_3e
+    :catchall_1
     move-exception p1
 
     monitor-exit p0
-    :try_end_40
-    .catchall {:try_start_22 .. :try_end_40} :catchall_3e
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 
     throw p1
 .end method
 
 .method private queueContains(Ljava/lang/String;)Z
-    .registers 5
+    .locals 3
 
     .line 208
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->queue:Ljava/util/List;
@@ -786,12 +786,12 @@
 
     move-result-object v0
 
-    :goto_6
+    :goto_0
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_23
+    if-eqz v1, :cond_1
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -802,7 +802,7 @@
     .line 209
     instance-of v2, v1, Lcom/jichi/ob/heatmap/HeatmapTileLoader$TileTask;
 
-    if-eqz v2, :cond_22
+    if-eqz v2, :cond_0
 
     check-cast v1, Lcom/jichi/ob/heatmap/HeatmapTileLoader$TileTask;
 
@@ -812,7 +812,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_22
+    if-eqz v1, :cond_0
 
     .line 210
     const/4 p1, 0x1
@@ -820,18 +820,18 @@
     return p1
 
     .line 212
-    :cond_22
-    goto :goto_6
+    :cond_0
+    goto :goto_0
 
     .line 213
-    :cond_23
+    :cond_1
     const/4 p1, 0x0
 
     return p1
 .end method
 
 .method private save(Ljava/io/File;Landroid/graphics/Bitmap;)V
-    .registers 5
+    .locals 2
 
     .line 222
     :try_start_0
@@ -840,13 +840,13 @@
     move-result-object v0
 
     .line 223
-    if-eqz v0, :cond_9
+    if-eqz v0, :cond_0
 
     .line 224
     invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
 
     .line 226
-    :cond_9
+    :cond_0
     new-instance v0, Ljava/io/FileOutputStream;
 
     invoke-direct {v0, p1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
@@ -860,39 +860,39 @@
 
     .line 228
     invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
-    :try_end_18
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_18} :catch_19
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
     .line 230
-    goto :goto_1a
+    goto :goto_0
 
     .line 229
-    :catch_19
+    :catch_0
     move-exception p1
 
     .line 231
-    :goto_1a
+    :goto_0
     return-void
 .end method
 
 .method private tileFile(IIIZ)Ljava/io/File;
-    .registers 8
+    .locals 3
 
     .line 217
     new-instance v0, Ljava/io/File;
 
     iget-object v1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->cacheDir:Ljava/io/File;
 
-    if-eqz p4, :cond_9
+    if-eqz p4, :cond_0
 
     const-string p4, "_d.png"
 
-    goto :goto_b
+    goto :goto_0
 
-    :cond_9
+    :cond_0
     const-string p4, "_l.png"
 
-    :goto_b
+    :goto_0
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -935,7 +935,7 @@
 
 # virtual methods
 .method public getCachedTile(IIIZ)Landroid/graphics/Bitmap;
-    .registers 5
+    .locals 0
 
     .line 65
     invoke-direct {p0, p1, p2, p3, p4}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->tileFile(IIIZ)Ljava/io/File;
@@ -957,47 +957,47 @@
     check-cast p3, Landroid/graphics/Bitmap;
 
     .line 68
-    if-eqz p3, :cond_13
+    if-eqz p3, :cond_0
 
     .line 69
     return-object p3
 
     .line 71
-    :cond_13
+    :cond_0
     invoke-virtual {p1}, Ljava/io/File;->exists()Z
 
     move-result p1
 
     const/4 p3, 0x0
 
-    if-nez p1, :cond_1b
+    if-nez p1, :cond_1
 
     .line 72
     return-object p3
 
     .line 75
-    :cond_1b
-    :try_start_1b
+    :cond_1
+    :try_start_0
     invoke-static {p2}, Landroid/graphics/BitmapFactory;->decodeFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object p1
 
     .line 76
-    if-eqz p1, :cond_26
+    if-eqz p1, :cond_2
 
     .line 77
     iget-object p4, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->memCache:Landroid/util/LruCache;
 
     invoke-virtual {p4, p2, p1}, Landroid/util/LruCache;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-    :try_end_26
-    .catch Ljava/lang/Exception; {:try_start_1b .. :try_end_26} :catch_27
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
     .line 79
-    :cond_26
+    :cond_2
     return-object p1
 
     .line 80
-    :catch_27
+    :catch_0
     move-exception p1
 
     .line 81
@@ -1005,7 +1005,7 @@
 .end method
 
 .method public getFailTiles()I
-    .registers 2
+    .locals 1
 
     .line 163
     iget v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failTiles:I
@@ -1014,7 +1014,7 @@
 .end method
 
 .method public getOkTiles()I
-    .registers 2
+    .locals 1
 
     .line 159
     iget v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->okTiles:I
@@ -1023,7 +1023,7 @@
 .end method
 
 .method public getOnlineEnabled()Z
-    .registers 2
+    .locals 1
 
     .line 151
     iget-boolean v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->online:Z
@@ -1032,7 +1032,7 @@
 .end method
 
 .method public getPendingTiles()I
-    .registers 2
+    .locals 1
 
     .line 167
     iget v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->pendingTiles:I
@@ -1041,7 +1041,7 @@
 .end method
 
 .method public isOffline()Z
-    .registers 2
+    .locals 1
 
     .line 155
     iget-boolean v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->offline:Z
@@ -1050,33 +1050,33 @@
 .end method
 
 .method public requestTile(IIIZLjava/lang/Runnable;)V
-    .registers 18
+    .locals 12
 
     .line 86
     move-object v9, p0
 
     iget-boolean v0, v9, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->online:Z
 
-    if-eqz v0, :cond_98
+    if-eqz v0, :cond_6
 
     iget-boolean v0, v9, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->offline:Z
 
-    if-eqz v0, :cond_b
+    if-eqz v0, :cond_0
 
-    goto/16 :goto_98
+    goto/16 :goto_2
 
     .line 89
-    :cond_b
-    if-eqz p4, :cond_10
+    :cond_0
+    if-eqz p4, :cond_1
 
     const-string v0, "d"
 
-    goto :goto_12
+    goto :goto_0
 
-    :cond_10
+    :cond_1
     const-string v0, "l"
 
-    :goto_12
+    :goto_0
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1131,25 +1131,25 @@
     monitor-enter v10
 
     .line 91
-    :try_start_43
+    :try_start_0
     iget-object v1, v9, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failed:Ljava/util/Set;
 
     invoke-interface {v1, v0}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 
     move-result v1
 
-    if-nez v1, :cond_93
+    if-nez v1, :cond_5
 
     invoke-direct {p0, v0}, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->queueContains(Ljava/lang/String;)Z
 
     move-result v1
 
-    if-eqz v1, :cond_52
+    if-eqz v1, :cond_2
 
-    goto :goto_93
+    goto :goto_1
 
     .line 94
-    :cond_52
+    :cond_2
     new-instance v11, Lcom/jichi/ob/heatmap/HeatmapTileLoader$1;
 
     move-object v1, v11
@@ -1191,16 +1191,16 @@
     .line 112
     iget-object v0, v9, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->worker:Ljava/lang/Thread;
 
-    if-eqz v0, :cond_7b
+    if-eqz v0, :cond_3
 
     invoke-virtual {v0}, Ljava/lang/Thread;->isAlive()Z
 
     move-result v0
 
-    if-nez v0, :cond_91
+    if-nez v0, :cond_4
 
     .line 113
-    :cond_7b
+    :cond_3
     new-instance v0, Ljava/lang/Thread;
 
     new-instance v2, Lcom/jichi/ob/heatmap/HeatmapTileLoader$2;
@@ -1222,43 +1222,43 @@
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
     .line 135
-    :cond_91
+    :cond_4
     monitor-exit v10
 
     .line 136
     return-void
 
     .line 92
-    :cond_93
-    :goto_93
+    :cond_5
+    :goto_1
     monitor-exit v10
 
     return-void
 
     .line 135
-    :catchall_95
+    :catchall_0
     move-exception v0
 
     monitor-exit v10
-    :try_end_97
-    .catchall {:try_start_43 .. :try_end_97} :catchall_95
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw v0
 
     .line 87
-    :cond_98
-    :goto_98
+    :cond_6
+    :goto_2
     return-void
 .end method
 
 .method public resetTiles()V
-    .registers 2
+    .locals 1
 
     .line 171
     monitor-enter p0
 
     .line 172
-    :try_start_1
+    :try_start_0
     iget-object v0, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failed:Ljava/util/Set;
 
     invoke-interface {v0}, Ljava/util/Set;->clear()V
@@ -1289,34 +1289,34 @@
     return-void
 
     .line 178
-    :catchall_16
+    :catchall_0
     move-exception v0
 
     monitor-exit p0
-    :try_end_18
-    .catchall {:try_start_1 .. :try_end_18} :catchall_16
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw v0
 .end method
 
 .method public setOnlineEnabled(Z)V
-    .registers 2
+    .locals 0
 
     .line 139
     iput-boolean p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->online:Z
 
     .line 140
-    if-nez p1, :cond_5
+    if-nez p1, :cond_0
 
     .line 141
     return-void
 
     .line 143
-    :cond_5
+    :cond_0
     monitor-enter p0
 
     .line 144
-    :try_start_6
+    :try_start_0
     iget-object p1, p0, Lcom/jichi/ob/heatmap/HeatmapTileLoader;->failed:Ljava/util/Set;
 
     invoke-interface {p1}, Ljava/util/Set;->clear()V
@@ -1336,12 +1336,12 @@
     return-void
 
     .line 147
-    :catchall_12
+    :catchall_0
     move-exception p1
 
     monitor-exit p0
-    :try_end_14
-    .catchall {:try_start_6 .. :try_end_14} :catchall_12
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     throw p1
 .end method

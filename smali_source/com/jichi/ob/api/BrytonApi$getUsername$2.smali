@@ -172,11 +172,10 @@
 .method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
     .locals 13
 
-
-    # v9.5.4: 新站无 /api/users/me（Meteor/DDP），有 token 即视为已登录
     const-string v0, "bryton"
 
     return-object v0
+
     invoke-static {}, Lkotlin/coroutines/intrinsics/IntrinsicsKt;->getCOROUTINE_SUSPENDED()Ljava/lang/Object;
 
     .line 44

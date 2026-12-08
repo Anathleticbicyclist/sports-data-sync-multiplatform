@@ -18695,6 +18695,10 @@
 
     move-result-object v0
 
+    invoke-static {v0}, Lcom/jichi/ob/merge/StickerPatch;->patch(Lcom/jichi/ob/merge/StickerCore$TrackStats;)Lcom/jichi/ob/merge/StickerCore$TrackStats;
+
+    move-result-object v0
+
     return-object v0
 .end method
 
