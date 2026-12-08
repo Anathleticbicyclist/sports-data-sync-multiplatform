@@ -32,11 +32,19 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Language | Kotlin |
 | Stable edition download | [Download the stable edition](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase) (for daily use, the stable edition is recommended — it is more stable) |
 | Dev edition download | [v9.6.9 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.6.9/jichi-ob-dev-9.6.9.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
+| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.1/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.0 unsigned IPA; side-load after self-signing — see notes below) |
 | Source layout | `smali_source` (the smali tree actually used to build v9.6.9) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
 | User manual | [v9.5.5 Complete User Manual (PDF, 81 pages)](docs/manual-v9.5.5.pdf) |
 | Contact us | [Join the Outbase club](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f) (report issues, test new features, and chat with the maintainer) |
 
 > If you cannot download the app from GitHub, follow 多吃两口 on Douyin and get it from the Douyin group on the homepage.
+
+### 🍎 iOS edition (unsigned IPA)
+
+- Version: iOS 9.8.0, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
+- Fixes in this build: failed Magene → Outbase upload, missing iGPSPORT login token, and Wahoo login failure.
+- Installation: the IPA is unsigned. Side-load it with AltStore or Sideloadly after self-signing; a free Apple ID certificate expires after 7 days and must be re-signed.
+- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.1/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.7.1 Release assets.
 
 ---
 
