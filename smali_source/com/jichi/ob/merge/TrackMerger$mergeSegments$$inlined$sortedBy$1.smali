@@ -132,7 +132,7 @@
 
     move-result p1
 
-    # 次级键：首点时间相同时按段名做稳定排序
+    # 次级键：首点时间相同时按段名稳定排序（compareValues 语义：null 最小、双 null 返回 0、双非空真比较；2026-12-09 修正标签配对）
     if-nez p1, :cond_2
 
     invoke-virtual {v4}, Lcom/jichi/ob/merge/TrackMerger$Segment;->getName()Ljava/lang/String;
@@ -145,7 +145,16 @@
 
     if-nez p1, :cond_a
 
-    if-nez p2, :cond_b
+    # name1 == null
+    if-eqz p2, :cond_c
+
+    const/4 p1, -0x1
+
+    goto :goto_1
+
+    :cond_a
+    # name1 != null
+    if-eqz p2, :cond_b
 
     invoke-virtual {p1, p2}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
 
@@ -153,19 +162,14 @@
 
     goto :goto_1
 
-    :cond_a
-    if-nez p2, :cond_c
-
-    const/4 p1, -0x1
-
-    goto :goto_1
-
     :cond_c
+    # 双 null
     const/4 p1, 0x0
 
     goto :goto_1
 
     :cond_b
+    # name1 != null, name2 == null
     const/4 p1, 0x1
 
     :goto_1

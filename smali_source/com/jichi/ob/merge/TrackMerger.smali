@@ -593,7 +593,8 @@
 
     const/4 v3, 0x2
 
-    if-ge v4, v3, :cond_0
+    # 方向修正：size < 2（空段/单点段）跳过不收，size >= 2 才收进结果（2026-12-09 修正 if-ge→if-lt）
+    if-lt v4, v3, :cond_0
 
     .line 292
     invoke-interface {v1, v2}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
