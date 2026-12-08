@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    permissions:
+      contents: write
     # iOS 工程在仓库的 ios/ 子目录里（安卓代码在仓库根目录，两边互不干扰），
     # run 步骤都在 ios/ 里跑；upload-artifact 的 path 是相对仓库根目录写的。
     defaults:
@@ -95,3 +97,14 @@ jobs:
         with:
           name: SportsDataSyncIOS-unsigned-ipa
           path: ios/build/*.ipa
+
+      - name: 挂到 v9.7.1 Release
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v9.7.1
+          files: ios/build/*.ipa
+          append_body: true
+          body: |
+            ## iOS 版 9.8.0（未签名 IPA）
+            界面对标安卓四页（登录/设置/同步/关于），全屏显示。修复迈金传 Outbase 失败、iGPSPORT 登录取不到 token、Wahoo 登录失败。未签名，需 AltStore/Sideloadly 自签安装，免费 Apple ID 证书 7 天过期。
