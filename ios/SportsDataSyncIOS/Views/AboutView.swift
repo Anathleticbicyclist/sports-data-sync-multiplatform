@@ -28,7 +28,6 @@ struct AboutView: View {
     @State private var navigateToHeatmap = false
     @State private var navigateToBikeComputer = false
     @State private var showChangelog = false
-    @State private var showCredentials = false
     @State private var showDisclaimer = false
 
     private static let projectURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform")!
@@ -59,7 +58,6 @@ struct AboutView: View {
         .navigationDestination(isPresented: $navigateToHeatmap) { HeatmapView() }
         .navigationDestination(isPresented: $navigateToBikeComputer) { BikeComputerView() }
         .sheet(isPresented: $showChangelog) { ChangelogSheet() }
-        .sheet(isPresented: $showCredentials) { CredentialsSheet() }
         .alert("声明", isPresented: $showDisclaimer) {
             Button("知道了", role: .cancel) {}
         } message: {
@@ -341,26 +339,6 @@ struct AboutView: View {
         .font(.system(size: 14))
     }
 
-    // MARK: 凭证
-    private var credentialsCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text("开发者凭证（自己填）")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Color.textPrimary)
-            Button("Wahoo / Strava / 佳明 / 松拓 / 百锐腾 / 体验码盐值") {
-                showCredentials = true
-            }
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(Color.brandBlue)
-            .multilineTextAlignment(.leading)
-            Text("凭证本来就不在仓库里，空着也能用其他平台。填了只存在本机钥匙串里，不上传、不进仓库。")
-                .font(.system(size: 13))
-                .foregroundStyle(Color.textSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .androidCard()
-    }
-
     // MARK: 鸣谢
     private var thanksCard: some View {
         VStack(spacing: 7) {
@@ -461,117 +439,6 @@ Text("• Strava、Wahoo、MyWhoosh、Zwift、松拓、百锐腾、CyCity 平台
 .toolbar {
 ToolbarItem(placement: .cancellationAction) {
 Button("关闭") { dismiss()}
-}
-}
-}
-}
-}
-
-// MARK: - 开发者凭证（空占位，用户自己填；骨架组 AppConfig 单例，存钥匙串）
-
-private struct CredentialsSheet: View {
-@ObservedObject private var config = AppConfig.shared
-@Environment(\.dismiss) private var dismiss
-@State private var savedMessage: String?
-
-// 编辑用副本：输入框只改副本，点“保存”才写回 AppConfig、点“取消”直接丢弃。
-// 以前输入框双向绑定 AppConfig，改了字段即使不点保存，内存里的值也被改掉，
-// 重启前消费侧会用未保存的值。
-@State private var wahooClientId: String
-@State private var wahooClientSecret: String
-@State private var stravaClientId: String
-@State private var stravaClientSecret: String
-@State private var garminConsumerKey: String
-@State private var garminSecret: String
-@State private var suuntoClientId: String
-@State private var suuntoClientSecret: String
-@State private var suuntoSubscriptionKey: String
-@State private var brytonMobileApiKey: String
-@State private var trialLicenseSalt: String
-
-init() {
-let config = AppConfig.shared
-_wahooClientId = State(initialValue: config.wahooClientId)
-_wahooClientSecret = State(initialValue: config.wahooClientSecret)
-_stravaClientId = State(initialValue: config.stravaClientId)
-_stravaClientSecret = State(initialValue: config.stravaClientSecret)
-_garminConsumerKey = State(initialValue: config.garminConsumerKey)
-_garminSecret = State(initialValue: config.garminSecret)
-_suuntoClientId = State(initialValue: config.suuntoClientId)
-_suuntoClientSecret = State(initialValue: config.suuntoClientSecret)
-_suuntoSubscriptionKey = State(initialValue: config.suuntoSubscriptionKey)
-_brytonMobileApiKey = State(initialValue: config.brytonMobileApiKey)
-_trialLicenseSalt = State(initialValue: config.trialLicenseSalt)
-}
-
-var body: some View {
-NavigationStack {
-Form {
-Section("Wahoo") {
-TextField("Client ID（可空）", text: $wahooClientId)
-.textInputAutocapitalization(.never)
-.autocorrectionDisabled()
-SecureField("Client Secret（可空）", text: $wahooClientSecret)
-}
-Section("Strava") {
-TextField("Client ID（可空）", text: $stravaClientId)
-.textInputAutocapitalization(.never)
-.autocorrectionDisabled()
-SecureField("Client Secret（可空）", text: $stravaClientSecret)
-}
-Section("佳明（OAuth1 开发者凭证）") {
-TextField("Consumer Key（可空）", text: $garminConsumerKey)
-.textInputAutocapitalization(.never)
-.autocorrectionDisabled()
-SecureField("Consumer Secret（可空）", text: $garminSecret)
-}
-Section("松拓 Suunto（Cloud API）") {
-TextField("Client ID（可空）", text: $suuntoClientId)
-.textInputAutocapitalization(.never)
-.autocorrectionDisabled()
-SecureField("Client Secret（可空）", text: $suuntoClientSecret)
-SecureField("Subscription Key（可空）", text: $suuntoSubscriptionKey)
-}
-Section("百锐腾") {
-SecureField("Mobile API Key（可空）", text: $brytonMobileApiKey)
-}
-Section("体验码门禁盐值") {
-SecureField("盐值（默认占位符，填入真实盐值后才能发码）", text: $trialLicenseSalt)
-Text(trialLicenseSalt == "GATE_SALT_PLACEHOLDER" || trialLicenseSalt.isEmpty
-? "当前是占位符：体验码校验不会通过，需填入真实盐值。"
-: "已填写真实盐值。")
-.font(.caption).foregroundStyle(.secondary)
-}
-if let savedMessage {
-Section { Text(savedMessage).font(.caption).foregroundStyle(.secondary)}
-}
-Section {
-Text("不填也能用：没配 Wahoo 凭证时 Wahoo 登录不可用，其余平台不受影响，App 照常用。凭证只存本机钥匙串，不进仓库、不上传。")
-.font(.caption2).foregroundStyle(.tertiary)
-}
-}
-.navigationTitle("开发者凭证")
-.navigationBarTitleDisplayMode(.inline)
-.toolbar {
-ToolbarItem(placement: .cancellationAction) {
-Button("取消") { dismiss()}
-}
-ToolbarItem(placement: .confirmationAction) {
-Button("保存") {
-config.wahooClientId = wahooClientId
-config.wahooClientSecret = wahooClientSecret
-config.stravaClientId = stravaClientId
-config.stravaClientSecret = stravaClientSecret
-config.garminConsumerKey = garminConsumerKey
-config.garminSecret = garminSecret
-config.suuntoClientId = suuntoClientId
-config.suuntoClientSecret = suuntoClientSecret
-config.suuntoSubscriptionKey = suuntoSubscriptionKey
-config.brytonMobileApiKey = brytonMobileApiKey
-config.trialLicenseSalt = trialLicenseSalt
-config.save()
-savedMessage = "已保存到本机钥匙串。"
-}
 }
 }
 }
