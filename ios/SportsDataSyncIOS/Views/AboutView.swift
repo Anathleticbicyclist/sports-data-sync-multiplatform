@@ -50,7 +50,7 @@ struct AboutView: View {
                 donationCard
             }
             .padding(.horizontal, 14)
-            .padding(.bottom, 20)
+            .padding(.bottom, 110)
         }
         .background(Color.appBackground)
         .navigationBarHidden(true)

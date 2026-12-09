@@ -216,7 +216,10 @@ public final class AppConfig: ObservableObject {
     /// “已清空”标记（见 clearedMarkerKey），有标记时返回空，不再回落内置值——
     /// 否则 Wahoo 栏清空保存后，下次启动又会被 CI 包的内置值顶回来，等于清不掉。
     private func storedOrBuiltin(key: String, builtin: String) -> String {
-        if KeychainStore.get(Self.clearedMarkerKey(for: key)) != nil {
+        // 旧包里保存过空字段留下的“已清空”标记，不能把新包 CI 注入的内置凭证顶掉，
+        // 否则 Wahoo 等平台会误报凭证未填。内置值非占位时以内置值为准。
+        if KeychainStore.get(Self.clearedMarkerKey(for: key)) != nil,
+           builtin.isEmpty || builtin == "GATE_SALT_PLACEHOLDER" {
             return ""
         }
         if let stored = KeychainStore.get(key), !stored.isEmpty {

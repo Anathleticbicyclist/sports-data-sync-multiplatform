@@ -318,7 +318,7 @@ struct LoginView: View {
             }
             .padding(.horizontal, 14)
             .padding(.top, 12)
-            .padding(.bottom, 20)
+            .padding(.bottom, 110)
         }
         .background(Color.appBackground)
         .navigationBarHidden(true)
@@ -832,9 +832,18 @@ private struct WebLoginWebView: UIViewRepresentable {
                 let cookieString = cookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
                 return "\(token);\(regionId);\(cookieString)"
             case .outbase:
-                if let sessionId = await extractSessionId(from: webView) { return sessionId }
+                // 登录页打开时就可能有匿名 Sessionid，未校验就保存会误报已登录、
+                // 上传时才报 Please log in。必须经服务端校验有效才算登上。
+                var candidates: [String] = []
+                if let sessionId = await extractSessionId(from: webView) { candidates.append(sessionId) }
                 let cookies = await cookies(suffix: "outbase.cn", from: webView)
-                return cookies.first(where: { $0.name.lowercased() == "sessionid" })?.value
+                for cookie in cookies where cookie.name.lowercased() == "sessionid" {
+                    if !candidates.contains(cookie.value) { candidates.append(cookie.value) }
+                }
+                for candidate in candidates where await OutbaseAPI().validateSession(candidate) == true {
+                    return candidate
+                }
+                return nil
             case .bryton:
                 return await brytonCredential(from: webView)
             default:

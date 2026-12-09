@@ -48,7 +48,16 @@ struct OutbaseAPI: PlatformAPI {
     /// 如需实测校验会话，另调 warmUp(_:)；安卓曾先试 user/info 拿昵称再回退 warmUp，
     /// 网络异常时保守判定有效，避免误清凭证。
     func isLoggedIn() async -> Bool {
-        LoginStore.isLoggedIn(.outbase)
+        guard let sessionId = LoginStore.token(for: .outbase), !sessionId.isEmpty else { return false }
+        // 只看本地有没有 Sessionid 会把匿名/过期会话误报已登录，上传才报 Please log in。
+        // 网络异常时保守判定有效，避免误清凭证。
+        switch await validateSession(sessionId) {
+        case .some(true): return true
+        case .some(false):
+            LoginStore.clearToken(for: .outbase)
+            return false
+        case .none: return true
+        }
     }
 
     /// 退出登录：清掉钥匙串里的 Sessionid。
@@ -56,6 +65,11 @@ struct OutbaseAPI: PlatformAPI {
 
     /// 会话校验：POST upload/list {"index":0,"count":20}，ec==0 即有效。
     func warmUp(_ sessionId: String) async -> Bool {
+        await validateSession(sessionId) ?? false
+    }
+
+    /// 会话校验：true 有效，false 服务端明确拒绝，nil 网络/解析异常无法判定。
+    func validateSession(_ sessionId: String) async -> Bool? {
         do {
             var request = URLRequest(url: URL(string: Self.uploadListURL)!)
             request.httpMethod = "POST"
@@ -68,12 +82,13 @@ struct OutbaseAPI: PlatformAPI {
             request.setValue("https://outbase.cn/", forHTTPHeaderField: "Referer")
             request.httpBody = try JSONSerialization.data(withJSONObject: ["index": 0, "count": 20])
             let (data, _) = try await HTTPClient.shared.requestRaw(request)
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                return false
+            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let ec = json["ec"] as? Int else {
+                return nil
             }
-            return (json["ec"] as? Int) == 0
+            return ec == 0
         } catch {
-            return false
+            return nil
         }
     }
 
@@ -98,6 +113,10 @@ struct OutbaseAPI: PlatformAPI {
     func uploadActivity(data: Data, fileName: String, activity: ActivityRecord) async throws {
         guard let sessionId = LoginStore.token(for: .outbase), !sessionId.isEmpty else {
             throw PlatformError.notLoggedIn
+        }
+        if await validateSession(sessionId) == false {
+            LoginStore.clearToken(for: .outbase)
+            throw PlatformError.authFailed("Outbase 登录态已失效，请到登录页重新登录 Outbase 后再同步")
         }
         let fitGuid = UUID().uuidString
         let date = dateTag()

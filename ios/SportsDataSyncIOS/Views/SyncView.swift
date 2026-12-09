@@ -92,7 +92,7 @@ struct SettingsView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.bottom, 20)
+            .padding(.bottom, 110)
         }
         .background(Color.appBackground)
         .navigationBarHidden(true)
@@ -435,7 +435,7 @@ struct SyncView: View {
                 logSection
             }
             .padding(.horizontal, 14)
-            .padding(.bottom, 20)
+            .padding(.bottom, 110)
         }
         .background(Color.appBackground)
         .navigationBarHidden(true)
