@@ -111,7 +111,7 @@ private struct WahooHTMLForm {
 }
 
 private func wahooAttr(_ tag: String, _ attr: String) -> String? {
-    let pattern = "\(attr)\\s*=\\s*\"([^\"]*)\"|\(attr)\\s*=\\s*'([^']*)'"
+    let pattern = "[\\s<]\(attr)\\s*=\\s*\"([^\"]*)\"|[\\s<]\(attr)\\s*=\\s*'([^']*)'"
     guard let re = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
           let m = re.firstMatch(in: tag, range: NSRange(tag.startIndex..., in: tag)) else { return nil }
     for i in 1..<m.numberOfRanges {
@@ -133,15 +133,16 @@ private func wahooParseForms(_ html: String) -> [WahooHTMLForm] {
               let bodyRange = Range(formMatch.range(at: 1), in: html) else { continue }
         let formTag = String(html[formRange])
         let formBody = String(html[bodyRange])
-        let action = wahooAttr(formTag, "action") ?? ""
+        let action = wahooDecodeHtmlEntities(wahooAttr(formTag, "action") ?? "")
         var inputs: [(name: String, value: String, type: String)] = []
         if let inputRe = try? NSRegularExpression(pattern: "<input\\b[^>]*>", options: .caseInsensitive) {
             for inputMatch in inputRe.matches(in: formBody, range: NSRange(formBody.startIndex..., in: formBody)) {
                 guard let r = Range(inputMatch.range, in: formBody) else { continue }
                 let tag = String(formBody[r])
-                guard let name = wahooAttr(tag, "name"), !name.isEmpty else { continue }
-                let value = wahooAttr(tag, "value") ?? ""
-                let type = (wahooAttr(tag, "type") ?? "").lowercased()
+                guard let rawName = wahooAttr(tag, "name"), !rawName.isEmpty else { continue }
+                let name = wahooDecodeHtmlEntities(rawName)
+                let value = wahooDecodeHtmlEntities(wahooAttr(tag, "value") ?? "")
+                let type = wahooDecodeHtmlEntities(wahooAttr(tag, "type") ?? "").lowercased()
                 inputs.append((name: name, value: value, type: type))
             }
         }
@@ -206,7 +207,9 @@ private final class WahooEngine {
     /// 每次登录用一套新的内存 Cookie，授权跳转与后续 POST 共用；
     /// 对齐安卓每次 login 清空 CookieJar，避免旧 SAML 会话污染重试。
     private func makeLoginSessions() -> (redirect: URLSession, noRedirect: URLSession) {
+        let sharedCookies = HTTPCookieStorage()
         let redirectConfig = URLSessionConfiguration.ephemeral
+        redirectConfig.httpCookieStorage = sharedCookies
         redirectConfig.timeoutIntervalForRequest = 30
         redirectConfig.timeoutIntervalForResource = 30
         redirectConfig.httpShouldSetCookies = true
@@ -215,7 +218,7 @@ private final class WahooEngine {
         let noRedirectConfig = URLSessionConfiguration.ephemeral
         noRedirectConfig.timeoutIntervalForRequest = 30
         noRedirectConfig.timeoutIntervalForResource = 30
-        noRedirectConfig.httpCookieStorage = redirectConfig.httpCookieStorage
+        noRedirectConfig.httpCookieStorage = sharedCookies
         noRedirectConfig.httpShouldSetCookies = true
         noRedirectConfig.httpCookieAcceptPolicy = .always
 
@@ -577,8 +580,9 @@ private final class WahooEngine {
             lastLoginError = "授权确认返回 HTTP \(finalResp.resp.statusCode)，未返回授权码"
             return nil
         }
-        guard let code = finalLocation.components(separatedBy: "code=").last?.components(separatedBy: "&").first,
-              !code.isEmpty else { return nil }
+        guard let rawCode = finalLocation.components(separatedBy: "code=").last?.components(separatedBy: "&").first,
+              !rawCode.isEmpty else { return nil }
+        let code = rawCode.removingPercentEncoding ?? rawCode
 
         // Step 10：换取 access_token（带 PKCE code_verifier）
         guard let pair = await exchangeToken(code: code, clientId: clientId, clientSecret: clientSecret, codeVerifier: verifier) else {

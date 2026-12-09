@@ -222,6 +222,8 @@ public final class AppConfig: ObservableObject {
            builtin.isEmpty || builtin == "GATE_SALT_PLACEHOLDER" {
             return ""
         }
+        // 内置凭证非空时以内置为准：旧包在凭证页存过的值不能顶掉 CI 注入的新凭证。
+        if !builtin.isEmpty && builtin != "GATE_SALT_PLACEHOLDER" { return builtin }
         if let stored = KeychainStore.get(key), !stored.isEmpty {
             return stored
         }
