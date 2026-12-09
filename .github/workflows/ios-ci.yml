@@ -33,6 +33,8 @@ jobs:
           SUUNTO_SUBSCRIPTION_KEY: ${{ secrets.SUUNTO_SUBSCRIPTION_KEY }}
           BRYTON_MOBILE_API_KEY: ${{ secrets.BRYTON_MOBILE_API_KEY }}
           TRIAL_LICENSE_SALT: ${{ secrets.TRIAL_LICENSE_SALT }}
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
         run: |
           # 用 Secrets 的值重写 Core/BuiltinSecrets.swift 再编译（只存在编译机上，
           # 不进仓库、不进日志；日志里只打印注入了哪几项的名字，不打印值）。
@@ -51,6 +53,8 @@ jobs:
               "suuntoSubscriptionKey": os.environ.get("SUUNTO_SUBSCRIPTION_KEY", ""),
               "brytonMobileApiKey": os.environ.get("BRYTON_MOBILE_API_KEY", ""),
               "trialLicenseSalt": os.environ.get("TRIAL_LICENSE_SALT", "GATE_SALT_PLACEHOLDER"),
+              "stravaClientId": os.environ.get("STRAVA_CLIENT_ID", ""),
+              "stravaClientSecret": os.environ.get("STRAVA_CLIENT_SECRET", ""),
           }
           lines = [
               "// 由 CI 从 GitHub Secrets 生成（仅编译机，不进仓库、不进日志）。",
@@ -99,11 +103,11 @@ jobs:
           path: ios/build/*.ipa
 
       - name: 挂到 v9.7.1 Release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v9.7.1
           files: ios/build/*.ipa
           append_body: true
           body: |
-            iOS 对标安卓补齐：自动同步开启加体验码门禁，新增崩溃日志。
+            iOS 9.8.0：Strava 凭证内置，关于页去掉开发者凭证入口。
