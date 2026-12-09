@@ -99,12 +99,11 @@ jobs:
           path: ios/build/*.ipa
 
       - name: 挂到 v9.7.1 Release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v9.7.1
           files: ios/build/*.ipa
           append_body: true
           body: |
-            ## iOS 版 9.8.0（未签名 IPA）
-            界面对标安卓四页（登录/设置/同步/关于），全屏显示。修复迈金传 Outbase 失败、iGPSPORT 登录取不到 token、Wahoo 登录失败。未签名，需 AltStore/Sideloadly 自签安装，免费 Apple ID 证书 7 天过期。
+            iOS 9.8.0 修复版：立即同步按钮不再被底部导航遮挡；Outbase 登录态经服务端校验，过期会提示重新登录；修复 Wahoo 登录凭证被旧设置顶掉的问题。
