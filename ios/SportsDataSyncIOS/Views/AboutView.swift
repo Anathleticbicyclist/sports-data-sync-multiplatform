@@ -17,6 +17,7 @@
 // 是已知情况（安卓 v9.6.9 同样如此），其余平台不受影响。
 
 import SwiftUI
+import UIKit
 
 struct AboutView: View {
     @EnvironmentObject private var engine: SyncEngine
@@ -45,6 +46,7 @@ struct AboutView: View {
                 updateCard
                 linksCard
                 licenseCard
+                trialEmailCard
                 credentialsCard
                 thanksCard
                 donationCard
@@ -279,6 +281,54 @@ struct AboutView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .androidCard()
+    }
+
+    // MARK: 邮件申请临时体验码（与安卓同位置、同文案、同按钮、同预填）
+    private var trialEmailCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("✉️ 邮件申请临时体验码")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+            Text("还没有体验码？请将本机设备码、昵称、抖音号和一句话申请发送至：")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.textPrimary)
+            Text("muse-am4w@muse.ai")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Color.brandBlue)
+            Text("每周三 17:00 集中处理发放，仅发放临时体验码，请勿重复发送。")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.textPrimary)
+            HStack(spacing: 12) {
+                Button("复制邮箱") {
+                    UIPasteboard.general.string = "muse-am4w@muse.ai"
+                }
+                Button("打开邮件申请") {
+                    openTrialEmail()
+                }
+            }
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(Color.brandBlue)
+            Text("Bug 反馈也可发送至此邮箱，邮件主题请写明。")
+                .font(.system(size: 13))
+                .foregroundStyle(Color.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .androidCard()
+    }
+
+    private func openTrialEmail() {
+        let subject = "临时体验码申请"
+        let body = "设备码：\(license.deviceId)\n昵称：\n抖音号：\n一句话申请："
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = "muse-am4w@muse.ai"
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: subject),
+            URLQueryItem(name: "body", value: body),
+        ]
+        if let url = components.url {
+            UIApplication.shared.open(url)
+        }
     }
 
     private func infoRow(title: String, value: String) -> some View {
