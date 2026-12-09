@@ -99,11 +99,11 @@ jobs:
           path: ios/build/*.ipa
 
       - name: 挂到 v9.7.1 Release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v9.7.1
           files: ios/build/*.ipa
           append_body: true
           body: |
-            同步数量上限 1000、跳过条数上限 10000。体验码邮件申请与安卓拉齐。
+            iOS 对标安卓补齐：自动同步开启加体验码门禁，新增崩溃日志。
