@@ -195,7 +195,7 @@ struct SettingsView: View {
                     .font(.system(size: 15))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Toggle("", isOn: $autoSync)
+                Toggle("", isOn: Binding(get: { autoSync }, set: { value in if value { license.checkTrialAndRun { autoSync = true } } else { autoSync = false } }))
                     .labelsHidden()
                     .tint(.brandBlue)
             }
@@ -496,7 +496,7 @@ struct SyncView: View {
             Button {
                 license.checkTrialAndRun { showNewTask = true }
             } label: {
-                Text("+  新建任务（多来源 × 多目标）")
+                Text("+  新建任务（单来源 × 多目标）")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.brandBlue)
                     .frame(maxWidth: .infinity)
@@ -561,6 +561,17 @@ struct SyncView: View {
                 Toggle("", isOn: Binding(
                     get: { BackgroundSync.shared.isEnabled },
                     set: { value in
+                        if value {
+                            license.checkTrialAndRun {
+                                BackgroundSync.shared.isEnabled = true
+                                BackgroundSync.shared.autoTaskIds = engine.tasks
+                                    .filter { engine.isAutoSync($0) }
+                                    .map { $0.id.uuidString }
+                                BackgroundSync.shared.scheduleRefresh()
+                                BackgroundSync.shared.scheduleProcessing()
+                            }
+                            return
+                        }
                         BackgroundSync.shared.isEnabled = value
                         if value {
                             BackgroundSync.shared.autoTaskIds = engine.tasks
@@ -916,6 +927,7 @@ private struct TaskFormSheet: View {
     let onSave: (SyncTask, TaskOptions) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var license: TrialLicense
     @State private var name = ""
     @State private var source: DataSource?
     @State private var targets: Set<String> = []
@@ -986,7 +998,7 @@ private struct TaskFormSheet: View {
                     Toggle("迈金坐标转换（GCJ-02 → WGS-84）", isOn: $coordinateConvert)
                     Toggle("咕咚坐标转换（GCJ-02 → WGS-84）", isOn: $codoonCoordinateConvert)
                     Toggle("Zepp 坐标转换（GCJ-02 → WGS-84）", isOn: $zeppCoordinateConvert)
-                    Toggle("自动同步（后台，iOS 系统调度，不保证准时）", isOn: $autoSync)
+                    Toggle("自动同步（后台，iOS 系统调度，不保证准时）", isOn: Binding(get: { autoSync }, set: { value in if value { license.checkTrialAndRun { autoSync = true } } else { autoSync = false } }))
                 }
             }
             .navigationTitle(title)

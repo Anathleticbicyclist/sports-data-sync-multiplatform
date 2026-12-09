@@ -22,6 +22,13 @@ struct SportsDataSyncIOSApp: App {
     private let backgroundEngine = SyncEngine()
 
     init() {
+        // 崩溃日志（对标安卓）：未捕获异常写到 Documents/crash.log，排障可导出。
+        NSSetUncaughtExceptionHandler { exception in
+            let text = "\(Date()) \(exception.name.rawValue) \(exception.reason ?? "")\n\(exception.callStackSymbols.joined(separator: "\n"))\n"
+            if let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                try? text.write(to: dir.appendingPathComponent("crash.log"), atomically: true, encoding: .utf8)
+            }
+        }
         // 启动时登记一次后台自动同步；排期本身只在总开关打开且当前已有
         // 自动任务时才排（registerAll 内部按 TaskStore 动态判断）。
         BackgroundSync.shared.registerAll(engine: backgroundEngine)
