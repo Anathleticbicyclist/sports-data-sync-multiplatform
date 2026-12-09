@@ -149,8 +149,8 @@ struct SettingsView: View {
                     .foregroundStyle(Color.textSecondary)
             }
 
-            sliderRow(icon: "📊", title: "同步数量", value: $count, range: 1...50)
-            sliderRow(icon: "⏭", title: "跳过条数", value: $skip, range: 0...50)
+            sliderRow(icon: "📊", title: "同步数量", value: $count, range: 1...1000)
+            sliderRow(icon: "⏭", title: "跳过条数", value: $skip, range: 0...10000)
 
             coordinateRow(
                 title: "迈金 fit_content GCJ-02→WGS-84",
@@ -980,8 +980,8 @@ private struct TaskFormSheet: View {
                     }
                 }
                 Section("数量") {
-                    Stepper("同步数量：\(count) 条（1–50）", value: $count, in: 1...50)
-                    Stepper("跳过条数：\(skip) 条", value: $skip, in: 0...50)
+                    Stepper("同步数量：\(count) 条（1–1000）", value: $count, in: 1...1000)
+                    Stepper("跳过条数：\(skip) 条（0–10000）", value: $skip, in: 0...10000)
                     Toggle("增量同步（自动跳过已同步过的活动）", isOn: $incremental)
                     Toggle("迈金坐标转换（GCJ-02 → WGS-84）", isOn: $coordinateConvert)
                     Toggle("咕咚坐标转换（GCJ-02 → WGS-84）", isOn: $codoonCoordinateConvert)
