@@ -103,11 +103,11 @@ jobs:
           path: ios/build/*.ipa
 
       - name: 挂到 v9.7.1 Release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v9.7.1
           files: ios/build/*.ipa
           append_body: true
           body: |
-            iOS 9.8.0：Strava 凭证内置，关于页去掉开发者凭证入口。
+            iOS 9.8.0：Wahoo 登录修复（内置凭证优先、表单解码、Cookie 共享）。
