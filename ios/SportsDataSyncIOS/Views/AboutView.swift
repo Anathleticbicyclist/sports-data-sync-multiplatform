@@ -47,7 +47,6 @@ struct AboutView: View {
                 linksCard
                 licenseCard
                 trialEmailCard
-                credentialsCard
                 thanksCard
                 donationCard
             }

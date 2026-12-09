@@ -17,6 +17,9 @@ enum BuiltinSecrets {
     /// 佳明 OAuth1 开发者凭证（预留：佳明 OAuth1 链路待补实现，目前代码还不读这两个值）。
     static let garminConsumerKey = ""
     static let garminConsumerSecret = ""
+    /// Strava OAuth2 开发者凭证（与安卓一样内置，CI 注入）。
+    static let stravaClientId = ""
+    static let stravaClientSecret = ""
     /// 松拓 Suunto Cloud API 三件套。
     static let suuntoClientId = ""
     static let suuntoClientSecret = ""

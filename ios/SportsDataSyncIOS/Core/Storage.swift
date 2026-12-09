@@ -206,8 +206,8 @@ public final class AppConfig: ObservableObject {
         suuntoClientSecret = storedOrBuiltin(key: "config_suuntoClientSecret", builtin: BuiltinSecrets.suuntoClientSecret)
         suuntoSubscriptionKey = storedOrBuiltin(key: "config_suuntoSubscriptionKey", builtin: BuiltinSecrets.suuntoSubscriptionKey)
         brytonMobileApiKey = storedOrBuiltin(key: "config_brytonMobileApiKey", builtin: BuiltinSecrets.brytonMobileApiKey)
-        stravaClientId = KeychainStore.get("config_stravaClientId") ?? ""
-        stravaClientSecret = KeychainStore.get("config_stravaClientSecret") ?? ""
+        stravaClientId = storedOrBuiltin(key: "config_stravaClientId", builtin: BuiltinSecrets.stravaClientId)
+        stravaClientSecret = storedOrBuiltin(key: "config_stravaClientSecret", builtin: BuiltinSecrets.stravaClientSecret)
         trialLicenseSalt = storedOrBuiltin(key: "config_trialLicenseSalt", builtin: BuiltinSecrets.trialLicenseSalt)
     }
 
