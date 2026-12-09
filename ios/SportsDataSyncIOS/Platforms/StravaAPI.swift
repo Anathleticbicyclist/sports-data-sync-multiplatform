@@ -68,6 +68,8 @@ private final class StravaEngine {
     static let tokenURL = "https://www.strava.com/oauth/token"
     static let uploadURL = "https://www.strava.com/api/v3/uploads"
     static let redirectURI = "jichiob://strava"
+    static let loginURL = "https://www.strava.com/login"
+    static let webUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
     static let scope = "activity:read_all,activity:write"
     static let ua = "OBA-Sync/8.2.9"
 
@@ -173,9 +175,85 @@ private final class StravaEngine {
         }
     }
 
+    /// 网页登录 Cookie（LoginStore 里以 cookie: 前缀存，与 OAuth token JSON 区分）。
+    func webCookie() -> String? {
+        guard let stored = LoginStore.token(for: .strava), stored.hasPrefix("cookie:") else { return nil }
+        let c = String(stored.dropFirst(7)); return c.isEmpty ? nil : c
+    }
+    func validateWebSession(_ cookie: String) async -> Bool {
+        guard let url = URL(string: "https://www.strava.com/upload/select") else { return false }
+        var req = URLRequest(url: url); req.timeoutInterval = 30
+        req.setValue(cookie, forHTTPHeaderField: "Cookie"); req.setValue(Self.webUA, forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await HTTPClient.shared.requestRaw(req) else { return false }
+        let html = String(data: data, encoding: .utf8) ?? ""
+        return resp.statusCode == 200 && html.contains("csrf-token")
+    }
+    /// 网页 Cookie 上传（安卓 StravaApi 同路）：取 csrf，POST /upload/files，轮询 progress。
+    func uploadViaWeb(data: Data, fileName: String, cookie: String) async throws {
+        guard let selectURL = URL(string: "https://www.strava.com/upload/select") else { throw PlatformError.network("Strava 地址无效") }
+        var req = URLRequest(url: selectURL); req.timeoutInterval = 30
+        req.setValue(cookie, forHTTPHeaderField: "Cookie"); req.setValue(Self.webUA, forHTTPHeaderField: "User-Agent")
+        let (htmlData, resp) = try await HTTPClient.shared.requestRaw(req)
+        let html = String(data: htmlData, encoding: .utf8) ?? ""
+        if resp.statusCode == 429 { throw PlatformError.network("Strava 请求过于频繁(429)，请稍后再试") }
+        guard resp.statusCode == 200 else { throw PlatformError.authFailed("Strava 登录已失效(HTTP \(resp.statusCode))，请重新登录") }
+        var csrf = ""
+        for pattern in ["<meta[^>]+name=\"csrf-token\"[^>]+content=\"([^\"]+)\"", "<meta[^>]+content=\"([^\"]+)\"[^>]+name=\"csrf-token\""] {
+            if let r = try? NSRegularExpression(pattern: pattern),
+               let m = r.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+               let range = Range(m.range(at: 1), in: html) { csrf = String(html[range]); break }
+        }
+        guard !csrf.isEmpty else { throw PlatformError.authFailed("Strava 页面未找到 csrf-token，请重新登录") }
+        let boundary = "----WawajiaoBoundary"
+        var body = Data()
+        func field(_ n: String, _ v: String) {
+            body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(n)\"\r\n\r\n\(v)\r\n".data(using: .utf8)!)
+        }
+        field("_method", "post"); field("authenticity_token", csrf)
+        body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"\(fileName)\"\r\nContent-Type: application/octet-stream\r\n\r\n".data(using: .utf8)!)
+        body.append(data); body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
+        guard let upURL = URL(string: "https://www.strava.com/upload/files") else { throw PlatformError.network("Strava 地址无效") }
+        var up = URLRequest(url: upURL); up.httpMethod = "POST"; up.timeoutInterval = 120; up.httpBody = body
+        up.setValue(cookie, forHTTPHeaderField: "Cookie"); up.setValue(Self.webUA, forHTTPHeaderField: "User-Agent")
+        up.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        up.setValue(csrf, forHTTPHeaderField: "X-CSRF-Token"); up.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
+        up.setValue("https://www.strava.com/upload/select", forHTTPHeaderField: "Referer")
+        up.setValue("https://www.strava.com", forHTTPHeaderField: "Origin")
+        let (respData, upResp) = try await HTTPClient.shared.requestRaw(up)
+        let text = String(data: respData, encoding: .utf8) ?? ""
+        if upResp.statusCode == 429 { throw PlatformError.network("Strava 上传被限流(429)，请稍后再试") }
+        guard (200...299).contains(upResp.statusCode) else {
+            throw PlatformError.network("Strava 上传失败(HTTP \(upResp.statusCode))：\(text.prefix(200))")
+        }
+        if text.lowercased().contains("duplicate") { return }
+        // 轮询处理进度（拿不到 id 就按已接收处理，与安卓一致的宽容口径）。
+        var uploadId = ""
+        if let r = try? NSRegularExpression(pattern: "\"id(_str)?\"\\s*:\\s*\"?(\\d+)"),
+           let m = r.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let range = Range(m.range(at: 2), in: text) { uploadId = String(text[range]) }
+        guard !uploadId.isEmpty else { return }
+        for _ in 0..<30 {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard let pURL = URL(string: "https://www.strava.com/upload/progress.json?ids[]=\(uploadId)") else { return }
+            var pr = URLRequest(url: pURL); pr.timeoutInterval = 30
+            pr.setValue(cookie, forHTTPHeaderField: "Cookie"); pr.setValue(Self.webUA, forHTTPHeaderField: "User-Agent")
+            pr.setValue("application/json", forHTTPHeaderField: "Accept")
+            pr.setValue("https://www.strava.com/upload/select", forHTTPHeaderField: "Referer")
+            guard let (pData, _) = try? await HTTPClient.shared.requestRaw(pr),
+                  let pText = String(data: pData, encoding: .utf8)?.lowercased() else { continue }
+            if pText.contains("duplicate") || pText.contains("\"complete\"") || pText.contains("\"completed\"") || pText.contains("\"done\"") { return }
+            if pText.contains("\"failed\"") || pText.contains("\"invalid\"") {
+                throw PlatformError.network("Strava 处理失败：\(pText.prefix(200))")
+            }
+        }
+    }
+
     /// 上传前确保 token 有效：已知过期就先刷新；上传返回 401 时刷新一次再重试。
     /// 刷新失败抛错，让用户重新走网页授权。
     func uploadFile(data: Data, fileName: String) async throws {
+        if let cookie = webCookie() {
+            try await uploadViaWeb(data: data, fileName: fileName, cookie: cookie); return
+        }
         guard var tokens = loadTokens(), !tokens.accessToken.isEmpty else {
             throw PlatformError.notLoggedIn
         }
@@ -248,6 +326,8 @@ private final class StravaEngine {
 /// Strava，仅上传目标。登录方式：OAuth2 网页授权（见文件头）。
 public struct StravaAPI: PlatformAPI {
     public let source: DataSource = .strava
+    public static let loginURL = StravaEngine.loginURL
+    public func validateWebSession(_ cookie: String) async -> Bool { await engine.validateWebSession(cookie) }
 
     private let engine = StravaEngine()
 

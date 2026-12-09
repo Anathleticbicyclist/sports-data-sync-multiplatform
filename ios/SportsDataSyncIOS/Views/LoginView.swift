@@ -46,7 +46,8 @@ enum WebLoginURL {
         case .garminCN: string = GarminCNAPI.loginURL
         case .corosCN: string = CorosCNAPI.loginURL
         case .corosIntl: string = CorosIntlAPI.loginURL
-        case .bryton: string = BrytonAPI.loginURL // 百锐腾：https://active.brytonsport.com，网页登录。
+        case .bryton: string = BrytonAPI.loginURL
+        case .strava: string = StravaAPI.loginURL // 百锐腾：https://active.brytonsport.com，网页登录。
         default: string = nil // 该平台文件没有公开网页登录地址，待平台组提供。
         }
         guard let string else { return nil }
@@ -60,7 +61,7 @@ enum WebLoginURL {
     /// iGPSPORT / 行者 / 黑鸟 / 高驰 / Outbase / 百锐腾的网页登录不受影响。
     static func supportsWebLogin(_ source: DataSource) -> Bool {
         switch source {
-        case .igpsport, .igpsportIntl, .xingzhe, .blackbird, .corosCN, .corosIntl, .outbase, .bryton:
+        case .igpsport, .igpsportIntl, .xingzhe, .blackbird, .corosCN, .corosIntl, .outbase, .bryton, .strava:
             return true
         default:
             return false
@@ -120,9 +121,7 @@ enum WebLoginURL {
                 ? "松拓 Client ID 还没填：请先去关于页「开发者凭证」里填写，再回来授权登录。"
                 : nil
         case .strava:
-            return AppConfig.shared.stravaClientId.isEmpty
-                ? "Strava Client ID 还没填：请先去关于页「开发者凭证」里填写，再回来授权登录。"
-                : nil
+            return nil // 开发者凭证内置；没注入时只显示网页登录，不提示用户填。
         default:
             return nil
         }
@@ -593,6 +592,7 @@ private struct PlatformLoginCard: View {
                 }
             case .web:
                 if platform == .strava {
+                    loginButton("网页登录", action: onWebLogin)
                     oauthButton
                 } else {
                     loginButton("网页登录", action: onWebLogin)
@@ -643,7 +643,7 @@ private struct PlatformLoginCard: View {
         case .account: platform == .bryton ? onWebLogin() : onFormLogin()
         case .apiKey: onFormLogin()
         case .oauth2: onOAuthLogin()
-        case .web: platform == .strava ? onOAuthLogin() : onWebLogin()
+        case .web: onWebLogin()
         case .smsCode: onWebLogin()
         }
     }
@@ -846,6 +846,12 @@ private struct WebLoginWebView: UIViewRepresentable {
                 return nil
             case .bryton:
                 return await brytonCredential(from: webView)
+            case .strava:
+                let cookies = await cookies(suffix: "strava.com", from: webView)
+                guard cookies.contains(where: { $0.name.contains("session") || $0.name.contains("remember") }) else { return nil }
+                let cookieString = cookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
+                guard await StravaAPI().validateWebSession(cookieString) else { return nil }
+                return "cookie:" + cookieString
             default:
                 return nil
             }
