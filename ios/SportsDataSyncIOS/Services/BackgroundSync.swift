@@ -165,8 +165,8 @@ final class BackgroundSync {
                 // 多目标任务先验体验码（和同步页“运行一对多任务前”同一个口径）：
                 // 后台弹不了框，只做静默判断——TrialLicense.isAllowed 是现成的
                 // “是否有效”判断，没码就不跑并记一条日志；一对一不验。
-                if task.targets.count > 1, !TrialLicense().isAllowed {
-                    engine.log("🌙 后台自动同步跳过「\(task.name)」：多目标任务需体验码，请在 App 内验证体验码后再开自动同步", level: .skip)
+                if !TrialLicense().isAllowed {
+                    engine.log("🌙 后台自动同步跳过「\(task.name)」：自动同步需体验码，请在 App 内验证体验码后再开自动同步", level: .skip)
                     continue
                 }
                 // 后台时间有限：一次只跑一个任务，跑完下一个；中途被系统收回就停。

@@ -62,6 +62,8 @@ enum PlatformRegistry {
 struct TaskOptions: Codable {
     /// 增量：跳过已同步过的（来源活动 + 目标）组合。默认开。
     var incremental: Bool = true
+    /// 强制重传：忽略已同步记忆（对标安卓 SyncTask.force）。默认关。
+    var force: Bool = false
     /// 迈金坐标转换（GCJ-02 → WGS-84）。默认关，与安卓一致。
     /// 安卓 PrefsManager.isGcj02Convert 默认 false（PrefsManager.kt:516），
     /// MainActivity:1266 只在开关开时才转。
@@ -76,6 +78,17 @@ struct TaskOptions: Codable {
     var zeppCoordinateConvert: Bool = false
     /// 自动同步（后台跑本任务）。默认关。
     var autoSync: Bool = false
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        incremental = try c.decodeIfPresent(Bool.self, forKey: .incremental) ?? true
+        force = try c.decodeIfPresent(Bool.self, forKey: .force) ?? false
+        coordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .coordinateConvert) ?? false
+        codoonCoordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .codoonCoordinateConvert) ?? false
+        zeppCoordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .zeppCoordinateConvert) ?? false
+        autoSync = try c.decodeIfPresent(Bool.self, forKey: .autoSync) ?? false
+    }
 }
 
 // MARK: - 运行日志
@@ -295,7 +308,7 @@ final class SyncEngine: ObservableObject {
     /// 只建一个临时 SyncTask 跑 execute，不调 addTask、不进任务列表。
     func runQuick(source: DataSource, targets: [DataSource], count: Int, skip: Int,
                   coordinateConvert: Bool, codoonCoordinateConvert: Bool = false,
-                  zeppCoordinateConvert: Bool = false) {
+                  zeppCoordinateConvert: Bool = false, force: Bool = false) {
         let task = SyncTask(
             name: "\(source.displayName)→\(targets.map(\.displayName).joined(separator: "、"))",
             source: source, targets: targets,
@@ -304,6 +317,7 @@ final class SyncEngine: ObservableObject {
         opts.coordinateConvert = coordinateConvert
         opts.codoonCoordinateConvert = codoonCoordinateConvert
         opts.zeppCoordinateConvert = zeppCoordinateConvert
+        opts.force = force
         // 临时任务的开关只放内存，不写持久化 taskOptions：以前每次快速同步都
         // saveTaskOptions()，临时 UUID 的记录越积越多；跑完由 execute 的 defer 清掉。
         taskOptions[task.id.uuidString] = opts
@@ -436,7 +450,7 @@ final class SyncEngine: ObservableObject {
                 if stopped || Task.isCancelled { break }
                 await MainActor.run { self.progressText = "正在处理「\(record.title)」" }
                 // 增量：该活动已同步到全部目标就整条跳过。
-                if opts.incremental, targets.allSatisfy({ isSynced(record: record, target: $0) }) {
+                if opts.incremental && !opts.force, targets.allSatisfy({ isSynced(record: record, target: $0) }) {
                     skipped += 1
                     await MainActor.run { self.log("⏭️ 跳过已同步：\(record.title)", level: .skip) }
                     continue
@@ -454,7 +468,7 @@ final class SyncEngine: ObservableObject {
                     let uploadFileName = normalizedUploadFileName(record: record, data: data, savedURL: savedURL)
                     for target in targets {
                         if stopped || Task.isCancelled { break }
-                        if opts.incremental, isSynced(record: record, target: target) { continue }
+                        if opts.incremental && !opts.force, isSynced(record: record, target: target) { continue }
                         // Keep 是半自动导入：不调上传接口。真的把 FIT 文件落到本地 Activities 目录
                         //（已是 FIT 就用刚保存的文件；GPX 先转 FIT 再落盘），文件 URL 追加进
                         // keepExportURLs，等用户在 SyncView 分享后去 Keep App 内手动导入。

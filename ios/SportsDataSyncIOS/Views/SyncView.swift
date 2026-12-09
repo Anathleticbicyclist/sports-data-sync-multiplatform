@@ -37,6 +37,7 @@ struct SettingsView: View {
     @State private var skip = 0
     @State private var taskName = ""
     @State private var autoSync = false
+    @State private var forceSync = false
     @State private var message: String?
 
     // 三开关：按安卓 PrefsManager 原样保留（键名与安卓一致，默认值也与安卓一致：三个默认都是关）。
@@ -138,8 +139,11 @@ struct SettingsView: View {
                         platformChip(ds, selected: selectedTargets.contains(ds.rawValue)) {
                             if selectedTargets.contains(ds.rawValue) {
                                 selectedTargets.remove(ds.rawValue)
-                            } else {
+                            } else if selectedTargets.isEmpty {
                                 selectedTargets.insert(ds.rawValue)
+                            } else {
+                                // 对标安卓：一对多选第 2 个目标时验码，没码不加入。
+                                license.checkTrialAndRun { selectedTargets.insert(ds.rawValue) }
                             }
                         }
                     }
@@ -198,6 +202,13 @@ struct SettingsView: View {
                 Toggle("", isOn: Binding(get: { autoSync }, set: { value in if value { license.checkTrialAndRun { autoSync = true } } else { autoSync = false } }))
                     .labelsHidden()
                     .tint(.brandBlue)
+            }
+            HStack {
+                Text("强制重传（忽略已同步记忆）")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Toggle("", isOn: $forceSync).labelsHidden().tint(.brandBlue)
             }
             Button {
                 saveTask()
@@ -367,6 +378,7 @@ struct SettingsView: View {
             )
             var options = TaskOptions()
             options.incremental = true
+            options.force = forceSync
             options.coordinateConvert = mageneConvert
             options.codoonCoordinateConvert = codoonConvert
             options.zeppCoordinateConvert = zeppConvert
@@ -375,8 +387,7 @@ struct SettingsView: View {
             taskName = ""
             message = "已保存任务「\(task.name)」，去同步页点开始同步即可运行。"
         }
-        // 新建任务是体验码入口，与同步页新建任务同一口径。
-        license.checkTrialAndRun(save)
+        save()
     }
 
     /// 立即同步：一对多目标（目标数 > 1）先验体验码，一对一直接跑。
@@ -391,7 +402,8 @@ struct SettingsView: View {
                 skip: skip,
                 coordinateConvert: mageneConvert,
                 codoonCoordinateConvert: codoonConvert,
-                zeppCoordinateConvert: zeppConvert
+                zeppCoordinateConvert: zeppConvert,
+                force: forceSync
             )
         }
         if targets.count > 1 {
@@ -934,6 +946,7 @@ private struct TaskFormSheet: View {
     @State private var count = 10
     @State private var skip = 0
     @State private var incremental = true
+    @State private var force = false
     @State private var coordinateConvert = false
     @State private var codoonCoordinateConvert = false
     @State private var zeppCoordinateConvert = false
@@ -951,6 +964,7 @@ private struct TaskFormSheet: View {
         _count = State(initialValue: existingTask?.syncCount ?? 10)
         _skip = State(initialValue: existingTask?.skipCount ?? 0)
         _incremental = State(initialValue: initialOptions.incremental)
+        _force = State(initialValue: initialOptions.force)
         _coordinateConvert = State(initialValue: initialOptions.coordinateConvert)
         _codoonCoordinateConvert = State(initialValue: initialOptions.codoonCoordinateConvert)
         _zeppCoordinateConvert = State(initialValue: initialOptions.zeppCoordinateConvert)
@@ -988,13 +1002,14 @@ private struct TaskFormSheet: View {
                         Toggle(ds.displayName + (ds.isSemiAutoUpload ? "（半自动导入）" : ""),
                                isOn: Binding(
                                 get: { targets.contains(ds.rawValue) },
-                                set: { if $0 { targets.insert(ds.rawValue) } else { targets.remove(ds.rawValue) } }))
+                                set: { if $0 { if targets.isEmpty { targets.insert(ds.rawValue) } else { license.checkTrialAndRun { targets.insert(ds.rawValue) } } } else { targets.remove(ds.rawValue) } }))
                     }
                 }
                 Section("数量") {
                     Stepper("同步数量：\(count) 条（1–1000）", value: $count, in: 1...1000)
                     Stepper("跳过条数：\(skip) 条（0–10000）", value: $skip, in: 0...10000)
                     Toggle("增量同步（自动跳过已同步过的活动）", isOn: $incremental)
+                    Toggle("强制重传（忽略已同步记忆）", isOn: $force)
                     Toggle("迈金坐标转换（GCJ-02 → WGS-84）", isOn: $coordinateConvert)
                     Toggle("咕咚坐标转换（GCJ-02 → WGS-84）", isOn: $codoonCoordinateConvert)
                     Toggle("Zepp 坐标转换（GCJ-02 → WGS-84）", isOn: $zeppCoordinateConvert)
@@ -1025,6 +1040,7 @@ private struct TaskFormSheet: View {
                             lastRun: existingTask?.lastRun)
                         var options = TaskOptions()
                         options.incremental = incremental
+                        options.force = force
                         options.coordinateConvert = coordinateConvert
                         options.codoonCoordinateConvert = codoonCoordinateConvert
                         options.zeppCoordinateConvert = zeppCoordinateConvert

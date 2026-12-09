@@ -132,7 +132,7 @@ struct AboutView: View {
             .buttonStyle(.plain)
 
             Button {
-                license.checkTrialAndRun { navigateToHeatmap = true }
+                navigateToHeatmap = true
             } label: {
                 entryContent(
                     icon: "🔥",
@@ -145,7 +145,7 @@ struct AboutView: View {
             .buttonStyle(.plain)
 
             Button {
-                license.checkTrialAndRun { navigateToBikeComputer = true }
+                navigateToBikeComputer = true
             } label: {
                 entryContent(
                     icon: "⏱",
