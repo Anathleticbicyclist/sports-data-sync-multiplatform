@@ -39,8 +39,11 @@ class KeepApi {
         private const val LOG_API = "https://api.gotokeep.com/pd/v3/runninglog"
         private const val FORM_MEDIA = "application/x-www-form-urlencoded;charset=utf-8"
         private const val UA = "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:78.0) Gecko/20100101 Firefox/78.0"
-        // v8.1.4d: Keep 详情接口按运动类型区分；列表接口仅这三类有效
-        private val KEEP_TYPES = setOf("running", "cycling", "hiking")
+        // v8.1.4d: Keep 详情接口按运动类型区分；列表接口这四类有效（training 实测有效）
+        private val KEEP_TYPES = setOf("running", "cycling", "hiking", "training")
+        // v9.7.1r38: 翻页防限流——每页间隔 + 429/503 退避重试
+        private const val PAGE_INTERVAL_MS = 350L
+        private const val MAX_PAGES_PER_TYPE = 60
         // v8.1.4: Keep geoPoints AES-128-CBC 密钥/IV（来自公开开源项目 running_page，
         // base64("NTZmZTU5OzgyZzpkODczYw==")="56fe59;82g:d873c"，base64("MjM0Njg5MjQzMjkyMDMwMA==")="2346892432920300"）
         private val KEEP_GEO_KEY = "56fe59;82g:d873c".toByteArray(Charsets.UTF_8)
@@ -116,6 +119,12 @@ class KeepApi {
         if (validateToken(token)) "Keep用户" else null
     }
 
+    /** v9.7.1r38: 从持久化存储恢复账号密码（与 stable_repo/基线 smali 方法面对齐） */
+    fun restoreCredentials(mobile: String?, password: String?) {
+        if (!mobile.isNullOrEmpty()) lastMobile = mobile
+        if (!password.isNullOrEmpty()) lastPassword = password
+    }
+
     /** 401 时用最近一次登录的账号密码重新登录（内存兜底） */
     suspend fun reLoginIfNeeded(): LoginResult? = withContext(Dispatchers.IO) {
         val m = lastMobile ?: return@withContext null
@@ -124,57 +133,106 @@ class KeepApi {
     }
 
     /**
-     * 获取活动列表（分页）。返回记录 extra 存 run_id。
-     * 同时抓取 running / cycling / hiking 三类运动（Keep stats/detail 仅这三类有效，
-     * 其他 type 值服务端会兜底返回 cycling，无法用于区分）。
+     * 获取活动列表（v9.7.1r38 重写翻页）。返回记录 extra 存 "id|type"。
+     * 抓取 running / cycling / hiking / training 四类运动。
+     *
+     * r38 修复（对照 v8.5.2 旧逻辑）：
+     *  ①旧"每个类型翻2页"上限（totalPages%2==0 截断）导致老记录永远拉不到，
+     *    且页计数三类共享、一类提前翻完会砍掉另一类的页——现已每类独立翻页到底（带安全上限）；
+     *  ②同日多练只取 logs[0] 其余丢弃——现全量展开 logs；
+     *  ③完全不拉 training 桶（该桶实测有大量训练记录）——现纳入；
+     *  ④类型请求非200静默 break——现记录失败，全部失败抛错、部分失败记错误日志；
+     *  ⑤无限流防护——现每页间隔 PAGE_INTERVAL_MS，429/503 退避重试。
      */
     suspend fun getActivities(token: String, skip: Int, limit: Int): List<ActivityRecord> =
         withContext(Dispatchers.IO) {
             try {
                 val out = mutableListOf<ActivityRecord>()
-                var totalPages = 0
-                for (type in listOf("running", "cycling", "hiking")) {
+                val failures = mutableListOf<String>()
+                for (type in listOf("running", "cycling", "hiking", "training")) {
                     // v8.5.7: lastDate=0 才是正确初始值——实测Keep API:
                     //   lastDate=0 → cycling/hiking返回最新运动；lastDate=当前毫秒会跳过最近运动
                     //   running类型lastDate=0返回最老运动（该用户running只有2022年数据，不影响新运动检测）
                     var lastDate = 0L
-                    while (true) {
-                        val req = Request.Builder()
-                            .url("$LIST_API?dateUnit=all&type=$type&lastDate=$lastDate")
-                            .addHeader("Authorization", "Bearer $token")
-                            .addHeader("User-Agent", UA)
-                            .get()
-                            .build()
-                        val (code, body) = client.newCall(req).execute().use { resp ->
-                            Pair(resp.code, resp.body?.string() ?: "")
+                    var pages = 0
+                    while (pages < MAX_PAGES_PER_TYPE) {
+                        // v9.7.1r38: 429/503 退避重试，其余错误直接跳出由失败汇总处理
+                        var attempt = 0
+                        var code = 0
+                        var body = ""
+                        while (true) {
+                            val req = Request.Builder()
+                                .url("$LIST_API?dateUnit=all&type=$type&lastDate=$lastDate")
+                                .addHeader("Authorization", "Bearer $token")
+                                .addHeader("User-Agent", UA)
+                                .get()
+                                .build()
+                            val resp = client.newCall(req).execute().use { r ->
+                                Pair(r.code, r.body?.string() ?: "")
+                            }
+                            code = resp.first
+                            body = resp.second
+                            if (code == 429 || code == 503) {
+                                attempt++
+                                if (attempt > 3) break
+                                val wait = 1000L shl attempt
+                                Log.w(TAG, "Keep list HTTP $code，${wait}ms 后退避重试($attempt/3)")
+                                Thread.sleep(wait)
+                                continue
+                            }
+                            break
                         }
                         if (code == 401) throw IllegalStateException("Keep token 过期(401)")
                         if (code != 200) {
                             Log.w(TAG, "Keep list HTTP $code: ${body.take(120)}")
+                            failures.add("$type: HTTP$code")
                             break
                         }
-                        val json = try { JSONObject(body) } catch (_: Exception) { null } ?: break
-                        val data = json.optJSONObject("data") ?: break
-                        val records = data.optJSONArray("records") ?: break
+                        val json = try { JSONObject(body) } catch (_: Exception) { null }
+                        if (json == null) {
+                            failures.add("$type: 响应解析失败")
+                            break
+                        }
+                        val data = json.optJSONObject("data")
+                        val records = data?.optJSONArray("records")
+                        if (data == null || records == null) {
+                            failures.add("$type: 无 records")
+                            break
+                        }
                         for (i in 0 until records.length()) {
                             val rec = records.optJSONObject(i) ?: continue
                             val logs = rec.optJSONArray("logs") ?: continue
-                            if (logs.length() == 0) continue
-                            val stats = logs.optJSONObject(0)?.optJSONObject("stats") ?: continue
-                            val id = stats.optString("id").takeIf { it.isNotBlank() } ?: continue
-                            val title = if (type == "running") "跑步" else if (type == "cycling") "骑行" else if (type == "hiking") "徒步" else if (type == "swimming") "游泳" else if (type == "other") "运动" else type.ifBlank { "运动" }
-                            val start = formatTime(stats.optLong("startTime", 0))
-                            val dist = stats.optDouble("distance", 0.0) / 1000.0
-                            val dur = stats.optLong("duration", 0).toInt()
-                            out.add(ActivityRecord(id, title, start, dist, dur, DataSource.KEEP, "$id|$type", startTimeMs = stats.optLong("startTime", 0)))
+                            // v9.7.1r38: 全量展开 logs——同日多练不再只留第一条
+                            for (j in 0 until logs.length()) {
+                                val stats = logs.optJSONObject(j)?.optJSONObject("stats") ?: continue
+                                val id = stats.optString("id").takeIf { it.isNotBlank() } ?: continue
+                                val title = when (type) {
+                                    "running" -> "跑步"
+                                    "cycling" -> "骑行"
+                                    "hiking" -> "徒步"
+                                    "training" -> "训练"
+                                    "swimming" -> "游泳"
+                                    "other" -> "运动"
+                                    else -> type.ifBlank { "运动" }
+                                }
+                                val startMs = stats.optLong("startTime", 0)
+                                val start = formatTime(startMs)
+                                val dist = stats.optDouble("distance", 0.0) / 1000.0
+                                val dur = stats.optLong("duration", 0).toInt()
+                                out.add(ActivityRecord(id, title, start, dist, dur, DataSource.KEEP, "$id|$type", startTimeMs = startMs))
+                            }
                         }
+                        pages++
                         val next = data.optLong("lastTimestamp", 0)
-                        totalPages++
                         if (next <= 0 || next == lastDate) break
                         lastDate = next
-                        // v8.5.2: 每个类型翻2页足够（第一页就是最新的），3类型共6次请求
-                        if (totalPages % 2 == 0) break
+                        // v9.7.1r38: 翻页间隔防限流
+                        Thread.sleep(PAGE_INTERVAL_MS)
                     }
+                }
+                if (failures.isNotEmpty()) {
+                    if (out.isEmpty()) throw IllegalStateException("Keep 拉取失败: ${failures.joinToString("; ")}")
+                    Log.e(TAG, "Keep 部分类型拉取失败(已拉到${out.size}条): ${failures.joinToString("; ")}")
                 }
                 // v8.4.10: 必须按时间降序排序后再截取，否则取到的是最早的运动
                 out.distinctBy { it.id }
@@ -215,13 +273,14 @@ class KeepApi {
                 id.endsWith("_cy") -> "cycling"
                 id.endsWith("_hk") -> "hiking"
                 id.endsWith("_rn") -> "running"
+                id.endsWith("_tr") -> "training"   // v9.7.1r38: 训练桶（详情端点 traininglog）
                 else -> null
             }
-            // 候选详情接口（去重，按优先级）：typeHint(列表权威) > 后缀判定 > 三接口全试
+            // 候选详情接口（去重，按优先级）：typeHint(列表权威) > 后缀判定 > 四接口全试
             val candidates = LinkedHashSet<String>()
             if (typeHint in KEEP_TYPES) candidates.add(typeHint)
             if (suffix != null) candidates.add(suffix)
-            for (t in listOf("cycling", "running", "hiking")) candidates.add(t)
+            for (t in listOf("cycling", "running", "hiking", "training")) candidates.add(t)
 
             var chosenSport: String = suffix ?: typeHint.ifEmpty { "running" }
             var data: JSONObject? = null
@@ -229,6 +288,7 @@ class KeepApi {
                 val logApi = when (apiType) {
                     "cycling" -> "https://api.gotokeep.com/pd/v3/cyclinglog"
                     "hiking" -> "https://api.gotokeep.com/pd/v3/hikinglog"
+                    "training" -> "https://api.gotokeep.com/pd/v3/traininglog"
                     else -> LOG_API
                 }
                 val req = Request.Builder()
