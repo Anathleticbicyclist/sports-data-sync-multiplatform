@@ -2882,7 +2882,7 @@
     :goto_1d
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v4, "\ud83d\udcca [\u5065\u5eb7] \u5065\u5eb7\u6570\u636e\u540c\u6b65\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v4, "\ud83d\udcca [\u5065\u5eb7] \u5065\u5eb7\u6570\u636e\u540c\u6b65\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-direct {v2, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

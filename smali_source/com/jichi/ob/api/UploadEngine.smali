@@ -10802,9 +10802,9 @@
 
     if-eqz v0, :cond_c
 
-    if-nez v25, :cond_c
+    nop
 
-    move/from16 v21, v19
+    const/16 v21, 0x1
 
     goto :goto_d
 
@@ -11025,7 +11025,7 @@
 
     if-eqz v2, :cond_4
 
-    const-string/jumbo v6, "\u2462 \u23f3 \u5f85\u786e\u8ba4\uff08\u5df2\u4e0a\u4f20\u672a\u5165\u5e93\uff0c\u7a0d\u540e\u5230 Strava \u7f51\u9875\u7aef\u6838\u5bf9\uff0c\u4e0d\u8981\u91cd\u4f20\uff09\uff1a"
+    const-string/jumbo v6, "\u2462 \u23f3 \u5df2\u4e0a\u4f20\uff08\u5e73\u53f0\u5904\u7406\u4e2d\uff0c\u7a0d\u540e\u5230 Strava \u7f51\u9875\u7aef\u6838\u5bf9\uff0c\u4e0d\u8981\u91cd\u4f20\uff09\uff1a"
 
     invoke-virtual {v11}, Lcom/jichi/ob/api/StravaApi$Result;->getMessage()Ljava/lang/String;
 
@@ -11045,7 +11045,7 @@
 
     new-instance v3, Lcom/jichi/ob/api/UploadEngine$UploadResult;
 
-    const/4 v4, 0x0
+    const/4 v4, 0x1
 
     const-string v5, ""
 

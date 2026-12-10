@@ -1950,7 +1950,7 @@
 
     new-instance v9, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v10, "\u672c\u6b21\u7ed3\u679c\uff1a\u6210\u529f "
+    const-string/jumbo v10, "\u672c\u6b21\u7ed3\u679c\uff1a\u4e0a\u4f20 "
 
     invoke-direct {v9, v10}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -2432,7 +2432,7 @@
 
     move-result-object v5
 
-    const-string v6, "  \u6210\u529f"
+    const-string v6, "  \u4e0a\u4f20"
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -3773,7 +3773,7 @@
 
     move-result-object v9
 
-    const-string v13, " \u6210\u529f"
+    const-string v13, " \u4e0a\u4f20"
 
     invoke-virtual {v9, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

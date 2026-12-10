@@ -11647,7 +11647,7 @@
 
     new-instance v6, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v7, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v7, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-direct {v6, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -14839,7 +14839,7 @@
 
     new-instance v7, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v8, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v8, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-direct {v7, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -16375,7 +16375,7 @@
 
     new-instance v9, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v11, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v11, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-direct {v9, v11}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -17467,7 +17467,7 @@
 
     new-instance v8, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v9, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v9, "\ud83d\udce6 \u4efb\u52a1\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-direct {v8, v9}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

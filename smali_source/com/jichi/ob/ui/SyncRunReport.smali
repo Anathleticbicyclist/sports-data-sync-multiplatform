@@ -1182,7 +1182,7 @@
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string/jumbo v2, "\u6210\u529f "
+    const-string/jumbo v2, "\u4e0a\u4f20 "
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1893,7 +1893,7 @@
 
     if-eqz p2, :cond_b
 
-    const-string/jumbo p2, "skip"
+    const-string/jumbo p2, "ok"
 
     const-string/jumbo v3, "\u5e73\u53f0\u5904\u7406\u4e2d"
 

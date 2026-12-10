@@ -14,9 +14,9 @@
 
 .field public static final IGP_NATIVE_LOGIN:Z = true
 
-.field public static final VERSION_CODE:I = 0x17ae9
+.field public static final VERSION_CODE:I = 0x17aea
 
-.field public static final VERSION_NAME:Ljava/lang/String; = "9.7.1"
+.field public static final VERSION_NAME:Ljava/lang/String; = "9.7.2"
 
 .field public static final WAHOO_CLIENT_ID:Ljava/lang/String; = "YOUR_WAHOO_CLIENT_ID"
 

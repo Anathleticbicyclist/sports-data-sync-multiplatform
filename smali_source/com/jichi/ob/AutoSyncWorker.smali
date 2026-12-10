@@ -8204,7 +8204,7 @@
 
     move-result-object v4
 
-    const-string/jumbo v6, "\uff08\u5df2\u4e0a\u4f20\u5f85\u786e\u8ba4\uff09"
+    const-string/jumbo v6, "\uff08\u5df2\u4e0a\u4f20\u00b7\u5e73\u53f0\u5904\u7406\u4e2d\uff09"
 
     invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -8235,7 +8235,7 @@
 
     invoke-direct {v11}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string/jumbo v12, "\ud83d\udd50 \u5df2\u4e0a\u4f20\u5f85\u786e\u8ba4: "
+    const-string/jumbo v12, "\u2705 \u5df2\u4e0a\u4f20: "
 
     invoke-virtual {v11, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -9988,7 +9988,7 @@
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string/jumbo v3, "\ud83d\udcca \u81ea\u52a8\u540c\u6b65\u5b8c\u6210: \u6210\u529f"
+    const-string/jumbo v3, "\ud83d\udcca \u81ea\u52a8\u540c\u6b65\u5b8c\u6210: \u4e0a\u4f20"
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

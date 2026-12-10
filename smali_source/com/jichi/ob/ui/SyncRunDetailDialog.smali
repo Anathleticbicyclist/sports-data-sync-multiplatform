@@ -545,7 +545,7 @@
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string/jumbo v5, "\u6210\u529f "
+    const-string/jumbo v5, "\u4e0a\u4f20 "
 
     invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1076,7 +1076,7 @@
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string/jumbo v1, "\u2705 \u6210\u529f\u660e\u7ec6\uff08"
+    const-string/jumbo v1, "\u2705 \u4e0a\u4f20\u660e\u7ec6\uff08"
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1163,7 +1163,7 @@
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string/jumbo v1, "\ud83d\udccb \u672c\u6b21\u8fd0\u884c\u660e\u7ec6  \u6210\u529f "
+    const-string/jumbo v1, "\ud83d\udccb \u672c\u6b21\u8fd0\u884c\u660e\u7ec6  \u4e0a\u4f20 "
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

@@ -1068,7 +1068,7 @@
     sput-object v0, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
 
     .line 97
-    const-string/jumbo v0, "v9.7.1"
+    const-string/jumbo v0, "v9.7.2"
 
     sput-object v0, Lcom/jichi/ob/MainActivity;->APP_VERSION:Ljava/lang/String;
 
@@ -16171,7 +16171,7 @@
 .method private final recordSync(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;IIILjava/lang/String;)V
     .locals 9
 
-    invoke-static {p1, p2, p6}, Lcom/jichi/ob/ui/SyncRunReport;->note(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p1, p6, p2}, Lcom/jichi/ob/ui/SyncRunReport;->note(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)V
 
     .line 1505
     :try_start_0
@@ -24699,7 +24699,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v3, "\u5df2\u4e0a\u4f20\u5f85\u786e\u8ba4 "
+    const-string/jumbo v3, "\u5df2\u4e0a\u4f20(\u5e73\u53f0\u5904\u7406\u4e2d) "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -24741,7 +24741,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string/jumbo v3, "\ud83d\udd50 \u5df2\u4e0a\u4f20\u5f85\u786e\u8ba4("
+    const-string/jumbo v3, "\u2705 \u5df2\u4e0a\u4f20("
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

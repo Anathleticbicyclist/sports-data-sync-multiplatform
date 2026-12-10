@@ -15,7 +15,7 @@
         <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="6.0dip">
             <LinearLayout android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_note_card" android:padding="8.0dip" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginEnd="4.0dip">
                 <TextView android:textSize="22.0sp" android:textStyle="bold" android:textColor="@color/log_success" android:id="@id/tvStatOk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" />
-                <TextView android:textSize="11.0sp" android:textColor="@color/text_secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1.0dip" android:text="成功" />
+                <TextView android:textSize="11.0sp" android:textColor="@color/text_secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1.0dip" android:text="上传" />
             </LinearLayout>
             <LinearLayout android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_note_card" android:padding="8.0dip" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginEnd="4.0dip">
                 <TextView android:textSize="22.0sp" android:textStyle="bold" android:textColor="@color/log_skip" android:id="@id/tvStatSkip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" />
