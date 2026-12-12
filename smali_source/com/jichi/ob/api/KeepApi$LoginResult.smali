@@ -52,13 +52,14 @@
 
 # direct methods
 .method public constructor <init>(Ljava/lang/String;)V
-    .locals 1
+    .registers 3
+    .param p1, "token"    # Ljava/lang/String;
 
-    const-string/jumbo v0, "token"
+    const-string v0, "token"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
-    .line 65
+    .line 63
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
@@ -67,15 +68,15 @@
 .end method
 
 .method public static synthetic copy$default(Lcom/jichi/ob/api/KeepApi$LoginResult;Ljava/lang/String;ILjava/lang/Object;)Lcom/jichi/ob/api/KeepApi$LoginResult;
-    .locals 0
+    .registers 4
 
     and-int/lit8 p2, p2, 0x1
 
-    if-eqz p2, :cond_0
+    if-eqz p2, :cond_6
 
     iget-object p1, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
-    :cond_0
+    :cond_6
     invoke-virtual {p0, p1}, Lcom/jichi/ob/api/KeepApi$LoginResult;->copy(Ljava/lang/String;)Lcom/jichi/ob/api/KeepApi$LoginResult;
 
     move-result-object p0
@@ -86,7 +87,7 @@
 
 # virtual methods
 .method public final component1()Ljava/lang/String;
-    .locals 1
+    .registers 2
 
     iget-object v0, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
@@ -94,9 +95,9 @@
 .end method
 
 .method public final copy(Ljava/lang/String;)Lcom/jichi/ob/api/KeepApi$LoginResult;
-    .locals 1
+    .registers 3
 
-    const-string/jumbo v0, "token"
+    const-string v0, "token"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
@@ -108,53 +109,55 @@
 .end method
 
 .method public equals(Ljava/lang/Object;)Z
-    .locals 3
+    .registers 6
 
     const/4 v0, 0x1
 
-    if-ne p0, p1, :cond_0
+    if-ne p0, p1, :cond_4
 
     return v0
 
-    :cond_0
+    :cond_4
     instance-of v1, p1, Lcom/jichi/ob/api/KeepApi$LoginResult;
 
     const/4 v2, 0x0
 
-    if-nez v1, :cond_1
+    if-nez v1, :cond_a
 
     return v2
 
-    :cond_1
-    check-cast p1, Lcom/jichi/ob/api/KeepApi$LoginResult;
+    :cond_a
+    move-object v1, p1
 
-    iget-object v1, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
+    check-cast v1, Lcom/jichi/ob/api/KeepApi$LoginResult;
 
-    iget-object p1, p1, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
+    iget-object v3, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
-    invoke-static {v1, p1}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+    iget-object v1, v1, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
-    move-result p1
+    invoke-static {v3, v1}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
 
-    if-nez p1, :cond_2
+    move-result v1
+
+    if-nez v1, :cond_18
 
     return v2
 
-    :cond_2
+    :cond_18
     return v0
 .end method
 
 .method public final getToken()Ljava/lang/String;
-    .locals 1
+    .registers 2
 
-    .line 65
+    .line 63
     iget-object v0, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
     return-object v0
 .end method
 
 .method public hashCode()I
-    .locals 1
+    .registers 2
 
     iget-object v0, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
@@ -166,15 +169,19 @@
 .end method
 
 .method public toString()Ljava/lang/String;
-    .locals 3
+    .registers 4
 
     iget-object v0, p0, Lcom/jichi/ob/api/KeepApi$LoginResult;->token:Ljava/lang/String;
 
     new-instance v1, Ljava/lang/StringBuilder;
 
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v2, "LoginResult(token="
 
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
 
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

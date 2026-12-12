@@ -734,7 +734,7 @@
 .end method
 
 .method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-    .locals 23
+    .locals 34
 
     move-object/from16 v1, p0
 
@@ -1564,7 +1564,7 @@
 
     .line 110
     :goto_2
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -1585,9 +1585,68 @@
     invoke-static {v12, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 111
-    iget-object v13, v1, Lcom/jichi/ob/api/UploadEngine$upload$2;->$fitData:[B
+    :try_start_ctmin
+    iget-object v0, v1, Lcom/jichi/ob/api/UploadEngine$upload$2;->$fitData:[B
+
+    move-object/from16 v23, v0
+
+    iget-object v0, v1, Lcom/jichi/ob/api/UploadEngine$upload$2;->$record:Lcom/jichi/ob/model/ActivityRecord;
+
+    move-object/from16 v24, v0
+
+    invoke-static/range {v23 .. v24}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimalForRecord([BLcom/jichi/ob/model/ActivityRecord;)[B
+
+    move-result-object v13
+    :try_end_ctmin
+    .catch Ljava/lang/Exception; {:try_start_ctmin .. :try_end_ctmin} :catch_ctmin
 
     goto :goto_3
+
+    :catch_ctmin
+    move-exception v23
+
+    # r56: 转换双失败=本条硬失败（整行日志+失败结果），禁止回传 GPX 冒充 .fit
+    new-instance v25, Ljava/lang/StringBuilder;
+
+    const-string v26, "Keep GPX\u9884\u8f6cFIT\u53cc\u5931\u8d25\uff0c\u672c\u6761\u786c\u5931\u8d25: "
+
+    invoke-direct/range {v25 .. v26}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual/range {v23 .. v23}, Ljava/lang/Exception;->toString()Ljava/lang/String;
+
+    move-result-object v26
+
+    invoke-virtual/range {v25 .. v26}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v25
+
+    invoke-virtual/range {v25 .. v25}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v25
+
+    move-object/from16 v24, v12
+
+    invoke-static/range {v24 .. v25}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+
+    move-object/from16 v29, v25
+
+    new-instance v26, Lcom/jichi/ob/api/UploadEngine$UploadResult;
+
+    const/16 v27, 0x0
+
+    const/16 v28, 0x0
+
+    const/16 v30, 0x0
+
+    const/16 v31, 0x0
+
+    const/16 v32, 0x1a
+
+    const/16 v33, 0x0
+
+    invoke-direct/range {v26 .. v33}, Lcom/jichi/ob/api/UploadEngine$UploadResult;-><init>(ZLjava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-object v26
 
     :cond_2
     move/from16 p1, v8
@@ -1660,7 +1719,7 @@
     move-exception v0
 
     .line 122
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -1788,7 +1847,7 @@
     move-exception v0
 
     .line 131
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 

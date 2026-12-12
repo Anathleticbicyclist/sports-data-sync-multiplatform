@@ -143,12 +143,12 @@
     sput-object v0, Lcom/jichi/ob/api/WahooApi;->Companion:Lcom/jichi/ob/api/WahooApi$Companion;
 
     .line 41
-    const-string v0, "YOUR_WAHOO_CLIENT_ID"
+    const-string v0, "WAHOO_CLIENT_ID_PLACEHOLDER"
 
     sput-object v0, Lcom/jichi/ob/api/WahooApi;->BUILTIN_CLIENT_ID:Ljava/lang/String;
 
     .line 42
-    const-string/jumbo v0, "YOUR_WAHOO_CLIENT_SECRET"
+    const-string/jumbo v0, "WAHOO_CLIENT_SECRET_PLACEHOLDER"
 
     sput-object v0, Lcom/jichi/ob/api/WahooApi;->BUILTIN_CLIENT_SECRET:Ljava/lang/String;
 

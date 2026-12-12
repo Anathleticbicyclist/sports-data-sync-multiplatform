@@ -2108,3 +2108,21 @@
     :cond_9
     return-object v0
 .end method
+
+
+# ===== r54 隔离转换辅助：官方桥骑行化 trampoline =====
+
+.method public final convertGpxToFitCycling([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    .locals 2
+
+    # 行者/黑鸟统一骑行：官方桥转换前 GPX name→cycling，透传同一 Continuation（无自挂起点）
+    invoke-static {p1}, Lcom/jichi/ob/GpxToFitConverter;->toCyclingGpx([B)[B
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0, p2, p3}, Lcom/jichi/ob/util/WebBridge;->convertGpxToFit([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    return-object v0
+.end method

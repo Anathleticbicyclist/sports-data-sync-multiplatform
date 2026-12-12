@@ -1262,7 +1262,7 @@
 .end method
 
 .method private final uploadToBlackbird(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 25
+    .locals 30
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -1635,7 +1635,7 @@
 
     const/4 v6, 0x0
 
-    invoke-virtual {v0, v2, v6, v10}, Lcom/jichi/ob/util/WebBridge;->convertGpxToFit([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-virtual {v0, v2, v6, v10}, Lcom/jichi/ob/util/WebBridge;->convertGpxToFitCycling([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
     move-result-object v0
     :try_end_5
@@ -1734,7 +1734,7 @@
     .line 653
     :goto_4
     :try_start_8
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v6
 
@@ -1760,6 +1760,22 @@
     const/4 v0, 0x0
 
     :goto_6
+    # r56: h5 桥转换结果必须是 FIT，非 FIT 一律置空转本地全轨迹转换（杜绝 GPX 冒充 .fit）
+    if-eqz v0, :r56_bb_done
+
+    sget-object v28, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
+
+    move-object/from16 v29, v0
+
+    invoke-virtual/range {v28 .. v29}, Lcom/jichi/ob/GpxToFitConverter;->isFit([B)Z
+
+    move-result v28
+
+    if-nez v28, :r56_bb_done
+
+    const/4 v0, 0x0
+
+    :r56_bb_done
     if-eqz v0, :cond_7
 
     goto :goto_7
@@ -1782,7 +1798,7 @@
 
     const/4 v8, 0x2
 
-    invoke-static {v0, v2, v6, v8, v1}, Lcom/jichi/ob/GpxToFitConverter;->convert$default(Lcom/jichi/ob/GpxToFitConverter;[BIILjava/lang/Object;)[B
+    invoke-static {v0, v2, v6, v8, v1}, Lcom/jichi/ob/GpxToFitConverter;->convertCycling$default(Lcom/jichi/ob/GpxToFitConverter;[BIILjava/lang/Object;)[B
 
     move-result-object v0
 
@@ -1828,7 +1844,7 @@
 
     .line 665
     :try_start_a
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -1849,6 +1865,17 @@
     invoke-static {v15, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
     :try_end_a
     .catch Ljava/lang/Exception; {:try_start_a .. :try_end_a} :catch_5
+    :try_start_bbmin
+    move-object/from16 v25, v2
+
+    move-object/from16 v26, v16
+
+    invoke-static/range {v25 .. v26}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimalForRecordCycling([BLcom/jichi/ob/model/ActivityRecord;)[B
+
+    move-result-object v2
+    :try_end_bbmin
+    .catch Ljava/lang/Exception; {:try_start_bbmin .. :try_end_bbmin} :catch_5
+
 
     goto/16 :goto_1
 
@@ -2118,7 +2145,7 @@
 .end method
 
 .method private final uploadToCoros(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 20
+    .locals 32
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -2545,7 +2572,17 @@
 
     invoke-static {v12, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
-    move-object v0, v2
+    :try_start_comin
+    move-object/from16 v20, v2
+
+    move-object/from16 v21, p3
+
+    invoke-static/range {v20 .. v21}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimalForRecord([BLcom/jichi/ob/model/ActivityRecord;)[B
+
+    move-result-object v0
+
+    :try_end_comin
+    .catch Ljava/lang/Exception; {:try_start_comin .. :try_end_comin} :catch_comin
 
     :cond_7
     :goto_7
@@ -2787,6 +2824,47 @@
 
     :goto_d
     return-object v7
+
+    :catch_comin
+    move-exception v23
+
+    # r56: 转换兜底也失败=本条硬失败（整行入结果日志），禁止回传 GPX 冒充 .fit
+    new-instance v24, Ljava/lang/StringBuilder;
+
+    const-string v25, "Coros\u4e0a\u4f20\u5931\u8d25: \u8f6c\u6362\u5168\u5931\u8d25: "
+
+    invoke-direct/range {v24 .. v25}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual/range {v23 .. v23}, Ljava/lang/Exception;->toString()Ljava/lang/String;
+
+    move-result-object v25
+
+    invoke-virtual/range {v24 .. v25}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v24
+
+    invoke-virtual/range {v24 .. v24}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v27
+
+    new-instance v24, Lcom/jichi/ob/api/UploadEngine$UploadResult;
+
+    const/16 v25, 0x0
+
+    const/16 v26, 0x0
+
+    const/16 v28, 0x0
+
+    const/16 v29, 0x0
+
+    const/16 v30, 0x1a
+
+    const/16 v31, 0x0
+
+    invoke-direct/range {v24 .. v31}, Lcom/jichi/ob/api/UploadEngine$UploadResult;-><init>(ZLjava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-object v24
+
 .end method
 
 .method private final uploadToCyCity(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -9141,7 +9219,7 @@
 .end method
 
 .method private final uploadToMagene(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 23
+    .locals 30
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -9325,7 +9403,7 @@
 
     .line 584
     :try_start_3
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v9
 
@@ -9365,6 +9443,31 @@
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
+
+    # v9.7.3: 不再回传 GPX 冒充 .fit；convertMinimal 生成最小合法 FIT（保留时长/距离/卡路里/心率）
+    # r43: .locals 30，v23-v25 为新增暂存器，全程 /range 调用，不触碰 v0-v22 任何活值寄存器
+    :try_start_min
+    move-object/from16 v23, p0
+
+    move-object/from16 v24, p3
+
+    invoke-virtual/range {v24 .. v24}, Lcom/jichi/ob/model/ActivityRecord;->getStartTime()Ljava/lang/String;
+
+    move-result-object v24
+
+    invoke-direct/range {v23 .. v24}, Lcom/jichi/ob/api/UploadEngine;->parseEpoch(Ljava/lang/String;)Ljava/lang/Long;
+
+    move-result-object v25
+
+    sget-object v23, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
+
+    move-object/from16 v24, v2
+
+    invoke-virtual/range {v23 .. v25}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimal([BLjava/lang/Long;)[B
+
+    move-result-object v2
+    :try_end_min
+    .catch Ljava/lang/Exception; {:try_start_min .. :try_end_min} :catch_3
 
     goto :goto_0
 
@@ -9840,7 +9943,7 @@
 .end method
 
 .method private final uploadToOutbase(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 29
+    .locals 36
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -9858,6 +9961,13 @@
             "Ljava/lang/Object;"
         }
     .end annotation
+
+    # r51: 入口参数快照（类型流审计：p1 在方法内 3 处被改写（含写入 [B 处），
+    # 尾部读 p1 汇合成 String|[B 会被 verifier 拒；入口处 p1/p3 由方法签名钉死 String/ActivityRecord，
+    # 快照进 v32/v35 全方法唯一定义点，此后只读不写，彻底隔离 catch 路径的类型污染）
+    move-object/from16 v32, p1
+
+    move-object/from16 v35, p3
 
     move-object/from16 v1, p0
 
@@ -10209,7 +10319,7 @@
     .line 268
     :goto_1
     :try_start_6
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -10229,7 +10339,30 @@
     :try_end_6
     .catch Ljava/lang/Exception; {:try_start_6 .. :try_end_6} :catch_9
 
-    move-object v0, v3
+    # v9.7.3: Keep 自研转换失败不再回传 GPX 冒充 .fit；convertMinimal 生成最小合法 FIT（保留时长/距离/卡路里/心率）
+    # r43: .locals 36，v29-v31 为新增暂存器，全程 /range 调用，不触碰 v0-v28 任何活值寄存器
+    :try_start_min
+    move-object/from16 v29, p0
+
+    move-object/from16 v30, p3
+
+    invoke-static/range {v30 .. v30}, Lcom/jichi/ob/GpxToFitConverter;->startTimeSafe(Lcom/jichi/ob/model/ActivityRecord;)Ljava/lang/String;
+
+    move-result-object v30
+
+    invoke-direct/range {v29 .. v30}, Lcom/jichi/ob/api/UploadEngine;->parseEpoch(Ljava/lang/String;)Ljava/lang/Long;
+
+    move-result-object v31
+
+    sget-object v29, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
+
+    move-object/from16 v30, v3
+
+    invoke-virtual/range {v29 .. v31}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimalPassthrough([BLjava/lang/Long;)[B
+
+    move-result-object v0
+    :try_end_min
+    .catch Ljava/lang/Exception; {:try_start_min .. :try_end_min} :catch_9
 
     :goto_2
     move-object/from16 v2, p1
@@ -10431,7 +10564,7 @@
     .line 279
     :goto_6
     :try_start_b
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -10526,7 +10659,7 @@
 
     .line 288
     :try_start_d
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -10770,56 +10903,16 @@
 
     .line 299
     :goto_c
-    move-object/from16 v0, v23
+    # r50: 上传后按 upload/list 查终态三分（处理成功=成功/相同时间内已存在·时间冲突=跳过/其它终态=失败/查不到或超时=待确认）
+    # 由 OutbaseTerminal 返回 UploadResult；同步记忆语义：成功与跳过写已同步，待确认与失败不写
+    # r51: 参数已入口快照到 v32/v35；此处只搬 v23(rawMsg)/v24(rawSkip)——与 r49 基线分类块同点位同读取，零新增类型面
+    move-object/from16 v33, v23
 
-    check-cast v0, Ljava/lang/CharSequence;
+    move/from16 v34, v24
 
-    const-string/jumbo v2, "\u5f85\u5904\u7406"
+    invoke-static/range {v32 .. v35}, Lcom/jichi/ob/api/OutbaseTerminal;->finalizeResult(Ljava/lang/String;Ljava/lang/String;ZLcom/jichi/ob/model/ActivityRecord;)Lcom/jichi/ob/api/UploadEngine$UploadResult;
 
-    check-cast v2, Ljava/lang/CharSequence;
-
-    invoke-static {v0, v2, v6, v9, v8}, Lkotlin/text/StringsKt;->contains$default(Ljava/lang/CharSequence;Ljava/lang/CharSequence;ZILjava/lang/Object;)Z
-
-    move-result v25
-
-    .line 300
-    new-instance v20, Lcom/jichi/ob/api/UploadEngine$UploadResult;
-
-    if-nez v24, :cond_c
-
-    .line 301
-    move-object/from16 v0, v23
-
-    check-cast v0, Ljava/lang/CharSequence;
-
-    const-string/jumbo v2, "\u6210\u529f"
-
-    check-cast v2, Ljava/lang/CharSequence;
-
-    invoke-static {v0, v2, v6, v9, v8}, Lkotlin/text/StringsKt;->contains$default(Ljava/lang/CharSequence;Ljava/lang/CharSequence;ZILjava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_c
-
-    nop
-
-    const/16 v21, 0x1
-
-    goto :goto_d
-
-    :cond_c
-    move/from16 v21, v6
-
-    :goto_d
-    const/16 v26, 0x2
-
-    const/16 v27, 0x0
-
-    const/16 v22, 0x0
-
-    .line 300
-    invoke-direct/range {v20 .. v27}, Lcom/jichi/ob/api/UploadEngine$UploadResult;-><init>(ZLjava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+    move-result-object v20
     :try_end_e
     .catch Ljava/lang/Exception; {:try_start_e .. :try_end_e} :catch_8
 
@@ -11611,7 +11704,7 @@
 .end method
 
 .method private final uploadToXingzhe(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 33
+    .locals 42
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -11862,7 +11955,7 @@
 
     const/4 v6, 0x0
 
-    invoke-virtual {v0, v2, v6, v13}, Lcom/jichi/ob/util/WebBridge;->convertGpxToFit([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-virtual {v0, v2, v6, v13}, Lcom/jichi/ob/util/WebBridge;->convertGpxToFitCycling([BZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
     move-result-object v0
     :try_end_5
@@ -11976,7 +12069,7 @@
     .line 479
     :goto_4
     :try_start_7
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -12000,6 +12093,22 @@
     const/4 v0, 0x0
 
     :goto_6
+    # r56: h5 桥转换结果必须是 FIT，非 FIT 一律置空转本地全轨迹转换（杜绝 GPX 冒充 .fit）
+    if-eqz v0, :r56_xz_done
+
+    sget-object v40, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
+
+    move-object/from16 v41, v0
+
+    invoke-virtual/range {v40 .. v41}, Lcom/jichi/ob/GpxToFitConverter;->isFit([B)Z
+
+    move-result v40
+
+    if-nez v40, :r56_xz_done
+
+    const/4 v0, 0x0
+
+    :r56_xz_done
     if-nez v0, :cond_6
 
     .line 483
@@ -12012,7 +12121,7 @@
 
     const/4 v12, 0x0
 
-    invoke-static {v0, v2, v11, v7, v12}, Lcom/jichi/ob/GpxToFitConverter;->convert$default(Lcom/jichi/ob/GpxToFitConverter;[BIILjava/lang/Object;)[B
+    invoke-static {v0, v2, v11, v7, v12}, Lcom/jichi/ob/GpxToFitConverter;->convertCycling$default(Lcom/jichi/ob/GpxToFitConverter;[BIILjava/lang/Object;)[B
 
     move-result-object v0
 
@@ -12056,7 +12165,7 @@
 
     .line 487
     :try_start_9
-    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/Exception;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -12073,6 +12182,31 @@
     move-result-object v0
 
     invoke-static {v3, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+
+    # v9.7.3: 不再回传 GPX 冒充 .fit；convertMinimal 生成最小合法 FIT（保留时长/距离/卡路里/心率）
+    # r43: .locals 40，v33-v35 为新增暂存器，全程 /range 调用，不触碰 v0-v32 任何活值寄存器（v13/v14 宽值对亦不动）
+    :try_start_min
+    move-object/from16 v33, p0
+
+    move-object/from16 v34, v6
+
+    invoke-static/range {v34 .. v34}, Lcom/jichi/ob/GpxToFitConverter;->startTimeSafe(Lcom/jichi/ob/model/ActivityRecord;)Ljava/lang/String;
+
+    move-result-object v34
+
+    invoke-direct/range {v33 .. v34}, Lcom/jichi/ob/api/UploadEngine;->parseEpoch(Ljava/lang/String;)Ljava/lang/Long;
+
+    move-result-object v35
+
+    sget-object v33, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
+
+    move-object/from16 v34, v2
+
+    invoke-virtual/range {v33 .. v35}, Lcom/jichi/ob/GpxToFitConverter;->convertMinimalCycling([BLjava/lang/Long;)[B
+
+    move-result-object v2
+    :try_end_min
+    .catch Ljava/lang/Exception; {:try_start_min .. :try_end_min} :catch_b
 
     goto :goto_7
 

@@ -7086,18 +7086,18 @@
 
     if-eqz v31, :cond_4b
 
-    add-int/lit8 v7, p1, 0x1
+    const-string v7, "ok"
+
+    invoke-static {}, Lcom/jichi/ob/SyncTally;->hitPending()V
 
     .line 2372
     iget-object v8, v1, Lcom/jichi/ob/MainActivity$startSync$5;->this$0:Lcom/jichi/ob/MainActivity;
 
-    invoke-static {v8, v10}, Lcom/jichi/ob/MainActivity$startSync$5;->invokeSuspend$updateStats(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
+    invoke-static {v8, v7}, Lcom/jichi/ob/MainActivity$startSync$5;->invokeSuspend$updateStats(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
 
     iget-object v8, v1, Lcom/jichi/ob/MainActivity$startSync$5;->this$0:Lcom/jichi/ob/MainActivity;
 
     const-string v42, "pending"
-
-    move/from16 p1, v7
 
     invoke-virtual {v6}, Lcom/jichi/ob/model/ActivityRecord;->getTitle()Ljava/lang/String;
 
@@ -9184,6 +9184,10 @@
     invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v4
+
+    invoke-static {v13}, Lcom/jichi/ob/SyncTally;->plusPending(I)I
+
+    move-result v13
 
     invoke-virtual {v4, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 

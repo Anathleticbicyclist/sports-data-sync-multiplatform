@@ -101,7 +101,13 @@ class UploadEngine(private val context: android.content.Context? = null) {
                 f
             } catch (e: Exception) {
                 Log.w(TAG, "Keep GPX预转FIT失败: ${e.message}")
-                fitData
+                // v9.7.3：不再把原始 GPX 当 FIT 往下传，改生成最小合法 FIT；再失败保留原字节（旧口径）
+                try {
+                    com.jichi.ob.GpxToFitConverter.convertMinimalForRecord(fitData, record)
+                } catch (e2: Exception) {
+                    Log.w(TAG, "Keep GPX最小FIT也失败: ${e2.message}")
+                    fitData
+                }
             }
         } else fitData
         // 预转换后已为 FIT，不再参与 GPX 时区适配
@@ -227,7 +233,10 @@ class UploadEngine(private val context: android.content.Context? = null) {
                     f
                 } catch (e: Exception) {
                     Log.w(TAG, "Outbase Keep自研转换失败: ${e.message}")
-                    fitData
+                    // v9.7.3: 不再把原始 GPX 当 .fit 上传（Outbase 按 FIT 解析必"处理失败"）——
+                    // 改走 convertMinimal 生成最小合法 FIT（保留时长/距离/卡路里/心率）；
+                    // convertMinimal 再失败由外层 catch 判失败，杜绝无效文件上传
+                    com.jichi.ob.GpxToFitConverter.convertMinimal(fitData, parseEpoch(record.startTime))
                 }
             } else {
                 val officialFit = try {
@@ -246,7 +255,8 @@ class UploadEngine(private val context: android.content.Context? = null) {
                     f
                 } catch (e: Exception) {
                     Log.w(TAG, "Outbase 自研转换也失败: ${e.message}")
-                    fitData
+                    // v9.7.3: 转换彻底失败直接判失败，禁止把原始 GPX 当 .fit 回传 Outbase
+                    return UploadResult(false, message = "Outbase FIT转换失败(源数据非FIT): ${e.message}")
                 }
             }
             val fileName = FileNameGenerator.generate(DataSource.OUTBASE, record, "fit")
@@ -423,7 +433,7 @@ class UploadEngine(private val context: android.content.Context? = null) {
                     f
                 } catch (e: Exception) {
                     Log.w(TAG, "行者 自研转换也失败: ${e.message}")
-                    fitData
+                    com.jichi.ob.GpxToFitConverter.convertMinimal(fitData, parseEpoch(record.startTime))
                 }
             } else fitData
 
@@ -521,7 +531,7 @@ class UploadEngine(private val context: android.content.Context? = null) {
                 } catch (e: Exception) {
                     Log.w(TAG, "迈金 GPX->FIT失败: ${e.message}")
                     convertedNote = " (⚠️转换失败: ${e.message})"
-                    fitData
+                    com.jichi.ob.GpxToFitConverter.convertMinimal(fitData, parseEpoch(record.startTime))
                 }
             }
 
@@ -600,8 +610,8 @@ class UploadEngine(private val context: android.content.Context? = null) {
                         Log.d(TAG, "黑鸟 GPX->FIT(自研兜底): ${fitData.size} -> ${f.size} bytes")
                         f
                     } catch (e: Exception) {
-                        Log.w(TAG, "黑鸟 自研转换也失败: ${e.message}")
-                        fitData
+                        Log.w(TAG, "黑鸟 自研转换也失败: ${e.message}，改最小FIT兜底")
+                        com.jichi.ob.GpxToFitConverter.convertMinimalForRecord(fitData, record)
                     }
                 }
             }
@@ -763,7 +773,7 @@ class UploadEngine(private val context: android.content.Context? = null) {
                 f ?: try {
                     val ff = GpxToFitConverter.convert(fitData)
                     Log.d(TAG, "高驰 GPX->FIT(自研兜底): ${fitData.size} -> ${ff.size} bytes"); ff
-                } catch (e: Exception) { Log.w(TAG, "高驰 自研转换失败: ${e.message}"); fitData }
+                } catch (e: Exception) { Log.w(TAG, "高驰 自研转换失败: ${e.message}"); com.jichi.ob.GpxToFitConverter.convertMinimalForRecord(fitData, record) }
             }
             if (fitBytes.size < 20 * 1024 || fitBytes.size > 200 * 1024 * 1024) {
                 return UploadResult(false, message = "高驰文件大小需20KB~200MB（当前${fitBytes.size}字节）")

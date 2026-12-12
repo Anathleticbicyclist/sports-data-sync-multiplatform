@@ -60,9 +60,11 @@
 
 # direct methods
 .method public constructor <init>(JI)V
-    .locals 0
+    .registers 4
+    .param p1, "ts"    # J
+    .param p3, "steps"    # I
 
-    .line 591
+    .line 641
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-wide p1, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
@@ -73,22 +75,22 @@
 .end method
 
 .method public static synthetic copy$default(Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;JIILjava/lang/Object;)Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
-    .locals 0
+    .registers 6
 
     and-int/lit8 p5, p4, 0x1
 
-    if-eqz p5, :cond_0
+    if-eqz p5, :cond_6
 
     iget-wide p1, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
-    :cond_0
+    :cond_6
     and-int/lit8 p4, p4, 0x2
 
-    if-eqz p4, :cond_1
+    if-eqz p4, :cond_c
 
     iget p3, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
 
-    :cond_1
+    :cond_c
     invoke-virtual {p0, p1, p2, p3}, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->copy(JI)Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
 
     move-result-object p0
@@ -99,7 +101,7 @@
 
 # virtual methods
 .method public final component1()J
-    .locals 2
+    .registers 3
 
     iget-wide v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
@@ -107,7 +109,7 @@
 .end method
 
 .method public final component2()I
-    .locals 1
+    .registers 2
 
     iget v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
 
@@ -115,7 +117,7 @@
 .end method
 
 .method public final copy(JI)Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
-    .locals 1
+    .registers 5
 
     new-instance v0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
 
@@ -125,91 +127,89 @@
 .end method
 
 .method public equals(Ljava/lang/Object;)Z
-    .locals 7
+    .registers 10
 
     const/4 v0, 0x1
 
-    if-ne p0, p1, :cond_0
+    if-ne p0, p1, :cond_4
 
     return v0
 
-    :cond_0
+    :cond_4
     instance-of v1, p1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
 
     const/4 v2, 0x0
 
-    if-nez v1, :cond_1
+    if-nez v1, :cond_a
 
     return v2
 
-    :cond_1
-    check-cast p1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
+    :cond_a
+    move-object v1, p1
+
+    check-cast v1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;
 
     iget-wide v3, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
-    iget-wide v5, p1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
+    iget-wide v5, v1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
-    cmp-long v1, v3, v5
+    cmp-long v7, v3, v5
 
-    if-eqz v1, :cond_2
-
-    return v2
-
-    :cond_2
-    iget v1, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
-
-    iget p1, p1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
-
-    if-eq v1, p1, :cond_3
+    if-eqz v7, :cond_16
 
     return v2
 
-    :cond_3
+    :cond_16
+    iget v3, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
+
+    iget v1, v1, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
+
+    if-eq v3, v1, :cond_1d
+
+    return v2
+
+    :cond_1d
     return v0
 .end method
 
 .method public final getSteps()I
-    .locals 1
+    .registers 2
 
-    .line 591
+    .line 641
     iget v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
 
     return v0
 .end method
 
 .method public final getTs()J
-    .locals 2
+    .registers 3
 
-    .line 591
+    .line 641
     iget-wide v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
     return-wide v0
 .end method
 
 .method public hashCode()I
-    .locals 2
+    .registers 4
 
     iget-wide v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
-    invoke-static {v0, v1}, Ljava/lang/Long;->hashCode(J)I
+    invoke-static {v0, v1}, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt$$ExternalSyntheticBackport0;->m(J)I
 
     move-result v0
 
-    mul-int/lit8 v0, v0, 0x1f
+    mul-int/lit8 v1, v0, 0x1f
 
-    iget v1, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
+    iget v2, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->steps:I
 
-    invoke-static {v1}, Ljava/lang/Integer;->hashCode(I)I
+    add-int/2addr v1, v2
 
-    move-result v1
-
-    add-int/2addr v0, v1
-
-    return v0
+    return v1
 .end method
 
 .method public toString()Ljava/lang/String;
-    .locals 5
+    .registers 6
 
     iget-wide v0, p0, Lcom/jichi/ob/api/KeepApi$decodeStepPoints$Pt;->ts:J
 
@@ -217,9 +217,13 @@
 
     new-instance v3, Ljava/lang/StringBuilder;
 
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
     const-string v4, "Pt(ts="
 
-    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
 
     invoke-virtual {v3, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 

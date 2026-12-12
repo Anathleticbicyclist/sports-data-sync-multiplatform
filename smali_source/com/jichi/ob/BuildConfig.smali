@@ -14,13 +14,13 @@
 
 .field public static final IGP_NATIVE_LOGIN:Z = true
 
-.field public static final VERSION_CODE:I = 0x17aea
+.field public static final VERSION_CODE:I = 0x17aeb
 
-.field public static final VERSION_NAME:Ljava/lang/String; = "9.7.2"
+.field public static final VERSION_NAME:Ljava/lang/String; = "9.7.4"
 
-.field public static final WAHOO_CLIENT_ID:Ljava/lang/String; = "YOUR_WAHOO_CLIENT_ID"
+.field public static final WAHOO_CLIENT_ID:Ljava/lang/String; = "WAHOO_CLIENT_ID_PLACEHOLDER"
 
-.field public static final WAHOO_CLIENT_SECRET:Ljava/lang/String; = "YOUR_WAHOO_CLIENT_SECRET"
+.field public static final WAHOO_CLIENT_SECRET:Ljava/lang/String; = "WAHOO_CLIENT_SECRET_PLACEHOLDER"
 
 
 # direct methods

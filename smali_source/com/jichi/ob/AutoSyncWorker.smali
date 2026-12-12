@@ -480,6 +480,8 @@
     .locals 0
 
     .line 36
+    invoke-static {}, Lcom/jichi/ob/SyncTally;->reset()V
+
     invoke-direct {p0, p1, p2, p3}, Lcom/jichi/ob/AutoSyncWorker;->doSync(Lcom/jichi/ob/model/DataSource;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
     move-result-object p0
@@ -8154,7 +8156,7 @@
 
     if-eqz v4, :cond_39
 
-    add-int/lit8 v26, v26, 0x1
+    invoke-static {}, Lcom/jichi/ob/SyncTally;->hitPending()V
 
     .line 531
     :try_start_79
@@ -9993,6 +9995,10 @@
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v0
+
+    invoke-static {v13}, Lcom/jichi/ob/SyncTally;->plusPending(I)I
+
+    move-result v13
 
     invoke-virtual {v0, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 

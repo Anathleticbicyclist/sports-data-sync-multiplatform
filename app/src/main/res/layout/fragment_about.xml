@@ -56,7 +56,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="开发体验版 v9.6.9"
+                    android:text="开发体验版 v9.7.4"
                     android:textColor="@color/primary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -89,7 +89,7 @@
             android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#EAF4FF"
+            app:cardBackgroundColor="@color/about_card_blue"
             app:strokeColor="@color/primary"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -136,7 +136,7 @@
             android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#EAF4FF"
+            app:cardBackgroundColor="@color/about_card_blue"
             app:strokeColor="@color/primary"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -184,7 +184,7 @@
             android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#EAF4FF"
+            app:cardBackgroundColor="@color/about_card_blue"
             app:strokeColor="@color/primary"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -231,7 +231,7 @@
             android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#EAF4FF"
+            app:cardBackgroundColor="@color/about_card_blue"
             app:strokeColor="@color/primary"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -279,7 +279,7 @@
             android:focusable="true"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#FFF8E6"
+            app:cardBackgroundColor="@color/about_card_amber"
             app:strokeColor="#D97706"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -340,10 +340,10 @@
                 app:strokeColor="#E3EEFA"
                 app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋 本次更新 (v9.6.9)" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/text_primary" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="📦 v9.6.9 多日轨迹合并重做：里程/计时/爬升/卡路里取各段码表原值、按天自动分圈；新增临时运动码表页（定位/速度/海拔与蓝牙传感器可导出FIT、GPX）；优化记录中心热力图；优化上传佳明伪装" android:textSize="12sp" android:textColor="@color/text_primary" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）" android:textSize="12sp" android:textColor="@color/text_primary" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制" android:textSize="12sp" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋 本次更新 (v9.7.4)" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="📦 v9.7.4&#10;修复FIT格式被拒。&#10;修复运动类型误判。&#10;修复上传全部失败。" android:textSize="12sp" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="📦 v9.7.2 优化APP上传算法，提高稳定性。" android:textSize="12sp" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="📦 v9.7.1 优化迈金骑行台数据传输其他平台算法，优化黑鸟上传其他平台稳定性，优化数据合并算法，优化KEEP同步拉取算法，优化开发测试体验" android:textSize="12sp" android:textColor="@color/text_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

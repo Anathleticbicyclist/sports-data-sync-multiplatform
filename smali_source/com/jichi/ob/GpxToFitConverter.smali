@@ -511,11 +511,16 @@
 
     invoke-direct {v11, v3, v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
 
-    invoke-virtual {v11, v3, v5, v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    # r62: file_id 定义 type 0x86(uint32)，manuf/product 回规范 0x84(uint16)——黑鸟按规范硬校验拒 manuf u32（D2/D3 实测钉死）
+    move-wide/from16 v16, v6
+
+    const/4 v6, 0x4
+
+    const/16 v7, 0x86
+
+    invoke-virtual {v11, v3, v6, v7}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
 
     move-result-object v11
-
-    move-wide/from16 v16, v6
 
     const/4 v6, 0x2
 
@@ -525,7 +530,9 @@
 
     move-result-object v11
 
-    invoke-virtual {v11, v6, v6, v7}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 0x2
+
+    invoke-virtual {v11, v10, v6, v7}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
 
     move-result-object v11
 
@@ -551,15 +558,28 @@
     .line 293
     sget-object v13, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
 
+    # r62: file_id 数据体与定义一致：记录头 local 0 + type u32(4) + manuf u16(255) + product u16(1)
     const/4 v6, 0x3
-
-    invoke-direct {v13, v11, v6}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
 
     invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
 
-    invoke-direct {v13, v11, v7}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    invoke-direct {v13, v11, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
 
-    invoke-direct {v13, v11, v5}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    const/16 v7, 0xff
+
+    invoke-direct {v13, v11, v7}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    invoke-direct {v13, v11, v5}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    invoke-direct {v13, v11, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
 
     const-wide/32 v21, 0x259d4c00
 
@@ -3597,13 +3617,18 @@
 
     if-eqz v3, :cond_7
 
+    # r61: 修复 indoorwalking 落点常量污染——显式 Pair(11,16)（原 Pair(v2,v4) 承接残留值成 (1,14)）
     new-instance p1, Lkotlin/Pair;
+
+    const/16 v2, 0xb
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v2
 
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    const/16 v3, 0x10
+
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v3
 
@@ -3806,7 +3831,8 @@
     :goto_0
     new-instance p1, Lkotlin/Pair;
 
-    const/16 v2, 0xa
+    # r48: 训练/健身/workout 运动映射 sport 10->2（Outbase 拒收 10，兜底骑行）
+    const/16 v2, 0x2
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -3861,13 +3887,18 @@
     .line 181
     :cond_10
     :goto_3
+    # r61: 修复 walking 落点常量污染——显式 Pair(11,2)（原 Pair(v2,v6) 承接残留值成 (1,2)）
     new-instance p1, Lkotlin/Pair;
+
+    const/16 v2, 0xb
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v2
 
-    invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    const/4 v3, 0x2
+
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v3
 
@@ -3901,13 +3932,16 @@
     :goto_5
     new-instance p1, Lkotlin/Pair;
 
-    const/16 v2, 0x10
+    # v9.7.3: mountaineering 16 -> hiking 17/sub 3(trail)。Outbase 实测拒收 sport=16（暂不支持的运动类型），17 通过
+    const/16 v2, 0x11
 
     invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v2
 
-    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    const/4 v3, 0x3
+
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v3
 
@@ -4940,6 +4974,712 @@
 
 
 # virtual methods
+# v9.7.3: 按 record.startTime 解析起始时间后生成最小 FIT。
+# 解析口径与 UploadEngine.parseEpoch 一致：trim -> toLongOrNull，>1e12 视为毫秒除 1000；
+# 解析不到/record 为空时由 convertMinimal 用当前时间兜底。供中央预转/黑鸟/高驰等回退点调用。
+.method public static final convertMinimalForRecord([BLcom/jichi/ob/model/ActivityRecord;)[B
+    .locals 1
+
+    # r56: 兜底换接 FitFallback 全轨迹 FIT（startTime 取 record），失败硬失败
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Lcom/jichi/ob/FitFallback;->convertSafeForRecord([BLcom/jichi/ob/model/ActivityRecord;Z)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public final convertMinimal([BLjava/lang/Long;)[B
+    .locals 28
+
+    # r58 shim: 有轨迹点走 FitBridge→FitFallback 全轨迹 FIT（保留逐点心率/海拔）；
+    # 零点 training/显式最小 FIT 调用落入 :cm_r56_skip 原最小 FIT 逻辑。
+    # 接线隔离到 javac 生成类 FitBridge：本方法头只做单槽对象传参（[B 与 Long 各 1 槽），
+    # 杜绝 Long 装箱对象误当 primitive long 宽值（r57 VerifyError 根因）。
+    invoke-static/range {p1 .. p2}, Lcom/jichi/ob/FitBridge;->fullTrackOrNull([BLjava/lang/Long;)[B
+
+    move-result-object v0
+
+    if-eqz v0, :cm_r56_skip
+
+    return-object v0
+
+    :cm_r56_skip
+
+    # v9.7.3: 无轨迹点活动（Keep training 等）最小合法 FIT：仅 file_id/event/device_info/session/lap/
+    # activity，时长/距离/卡路里/心率取 <jichi:*> 元数据，startUnix 取 record.startTime（<=0 用当前时间）。
+    # Outbase 实测接受 0 记录 FIT（C5 sport=2），拒收 sport=0/10/16，sport 按 detectSportFromGpx 兜底 2。
+    # 无点且无统计数据抛 IllegalArgumentException，调用方判失败，杜绝 GPX 冒充 .fit 上传。
+
+    move-object/from16 v0, p0
+
+    move-object/from16 v1, p1
+
+    # ---- meta 与有效性 ----
+    new-instance v3, Ljava/lang/String;
+
+    sget-object v4, Lkotlin/text/Charsets;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-direct {v3, v1, v4}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+
+    move-object v1, v3
+
+    invoke-direct {v0, v1}, Lcom/jichi/ob/GpxToFitConverter;->parseMeta(Ljava/lang/String;)Lcom/jichi/ob/GpxToFitConverter$Meta;
+    move-result-object v8
+
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getDur()J
+    move-result-wide v4
+    const-wide/16 v6, 0x0
+    cmp-long v3, v4, v6
+    if-gtz v3, :cm_metaok
+
+    :cm_ck1
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getCal()I
+    move-result v3
+    if-gtz v3, :cm_metaok
+
+    :cm_ck2
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getAvgHr()I
+    move-result v3
+    if-gtz v3, :cm_metaok
+
+    :cm_ck3
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getDist()D
+    move-result-wide v4
+    const-wide/16 v6, 0x0
+    cmpg-double v3, v4, v6
+    if-gtz v3, :cm_metaok
+
+    new-instance v3, Ljava/lang/IllegalArgumentException;
+    const-string v4, "\u65e0\u6709\u6548\u8f68\u8ff9\u70b9\u4e14\u65e0\u7edf\u8ba1\u6570\u636e"
+
+    invoke-direct {v3, v4}, Ljava/lang/IllegalArgumentException;-><init>(Ljava/lang/String;)V
+
+    throw v3
+
+    :cm_metaok
+    # ---- fit0: p2 为 Long?，空→当前时间，否则 longValue ----
+    move-object/from16 v10, p2
+    if-eqz v10, :cm_now
+    invoke-virtual {v10}, Ljava/lang/Long;->longValue()J
+    move-result-wide v24
+    goto :cm_fit0
+
+    :cm_now
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v4
+    const-wide/16 v6, 0x3e8
+    div-long/2addr v4, v6
+    move-wide/from16 v24, v4
+
+    :cm_fit0
+    # ---- dur（缺省1s）/ durMs / fitLast ----
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getDur()J
+    move-result-wide v4
+    const-wide/16 v6, 0x0
+    cmp-long v3, v4, v6
+    if-lez v3, :cm_dur
+
+    const-wide/16 v4, 0x1
+
+    :cm_dur
+    const-wide/16 v6, 0x3e8
+    mul-long/2addr v4, v6
+    move-wide/from16 v22, v4
+
+    move-wide/from16 v26, v24
+    move-wide/from16 v4, v22
+    const-wide/16 v6, 0x3e8
+    div-long/2addr v4, v6
+    add-long v26, v26, v4
+
+    # ---- 统计字段 ----
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getCal()I
+    move-result v3
+    move/from16 v18, v3
+
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getAvgHr()I
+    move-result v3
+    move/from16 v19, v3
+
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getMaxHr()I
+    move-result v3
+    move/from16 v20, v3
+
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getDist()D
+    move-result-wide v4
+    const-wide v6, 0x4059000000000000L    # 100.0
+    mul-double/2addr v4, v6
+    double-to-int v3, v4
+    move/from16 v21, v3
+
+    # ---- sport/sub ----
+    invoke-direct {v0, v1}, Lcom/jichi/ob/GpxToFitConverter;->detectSportFromGpx(Ljava/lang/String;)Lkotlin/Pair;
+    move-result-object v9
+
+    invoke-virtual {v9}, Lkotlin/Pair;->getFirst()Ljava/lang/Object;
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/Integer;
+
+    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    if-gtz v3, :cm_hassport
+
+    const/4 v3, 0x2
+
+    :cm_hassport
+    move/from16 v16, v3
+
+    invoke-virtual {v9}, Lkotlin/Pair;->getSecond()Ljava/lang/Object;
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/Integer;
+
+    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    move/from16 v17, v3
+
+    # ---- body 流 ----
+    new-instance v3, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v3}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    move-object v2, v3
+
+    # ---- file_id ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 0
+    const/4 v11, 0
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/4 v10, 0
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 1
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 2
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 4
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 4
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/16 v10, 255
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+
+    # ---- event ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 1
+    const/16 v11, 21
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/16 v10, 253
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 0
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 1
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+
+    # ---- device_info ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 2
+    const/16 v11, 23
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/4 v10, 0
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 1
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 253
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 2
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/16 v10, 255
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+
+    # ---- session ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 3
+    const/16 v11, 18
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/16 v10, 253
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 2
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 3
+    const/4 v11, 4
+    const/16 v12, 133
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 4
+    const/4 v11, 4
+    const/16 v12, 133
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 5
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 6
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 7
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 8
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 9
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 11
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 14
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 15
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 16
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 17
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 18
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 19
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 20
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 21
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 22
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 23
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 26
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 124
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 125
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 3
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v26
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move/from16 v10, v16
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move/from16 v10, v17
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v22
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v22
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move/from16 v10, v21
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move/from16 v10, v18
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    move/from16 v10, v19
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move/from16 v10, v20
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getAvgCadence()I
+    move-result v3
+    invoke-direct {v0, v2, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+
+    # ---- lap ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 4
+    const/16 v11, 19
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/16 v10, 253
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 2
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 3
+    const/4 v11, 4
+    const/16 v12, 133
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 4
+    const/4 v11, 4
+    const/16 v12, 133
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 7
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 8
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 9
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 11
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 13
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 14
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 15
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 16
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 17
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 18
+    const/4 v11, 1
+    const/4 v12, 2
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 19
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 20
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 21
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 22
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 32
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 110
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/16 v10, 111
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 4
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v26
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v22
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v22
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move/from16 v10, v21
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move/from16 v10, v18
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    move/from16 v10, v19
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move/from16 v10, v20
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    invoke-virtual {v8}, Lcom/jichi/ob/GpxToFitConverter$Meta;->getAvgCadence()I
+    move-result v3
+    invoke-direct {v0, v2, v3}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 0
+    int-to-long v4, v10
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+
+    # ---- activity ----
+    new-instance v3, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    const/4 v10, 5
+    const/16 v11, 34
+    invoke-direct {v3, v10, v11}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;-><init>(II)V
+    const/16 v10, 253
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 0
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 1
+    const/4 v11, 2
+    const/16 v12, 132
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 2
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 3
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 4
+    const/4 v11, 1
+    const/4 v12, 0
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    const/4 v10, 5
+    const/4 v11, 4
+    const/16 v12, 134
+    invoke-virtual {v3, v10, v11, v12}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->f(III)Lcom/jichi/ob/GpxToFitConverter$DefBuilder;
+    move-result-object v3
+    invoke-virtual {v3}, Lcom/jichi/ob/GpxToFitConverter$DefBuilder;->build()[B
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/io/ByteArrayOutputStream;->write([B)V
+    const/4 v10, 5
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v26
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    move-wide/from16 v4, v22
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+    const/4 v10, 1
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u16(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    const/4 v10, 0
+    invoke-direct {v0, v2, v10}, Lcom/jichi/ob/GpxToFitConverter;->u8(Ljava/io/ByteArrayOutputStream;I)V
+    move-wide/from16 v4, v24
+    const-wide/32 v6, 0x259d4c00
+    sub-long/2addr v4, v6
+    invoke-direct {v0, v2, v4, v5}, Lcom/jichi/ob/GpxToFitConverter;->u32(Ljava/io/ByteArrayOutputStream;J)V
+
+    # ---- 组装 ----
+    invoke-virtual {v2}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+    move-result-object v3
+
+    invoke-direct {v0, v3}, Lcom/jichi/ob/GpxToFitConverter;->buildFitFile([B)[B
+    move-result-object v3
+
+    return-object v3
+.end method
 .method public final convert([BI)[B
     .locals 18
 
@@ -5609,7 +6349,8 @@
 
     const/4 v3, 0x2
 
-    const/16 v4, 0xa
+    # r48: training/skiing/rowing 共用 sport 常量 10->2（方案A，骑行兜底）
+    const/16 v4, 0x2
 
     const/4 v5, 0x0
 
@@ -5929,4 +6670,127 @@
         0x4c1008da -> :sswitch_1
         0x5c6f15bf -> :sswitch_0
     .end sparse-switch
+.end method
+
+
+# ===== r54 隔离转换辅助（监督方口径：r52 逻辑只许进辅助，上传方法本体=r51 基线）=====
+
+.method public static final toCyclingGpx([B)[B
+    .locals 3
+
+    # GPX <name> 运动标记统一改写为 cycling（行者/黑鸟统一骑行口径）
+    # 仅影响 sport 检测/产物运动类型；轨迹、心率、海拔、时长、距离数据零改动
+    # 异常/非文本原样返回，绝不抛出
+    if-eqz p0, :cond_tcg_orig
+
+    :try_start_tcg
+    new-instance v0, Ljava/lang/String;
+
+    const-string v1, "UTF-8"
+
+    invoke-static {v1}, Ljava/nio/charset/Charset;->forName(Ljava/lang/String;)Ljava/nio/charset/Charset;
+
+    move-result-object v1
+
+    invoke-direct {v0, p0, v1}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+
+    const-string v1, "(?<=<name>)[^<]*(?=</name>)"
+
+    const-string v2, "cycling"
+
+    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "UTF-8"
+
+    invoke-static {v1}, Ljava/nio/charset/Charset;->forName(Ljava/lang/String;)Ljava/nio/charset/Charset;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+
+    move-result-object v0
+    :try_end_tcg
+    .catch Ljava/lang/Exception; {:try_start_tcg .. :try_end_tcg} :catch_tcg
+
+    return-object v0
+
+    :catch_tcg
+    move-exception v0
+
+    :cond_tcg_orig
+    return-object p0
+.end method
+
+.method public static final startTimeSafe(Lcom/jichi/ob/model/ActivityRecord;)Ljava/lang/String;
+    .locals 1
+
+    # 挂起恢复帧 p3=null 时代的 null 安全起始时间取值；null 返回 "0"（下游按无起始时间处理）
+    if-eqz p0, :cond_sst_null
+
+    invoke-virtual {p0}, Lcom/jichi/ob/model/ActivityRecord;->getStartTime()Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_sst_null
+
+    return-object v0
+
+    :cond_sst_null
+    const-string v0, "0"
+
+    return-object v0
+.end method
+
+.method public static synthetic convertCycling$default(Lcom/jichi/ob/GpxToFitConverter;[BIILjava/lang/Object;)[B
+    .locals 2
+
+    # 行者/黑鸟统一骑行：忽略 sport/mask 入参，name→cycling 后强制 sport=2 转换
+    invoke-static {p1}, Lcom/jichi/ob/GpxToFitConverter;->toCyclingGpx([B)[B
+
+    move-result-object v0
+
+    const/4 v1, 0x2
+
+    invoke-virtual {p0, v0, v1}, Lcom/jichi/ob/GpxToFitConverter;->convert([BI)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public final convertMinimalCycling([BLjava/lang/Long;)[B
+    .locals 1
+
+    # r58: 行者/黑鸟统一骑行——FitBridge.cycling（FitFallback 全轨迹 FIT sport=cycling），失败硬失败
+    invoke-static {p1, p2}, Lcom/jichi/ob/FitBridge;->cycling([BLjava/lang/Long;)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static final convertMinimalForRecordCycling([BLcom/jichi/ob/model/ActivityRecord;)[B
+    .locals 1
+
+    # r56: 行者/黑鸟统一骑行——FitFallback 全轨迹 FIT（sport=cycling），失败硬失败
+    const/4 v0, 0x1
+
+    invoke-static {p0, p1, v0}, Lcom/jichi/ob/FitFallback;->convertSafeForRecord([BLcom/jichi/ob/model/ActivityRecord;Z)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public final convertMinimalPassthrough([BLjava/lang/Long;)[B
+    .locals 1
+
+    # r58: 兜底走 FitBridge.passthrough（FitFallback 全轨迹 FIT，保留逐点心率/海拔），失败硬失败
+    invoke-static {p1, p2}, Lcom/jichi/ob/FitBridge;->passthrough([BLjava/lang/Long;)[B
+
+    move-result-object v0
+
+    return-object v0
 .end method

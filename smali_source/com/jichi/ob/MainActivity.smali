@@ -1068,7 +1068,7 @@
     sput-object v0, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
 
     .line 97
-    const-string/jumbo v0, "v9.7.2"
+    const-string/jumbo v0, "v9.7.4"
 
     sput-object v0, Lcom/jichi/ob/MainActivity;->APP_VERSION:Ljava/lang/String;
 
@@ -32896,6 +32896,8 @@
     .locals 21
 
     move-object/from16 v1, p0
+
+    invoke-static {}, Lcom/jichi/ob/SyncTally;->reset()V
 
     .line 2166
     iget-boolean v0, v1, Lcom/jichi/ob/MainActivity;->taskActive:Z

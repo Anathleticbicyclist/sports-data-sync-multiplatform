@@ -245,6 +245,8 @@ object GpxToFitConverter {
      *  FIT sport 枚举：1=running 2=cycling 5=swimming 10=training 11=walking 16=mountaineering
      *  17=hiking 18=multisport；sub_sport：2=street 3=trail 6=indoor_cycling 7=road 8=mountain
      *  14=indoor_running 16=indoor_walking 21=indoor_swimming 30=open_water。
+     *  v9.7.3: Outbase 实测拒收 sport=0/10/16（"暂不支持的运动类型"），接受 1/2/5/11/17；
+     *  mountaineering 统一映射 17=hiking(sub 3=trail)。
      *  识别失败返回 Pair(-1, 0)（由调用方决定兜底）。 */
     private fun detectSportFromGpx(gpx: String): Pair<Int, Int> {
         return try {
@@ -258,8 +260,8 @@ object GpxToFitConverter {
                 // 跑步
                 name.contains("indoorrunning") || name.contains("treadmill") -> Pair(1, 14) // indoor_running
                 name.contains("running") || name.contains("run") -> Pair(1, 2)              // street
-                // 登山（mountaineering 不能落到 hiking，先匹配）
-                name.contains("mountaineering") || name.contains("mountaineer") -> Pair(16, 0)
+                // 登山（mountaineering 先匹配；v9.7.3 起映射 17=hiking——Outbase 拒收 16）
+                name.contains("mountaineering") || name.contains("mountaineer") -> Pair(17, 3)
                 name.contains("hiking") || name.contains("hike") || name.contains("trail") -> Pair(17, 3)
                 // 步行
                 name.contains("indoorwalking") -> Pair(11, 16)                              // indoor_walking
@@ -269,7 +271,7 @@ object GpxToFitConverter {
                 name.contains("swimming") || name.contains("swim") -> Pair(5, 30)           // open_water
                 // 铁三 / 健身
                 name.contains("triathlon") || name.contains("multisport") -> Pair(18, 0)
-                name.contains("fitness") || name.contains("workout") || name.contains("training") -> Pair(10, 0)
+                name.contains("fitness") || name.contains("workout") || name.contains("training") -> Pair(2, 0)   // r48: 训练类兜底骑行（Outbase 拒收 10）
                 else -> Pair(-1, 0)
             }
         } catch (_: Exception) { Pair(-1, 0) }
@@ -290,6 +292,89 @@ object GpxToFitConverter {
         val meta = parseMeta(gpxStr)
         // v8.1.4: 单点兜底时用 Keep 详情元数据覆盖 total_distance/时长（cal/hr 单点场景无真实值，按现有规则计算）
         return convertPoints(pts, resolvedSport, meta.dist, meta.dur, detSub, meta.avgCadence)
+    }
+
+    /** v9.7.3: 无轨迹点活动（Keep training 等）生成最小合法 FIT——仅 file_id/event/device_info/
+     *  session/lap/activity，时长/距离/卡路里/心率取 GPX <jichi:*> 元数据，起始时间取调用方传入的
+     *  record.startTime（<=0 时用当前时间）。实测 Outbase 接受 0 记录 FIT（C5 sport=2 通过），且拒收
+     *  sport=0/10/16，故 sport 按 detectSportFromGpx 兜底 2（骑行）。
+     *  无点且无统计数据时抛 IllegalArgumentException，调用方判失败——禁止把原始 GPX 当 .fit 上传。 */
+    /** v9.7.3: 按 record.startTime 解析起始时间后生成最小 FIT（解析口径与 UploadEngine.parseEpoch 一致：
+     *  trim 后 toLongOrNull，>1e12 视为毫秒除 1000；解析不到由 convertMinimal 用当前时间兜底）。
+     *  供中央预转/黑鸟/高驰等回退点调用；再失败抛出由调用方判失败。 */
+    @JvmStatic
+    fun convertMinimalForRecord(gpx: ByteArray, record: com.jichi.ob.model.ActivityRecord?): ByteArray {
+        val s = record?.startTime
+        var start: Long? = null
+        if (!s.isNullOrBlank()) {
+            val t = s.trim().toLongOrNull()
+            if (t != null) start = if (t > 1_000_000_000_000L) t / 1000L else t
+        }
+        return convertMinimal(gpx, start)
+    }
+
+    fun convertMinimal(gpx: ByteArray, startUnix: Long?): ByteArray {
+        val gpxStr = String(gpx, Charsets.UTF_8)
+        val meta = parseMeta(gpxStr)
+        require(meta.dur > 0 || meta.dist > 0 || meta.cal > 0 || meta.avgHr > 0) { "无有效轨迹点且无统计数据" }
+        val fit0 = if (startUnix != null && startUnix > 0) startUnix else (System.currentTimeMillis() / 1000)
+        val durS = if (meta.dur > 0) meta.dur else 1L
+        val durMs = durS * 1000L
+        val fitLast = fit0 + durS
+        val (detSport, detSub) = detectSportFromGpx(gpxStr)
+        val sport = if (detSport > 0) detSport else 2
+        val distCm = (meta.dist * 100.0).toInt()
+        val out = ByteArrayOutputStream()
+        // file_id (local 0, global 0)
+        out.write(DefBuilder(0, 0).f(0, 1, 0x00).f(1, 2, 0x84).f(2, 2, 0x84).f(4, 4, 0x86).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x00); u8(o, 4); u16(o, 255); u16(o, 1); u32(o, fit0 - FIT_EPOCH_OFFSET)
+        }.toByteArray())
+        // event (local 1, global 21)
+        out.write(DefBuilder(1, 21).f(253, 4, 0x86).f(0, 1, 0x00).f(1, 1, 0x00).f(3, 1, 0x00).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x01); u32(o, fit0 - FIT_EPOCH_OFFSET); u8(o, 0); u8(o, 0); u8(o, 0)
+        }.toByteArray())
+        // device_info (local 2, global 23)
+        out.write(DefBuilder(2, 23).f(0, 1, 0x00).f(1, 1, 0x00).f(253, 4, 0x86).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x02); u8(o, 255); u8(o, 1); u32(o, fit0 - FIT_EPOCH_OFFSET)
+        }.toByteArray())
+        // session (local 3, global 18)
+        out.write(DefBuilder(3, 18).f(253, 4, 0x86).f(2, 4, 0x86).f(3, 4, 0x85).f(4, 4, 0x85)
+            .f(5, 1, 0x00).f(6, 1, 0x00).f(7, 4, 0x86).f(8, 4, 0x86).f(9, 4, 0x86)
+            .f(11, 2, 0x84).f(14, 2, 0x84).f(15, 2, 0x84).f(16, 1, 0x02).f(17, 1, 0x02)
+            .f(18, 1, 0x02).f(19, 1, 0x02).f(20, 2, 0x84).f(21, 2, 0x84).f(22, 2, 0x84)
+            .f(23, 2, 0x84).f(26, 2, 0x84).f(33, 2, 0x84).f(124, 4, 0x86).f(125, 4, 0x86).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x03); u32(o, fitLast - FIT_EPOCH_OFFSET); u32(o, fit0 - FIT_EPOCH_OFFSET)
+            u32(o, 0); u32(o, 0); u8(o, sport); u8(o, detSub)
+            u32(o, durMs); u32(o, durMs); u32(o, distCm.toLong()); u16(o, meta.cal)
+            u16(o, 0); u16(o, 0); u8(o, meta.avgHr); u8(o, meta.maxHr); u8(o, 0); u8(o, 0)
+            u16(o, 0); u16(o, 0); u16(o, 0); u16(o, 0); u16(o, 1); u16(o, 0)
+            u32(o, 0); u32(o, 0)
+        }.toByteArray())
+        // lap (local 4, global 19)
+        out.write(DefBuilder(4, 19).f(253, 4, 0x86).f(2, 4, 0x86).f(3, 4, 0x85).f(4, 4, 0x85)
+            .f(7, 4, 0x86).f(8, 4, 0x86).f(9, 4, 0x86).f(11, 2, 0x84).f(13, 2, 0x84)
+            .f(14, 2, 0x84).f(15, 1, 0x02).f(16, 1, 0x02).f(17, 1, 0x02).f(18, 1, 0x02)
+            .f(19, 2, 0x84).f(20, 2, 0x84).f(21, 2, 0x84).f(22, 2, 0x84).f(32, 2, 0x84)
+            .f(110, 4, 0x86).f(111, 4, 0x86).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x04); u32(o, fitLast - FIT_EPOCH_OFFSET); u32(o, fit0 - FIT_EPOCH_OFFSET)
+            u32(o, 0); u32(o, 0); u32(o, durMs); u32(o, durMs); u32(o, distCm.toLong()); u16(o, meta.cal)
+            u16(o, 0); u16(o, 0); u8(o, meta.avgHr); u8(o, meta.maxHr); u8(o, 0); u8(o, 0)
+            u16(o, 0); u16(o, 0); u16(o, 0); u16(o, 0); u16(o, 1)
+            u32(o, 0); u32(o, 0)
+        }.toByteArray())
+        // activity (local 5, global 34)
+        out.write(DefBuilder(5, 34).f(0, 4, 0x86).f(1, 4, 0x86).f(2, 2, 0x84)
+            .f(3, 1, 0x00).f(4, 1, 0x00).f(5, 1, 0x00).f(6, 4, 0x86).build())
+        out.write(ByteArrayOutputStream().also { o ->
+            u8(o, 0x05); u32(o, fitLast - FIT_EPOCH_OFFSET); u32(o, durMs)
+            u16(o, 1); u8(o, 0); u8(o, 0); u8(o, 0); u32(o, fit0 - FIT_EPOCH_OFFSET)
+        }.toByteArray())
+        return buildFitFile(out.toByteArray())
     }
 
     /**
@@ -351,15 +436,17 @@ object GpxToFitConverter {
         val fileProduct = mergeInfo?.product ?: 1
         val fileSerial = mergeInfo?.serialNumber ?: 0L
         if (fileSerial > 0) {
-            out.write(DefBuilder(0, 0).f(0, 1, 0x00).f(1, 2, 0x84).f(2, 2, 0x84).f(3, 4, 0x86).f(4, 4, 0x86).build())
+            // r62: file_id type 用 uint32(0x86)，manuf/product uint16(0x84)——C86b 三平台实测全绿布局（黑鸟按规范硬校验 manuf 为 u16）
+            out.write(DefBuilder(0, 0).f(0, 4, 0x86).f(1, 2, 0x84).f(2, 2, 0x84).f(3, 4, 0x86).f(4, 4, 0x86).build())
             out.write(ByteArrayOutputStream().also { o ->
-                u8(o, 0x00); u8(o, 4); u16(o, fileManufacturer); u16(o, fileProduct)
+                u8(o, 0x00); u32(o, 4); u16(o, fileManufacturer); u16(o, fileProduct)
                 u32(o, fileSerial); u32(o, fit0 - FIT_EPOCH_OFFSET)
             }.toByteArray())
         } else {
-            out.write(DefBuilder(0, 0).f(0, 1, 0x00).f(1, 2, 0x84).f(2, 2, 0x84).f(4, 4, 0x86).build())
+            // r62: 同上，type uint32 / manuf+product uint16
+            out.write(DefBuilder(0, 0).f(0, 4, 0x86).f(1, 2, 0x84).f(2, 2, 0x84).f(4, 4, 0x86).build())
             out.write(ByteArrayOutputStream().also { o ->
-                u8(o, 0x00); u8(o, 4); u16(o, fileManufacturer); u16(o, fileProduct); u32(o, fit0 - FIT_EPOCH_OFFSET)
+                u8(o, 0x00); u32(o, 4); u16(o, fileManufacturer); u16(o, fileProduct); u32(o, fit0 - FIT_EPOCH_OFFSET)
             }.toByteArray())
         }
 
