@@ -102,11 +102,11 @@ jobs:
           name: SportsDataSyncIOS-unsigned-ipa
           path: ios/build/*.ipa
 
-      - name: 挂到 v9.7.1 Release
-        if: github.event_name == 'workflow_dispatch'
+      - name: 挂到 v9.7.5 Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v9.7.1
+          tag_name: v9.7.5
           files: ios/build/*.ipa
           append_body: true
           body: ' '
