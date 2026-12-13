@@ -4,7 +4,7 @@
 
 <p align="center"><img src="app_icon/app_icon_512.png" width="128" alt="App图标"/></p>
 
-**让运动数据自由流动 — 21平台运动数据互传工具**
+**让运动数据自由流动 — 20 家平台运动数据互传工具**
 
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
@@ -12,9 +12,9 @@
 [![Version](https://img.shields.io/badge/Version-v9.7.5-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明国际 / 佳明中国 / 高驰中国 / Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / CyCity** 二十一平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到iGPSPORT/百锐腾；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
+一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider** 二十家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin International / Garmin China / COROS China / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / CyCity** — twenty-one platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — twenty platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 版本更新日志已移至文末：[📋 更新日志](#-更新日志)
 
@@ -72,7 +72,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 登录 | 顶部品牌横幅；一键登录检测（检测按钮 + 自动检查登录态开关）；Outbase 独立专区；已登录平台(8)以卡片展示条数与上/下传统计，可重新登录；底部四 Tab |
 | 数据同步设置 | 数据来源（单选）、同步目标（可多选，Keep 标注半自动导入）；提示已隐藏的来源/目标数量；同步数量与跳过条数滑块；迈金坐标 GCJ-02→WGS-84 三开关（七牛云建议关、fit_content 建议开、文件夹本地转换） |
 | 同步 | 同步任务卡片（多来源×多目标，可运行、增量自动）、新建任务；统计卡片（上传/跳过/失败）；后台自动同步（检测间隔 15 分钟，WorkManager 跨开机恢复）；开始同步，停止/测试/复制/清记忆；运行日志（前台显示最近 3 条，可看完整日志、暂停滚动、清空） |
-| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.7.0)；开源免费与赞赏支持 |
+| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.7.5)；开源免费与赞赏支持 |
 
 > **v7.7.7 起全面 UI 重塑**：扁平化、清新、前卫的设计风格（参考现代移动端设计语言），主色统一为天蓝 `#2B8CFF`，四个页面风格继承统一；平台品牌色小圆点是设计亮点（设置页选中时圆点点亮为对应品牌色）。
 
@@ -116,7 +116,9 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | iGPSPORT | 账号登录 |
 | 行者 | 账号登录 |
 | 迈金 | 账号登录 |
+| 智骑 ThinkRider | 账号登录（纯API） |
 | 黑鸟单车 | 账号登录 |
+| 百锐腾 | 账号登录 |
 | 捷安特 | 账号登录（纯API直传） |
 | Outbase | 手机号验证码登录 |
 | Intervals.icu | 个人 API Key（官方开放 API 直传） |
@@ -131,6 +133,8 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 高驰国际 | 账号登录 |
 | Strava | 网页账号登录（浏览器内登录成功后自动保存登录态） |
 | Wahoo | 账号登录 |
+| MyWhoosh | 账号+密码登录（纯API） |
+| Zwift | 账号+密码登录（纯API） |
 
 > ⚠️ **佳明账号**：若开启两步验证(MFA)，需先在佳明App中关闭，当前版本不支持MFA验证码输入。**佳明对频繁登录有风控（限流/人机验证）**：请保证账号密码一次性输对，勿同时登录开发体验版与正式版；若登录失败提示风控，请勿反复尝试，过几小时或次日再登录。
 
@@ -300,17 +304,20 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 
 | 平台 | 下载(源) | 上传(目标) | 说明 |
 |------|:---:|:---:|------|
-| **iGPSPORT** | ✅ | ✅ | 迹驰码表数据，OSS直传上传 |
+| **iGPSPORT** | ✅ | ✅ | 迹驰码表数据，OSS直传上传；支持接收 Intervals.icu 课表推送 |
 | **行者** | ✅ | ✅ | 行者APP数据，官方开放API |
-| **迈金** | ✅ | ✅ | 顽鹿OTM API直传上传（v7.6.3），支持GCJ-02→WGS84坐标转换 |
+| **迈金** | ✅ | ✅ | 顽鹿OTM API直传上传（v7.6.3），支持GCJ-02→WGS84坐标转换；支持接收 Intervals.icu 课表下发（v9.7.5） |
+| **智骑 ThinkRider** | ✅ | ✅ | v9.7.5 新增：训练记录下载（按记录导出 FIT）+ 上传直传，双向互传 |
+| **Intervals.icu** | ✅ | ➖ | 课表下载 + 课表推送下发到 iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿)（v9.7.5 起新增智骑、迈金） |
 | **黑鸟单车** | ✅ | ✅ | v7.6.5起导出为标准FIT（含累计distance），各平台解析一致 |
-| **百锐腾** | ✅ | 🚧 活动上传开发中 | v8.8.0起支持FIT下载（DDP协议） |
+| **百锐腾** | ✅ | 🚧 活动上传开发中 | v8.8.0起支持FIT下载（DDP协议）；支持接收 Intervals.icu 课表推送 |
 | **捷安特** | ❌ | ✅ | 捷安特骑行，账号密码纯API直传（v7.7.4），暂不支持下载 |
 | **Outbase** | ❌ | ✅ | 仅目标平台，聚合上传 |
 | **佳明国际** | ✅ | ✅ | Garmin Connect国际区，mobile SSO+DI Token |
 | **佳明中国** | ✅ | ✅ | Garmin Connect中国区，mobile SSO+DI Token（参考garth库），v7.9.0起 DI Token 直连 connectapi 取数/上传，速度与国际区一致 |
 | **高驰中国** | ✅ | ✅ | COROS中国区，OSS+fit/import上传 |
 | **高驰国际** | ✅ | ✅ | COROS国际/欧洲区，AWS S3上传 |
+| **Strava** | ❌ | ✅ | 仅作上传目标，网页授权登录 |
 | **Wahoo** | ✅ | ✅ | Wahoo官方API，直接登录+base64编码上传+轮询状态 |
 | **Keep** | ✅ | ⚠️ 半自动 | 手机号+密码纯API登录，跑步/骑行/徒步记录下载为GPX（v7.9.2，自动识别运动类型）；上传为半自动引导（生成FIT后在Keep App手动导入） |
 | **咕咚** | ✅ | ❌ | 咕咚运动数据，手机号+密码纯API登录（v7.9.5），Hike/Run/Ride 下载为GPX；官方无开放上传API |
@@ -322,8 +329,9 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 
 **支持的同步组合**：
 - 任意平台 → Outbase 上传
-- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo 之间任意互传
+- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo / 智骑 之间任意互传
 - Keep / 咕咚 / Zepp / Komoot / Suunto → 任意上传目标（自动识别运动类型）
+- Intervals.icu 课表 → iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿) 推送下发（v9.7.5）
 - 国内区↔国际区互传：佳明国际↔佳明中国、高驰中国↔高驰国际
 
 ### 迈金坐标转换（亮点功能）
@@ -343,6 +351,7 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 - **文件本地存储**：下载文件保存到 `Download/鸡翅幸哲迈进OB/`
 - **迈金坐标转换**：GCJ-02→WGS84自动纠偏（青岛实测偏移约450米），保证上传其他平台后坐标无偏移、可匹配赛段
 - **同步记忆**：已同步记录自动跳过，上限10000条
+- **Intervals.icu 课表推送（v9.7.5）**：课表下载后一键下发到 iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿)；新建任务纯课表模式可勾选迈金/智骑目标，后台自动同步同样支持（自动去重防重复下发）
 - **后台自动同步**：WorkManager系统调度，间隔15分钟~1小时，跨开机/杀进程后仍可执行，更省电
 - **测试下载**：单条下载验证功能
 - **登录状态显示**：已登录状态一目了然（v7.7.7 起未登录显示中性灰，不扎眼）
@@ -394,7 +403,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 🏢 平台鸣谢
 
-感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto为运动用户提供的数据记录与存储服务。
+感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider 为运动用户提供的数据记录与存储服务。
 
 - iGPSPORT迹驰 — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - 行者 — [虽千万里 吾往矣](https://www.imxingzhe.com)

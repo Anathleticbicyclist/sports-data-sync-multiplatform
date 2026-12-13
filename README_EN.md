@@ -4,15 +4,15 @@ English | [中文](README.md)
 
 <p align="center"><img src="app_icon/app_icon_512.png" width="128" alt="App icon"/></p>
 
-**Let your workout data flow freely — a workout-data transfer tool for 21 platforms**
+**Let your workout data flow freely — a workout-data transfer tool for 20 platforms**
 
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v9.6.9-brightgreen)]()
+[![Version](https://img.shields.io/badge/Version-v9.7.5-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin International / Garmin China / COROS China / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / CyCity** — twenty-one platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — twenty platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 The version changelog has moved to the end of this document: [📋 Changelog](#changelog)
 
@@ -26,14 +26,14 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 |------|---------|
 | App name | JiChi XingZhe MaiJin OB (Dev Experience Edition) |
 | Package name | `com.jichi.ob.dev` |
-| Current version | v9.6.9 |
+| Current version | v9.7.5 |
 | Minimum system | Android 8.0 (API 26) |
 | Target system | Android 16 (API 36) |
 | Language | Kotlin |
 | Stable edition download | [Download the stable edition](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase) (for daily use, the stable edition is recommended — it is more stable) |
-| Dev edition download | [v9.6.9 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.6.9/jichi-ob-dev-9.6.9.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
+| Dev edition download | [v9.7.5 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.5/jichi-ob-dev-9.7.5.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
 | iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.5/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.0 unsigned IPA; side-load after self-signing — see notes below) |
-| Source layout | `smali_source` (the smali tree actually used to build v9.6.9) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
+| Source layout | `smali_source` (a historical snapshot of the v9.7.4 build tree — outdated since 9.7.5, see `smali_source/README.md`) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
 | User manual | [v9.5.5 Complete User Manual (PDF, 81 pages)](docs/manual-v9.5.5.pdf) |
 | Contact us | [Join the Outbase club](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f) (report issues, test new features, and chat with the maintainer) |
 
@@ -69,7 +69,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Login | Brand banner at the top; one-tap login check (a check button plus an auto-check login status switch); a dedicated Outbase section; logged-in platforms (8) shown as cards with upload/download counts, which can be re-logged-in; four tabs at the bottom |
 | Data sync settings | Data source (single choice), sync targets (multiple choices allowed, Keep marked as semi-automatic import); a note showing how many hidden sources/targets there are; sliders for sync count and skip count; three Magene coordinate GCJ-02 → WGS-84 switches (Qiniu Cloud — recommended off, fit_content — recommended on, local folder conversion) |
 | Sync | Sync task cards (multiple sources × multiple targets, runnable, with automatic incremental sync), create task; statistics card (success / skipped / failed); background auto-sync (check interval 15 minutes, WorkManager resumes across reboots); start sync, stop / test / copy / clear memory; run log (latest 3 entries shown in the foreground, with full log, pause scrolling and clear options) |
-| About | Version info and check for updates; Record Center, track merge & transparent stickers, heatmap, temporary bike computer, lab entry; what's new in this update (v9.6.9); open-source, free, and tip/support info |
+| About | Version info and check for updates; Record Center, track merge & transparent stickers, heatmap, temporary bike computer, lab entry; what's new in this update (v9.7.5); open-source, free, and tip/support info |
 
 > **Full UI redesign since v7.7.7**: a flat, fresh and modern design style (following modern mobile design language), with the main colour unified as sky blue `#2B8CFF` and a consistent style across all four pages; the platform brand-colour dots are a design highlight (on the settings page, the dot lights up in the corresponding brand colour when selected).
 
@@ -112,7 +112,9 @@ Please make sure you understand the following known issues before using the app:
 | iGPSPORT | Account login |
 | Xingzhe | Account login |
 | Magene | Account login |
+| ThinkRider | Account login (pure API) |
 | Blackbird | Account login |
+| Bryton | Account login |
 | Giant | Account login (pure API direct upload) |
 | Outbase | Phone number + verification code login |
 | Intervals.icu | Personal API Key (official open API direct upload) |
@@ -127,6 +129,8 @@ Please make sure you understand the following known issues before using the app:
 | COROS International | Account login |
 | Strava | Web account login (login state is saved automatically after a successful login in the browser) |
 | Wahoo | Account login |
+| MyWhoosh | Account + password login (pure API) |
+| Zwift | Account + password login |
 
 > ⚠️ **Garmin accounts**: if two-step verification (MFA) is enabled, disable it in the Garmin app first — the current version does not support entering MFA verification codes. **Garmin applies risk control to frequent logins (rate limiting / human verification)**: make sure you enter your account and password correctly the first time, and do not log in to the dev experience edition and the official edition at the same time; if a login failure tells you that you are under risk control, do not keep retrying — wait a few hours or until the next day before logging in again.
 
@@ -295,17 +299,20 @@ A: This was a COROS pagination bug — the activity-list API returns at most 200
 
 | Platform | Download (source) | Upload (target) | Notes |
 |------|:---:|:---:|------|
-| **iGPSPORT** | ✅ | ✅ | iGPSPORT bike computer data, direct OSS upload |
+| **iGPSPORT** | ✅ | ✅ | iGPSPORT bike computer data, direct OSS upload; supports receiving Intervals.icu workout-plan pushes |
 | **Xingzhe** | ✅ | ✅ | Xingzhe app data, official open API |
-| **Magene** | ✅ | ✅ | Magene OTM API direct upload (v7.6.3), with GCJ-02 → WGS-84 coordinate conversion |
+| **Magene** | ✅ | ✅ | Magene OTM API direct upload (v7.6.3), with GCJ-02 → WGS-84 coordinate conversion; receives Intervals.icu workout-plan delivery (v9.7.5) |
+| **ThinkRider** | ✅ | ✅ | New in v9.7.5: training-record download (FIT export) + direct upload — two-way sync |
+| **Intervals.icu** | ✅ | ➖ | Workout-plan download + delivery to iGPSPORT / Bryton / ThinkRider / Magene (Onelap) — ThinkRider and Magene added in v9.7.5 |
 | **Blackbird** | ✅ | ✅ | Since v7.6.5, exports as standard FIT (with cumulative distance), parsed consistently by all platforms |
-| **Bryton** | ✅ | 🚧 Activity upload in development | FIT download supported since v8.8.0 (DDP protocol) |
+| **Bryton** | ✅ | 🚧 Activity upload in development | FIT download supported since v8.8.0 (DDP protocol); supports receiving Intervals.icu workout-plan pushes |
 | **Giant** | ❌ | ✅ | Giant Cycling, account + password pure API direct upload (v7.7.4), download not yet supported |
 | **Outbase** | ❌ | ✅ | Target-only platform, upload aggregation |
 | **Garmin International** | ✅ | ✅ | Garmin Connect international region, mobile SSO + DI Token |
 | **Garmin China** | ✅ | ✅ | Garmin Connect China region, mobile SSO + DI Token (based on the garth library); since v7.9.0, DI Token connects directly to connectapi for fetching/uploading, as fast as the international region |
 | **COROS China** | ✅ | ✅ | COROS China region, OSS + fit/import upload |
 | **COROS International** | ✅ | ✅ | COROS international / Europe region, AWS S3 upload |
+| **Strava** | ❌ | ✅ | Upload target only, web authorisation login |
 | **Wahoo** | ✅ | ✅ | Official Wahoo API, direct login + base64-encoded upload + status polling |
 | **Keep** | ✅ | ⚠️ Semi-automatic | Phone number + password pure API login; running / cycling / hiking records download as GPX (v7.9.2, automatic activity-type detection); upload is semi-automatic guided import (after generating a FIT file, import it manually in the Keep app) |
 | **Codoon** | ✅ | ❌ | Codoon workout data, phone number + password pure API login (v7.9.5); hiking / running / cycling downloads as GPX; no official open upload API |
@@ -317,8 +324,9 @@ A: This was a COROS pagination bug — the activity-list API returns at most 200
 
 **Supported sync combinations**:
 - Any platform → Outbase upload
-- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo
+- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo / ThinkRider
 - Keep / Codoon / Zepp / Komoot / Suunto → any upload target (automatic activity-type detection)
+- Intervals.icu workout plans → delivered to iGPSPORT / Bryton / ThinkRider / Magene (Onelap) (v9.7.5)
 - China ↔ international region transfers: Garmin International ↔ Garmin China, COROS China ↔ COROS International
 
 ### Magene Coordinate Conversion (highlight feature)
@@ -338,6 +346,7 @@ This app has a built-in **GCJ-02 → WGS-84 coordinate conversion engine** (port
 - **Local file storage**: downloaded files are saved to `Download/鸡翅幸哲迈进OB/`
 - **Magene coordinate conversion**: automatic GCJ-02 → WGS-84 correction (about 450 m offset in a Qingdao test), so coordinates have no offset after uploading to other platforms and can match segments
 - **Sync memory**: synced records are skipped automatically, with a limit of 10,000 entries
+- **Intervals.icu workout-plan delivery (v9.7.5)**: deliver downloaded plans to iGPSPORT / Bryton / ThinkRider / Magene (Onelap); the pure-plan mode in Create Task lets you pick Magene / ThinkRider targets, and background auto-sync supports it too (automatic de-duplication)
 - **Background auto-sync**: WorkManager system scheduling, interval from 15 minutes to 1 hour, still runs after reboot / after the process is killed, and saves battery
 - **Test download**: single-activity download check
 - **Login status display**: logged-in status is clear at a glance (since v7.7.7, not-logged-in shows a neutral grey, which is less distracting)
@@ -389,7 +398,7 @@ Secondary development based on this project is welcome. Here are derivative proj
 
 ### 🏢 Platform Acknowledgements
 
-Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot and Suunto for the data recording and storage services they provide to sports users.
+Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot, Suunto and ThinkRider for the data recording and storage services they provide to sports users.
 
 - iGPSPORT — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - Xingzhe — [Though it be ten thousand miles, I shall go](https://www.imxingzhe.com)
@@ -442,6 +451,36 @@ Welcome to the developer club — chat, test and give feedback with the maintain
 
 ---
 ## 📋 Changelog
+
+### v9.7.5
+- Added the ThinkRider platform: training-record download (FIT export) and direct upload
+- Added Intervals.icu workout-plan delivery to ThinkRider and Magene (Onelap); the pure-plan mode in Create Task now lets you pick Magene / ThinkRider targets
+- Version 9.7.5 (versionCode 97005)
+
+### v9.7.4
+- Fixed FIT files being rejected: the GPX-to-FIT file_id layout was inconsistent and manufacturer/product widths exceeded the spec, causing Xingzhe error 9008, Blackbird FIT_FILE_ERROR and Outbase failures; rebuilt to the standard layout and verified on all three platforms
+- Fixed activity-type misdetection: walking / indoor-walking constant pollution no longer misreports as running
+- Fixed "all uploads failing": the GPX-masquerading-as-.fit fallback is now blocked, and conversion failures are reported honestly
+- Version 9.7.4 (versionCode 97004)
+
+### v9.7.3
+- Fixed Keep → Outbase uploads all showing "processing failed": mountaineering FIT sport=16 is remapped to 17=hiking; trackless training no longer uploads raw GPX as .fit, it is converted to a minimal valid FIT instead
+- Same fix synced to Xingzhe and Magene: a failed GPX conversion no longer uploads raw GPX as .fit
+- Version 9.7.3 (versionCode 97003)
+
+### v9.7.2
+- Optimised the upload algorithm for stability
+- Version 9.7.2 (versionCode 97002)
+
+### v9.7.1
+- Optimised Magene trainer data transfer to other platforms
+- Improved Blackbird upload stability
+- Optimised the track-merge algorithm
+- Version 9.7.1 (versionCode 97001)
+
+### v9.7.0
+- Fixed "uploading to Outbase but reporting Strava login expired": the Outbase branch now returns its own result on completion, independent of Strava's login state
+- Version 9.7.0 (versionCode 97000)
 
 ### v9.6.9
 - Multi-day track merge rebuilt: distance, timer, ascent and calories come from each segment's original device values, auto-laps per day, and the merged FIT can be uploaded straight back to the source platforms
