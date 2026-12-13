@@ -60,6 +60,7 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
     case suunto
     case bryton
     case cycity
+    case thinkRider
 
     public var id: String { rawValue }
 
@@ -89,6 +90,7 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
         case .suunto: return "松拓"
         case .bryton: return "百锐腾"
         case .cycity: return "CyCity"
+        case .thinkRider: return "智骑ThinkRider"
         }
     }
 

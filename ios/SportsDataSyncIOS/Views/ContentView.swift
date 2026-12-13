@@ -43,6 +43,7 @@ extension DataSource {
         case .suunto: return Color(red: 0.12, green: 0.53, blue: 0.90)
         case .bryton: return Color(red: 0.0, green: 0.65, blue: 0.32)
         case .cycity: return Color(red: 0.0, green: 0.62, blue: 0.55)
+        case .thinkRider: return Color(red: 0.95, green: 0.45, blue: 0.10)
         }
     }
 }

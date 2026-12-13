@@ -38,6 +38,7 @@
 		799BABFA66F6DA192135BF85 /* SuuntoAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83AC5F379FF4A73541B6801B /* SuuntoAPI.swift */; };
 		97F87DFD22FE4560EFA9B75B /* BrytonAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1114C585DC7C86427F7D00E7 /* BrytonAPI.swift */; };
 		1F4D30DBB74E9C1DF7DD321C /* CyCityAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72F61C21630522A4BE5E818C /* CyCityAPI.swift */; };
+		AA9750010000000000000001 /* ThinkRiderAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9750020000000000000002 /* ThinkRiderAPI.swift */; };
 		F2A186CAE45D5A4B1B54E860 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0045444D2DDD54588684C5B /* SyncEngine.swift */; };
 		BF11CE42A653BCABE49CDD95 /* BackgroundSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9217B76021C06E0F018DAB85 /* BackgroundSync.swift */; };
 		1D58B7F6C47C4DBFEC95A552 /* TrialLicense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B66CEC9CA398858BF80722 /* TrialLicense.swift */; };
@@ -85,6 +86,7 @@
 		83AC5F379FF4A73541B6801B /* SuuntoAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuuntoAPI.swift; sourceTree = "<group>"; };
 		1114C585DC7C86427F7D00E7 /* BrytonAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrytonAPI.swift; sourceTree = "<group>"; };
 		72F61C21630522A4BE5E818C /* CyCityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CyCityAPI.swift; sourceTree = "<group>"; };
+		AA9750020000000000000002 /* ThinkRiderAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkRiderAPI.swift; sourceTree = "<group>"; };
 		A0045444D2DDD54588684C5B /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
 		9217B76021C06E0F018DAB85 /* BackgroundSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundSync.swift; sourceTree = "<group>"; };
 		27B66CEC9CA398858BF80722 /* TrialLicense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialLicense.swift; sourceTree = "<group>"; };
@@ -175,6 +177,7 @@
 				83AC5F379FF4A73541B6801B /* SuuntoAPI.swift */,
 				1114C585DC7C86427F7D00E7 /* BrytonAPI.swift */,
 				72F61C21630522A4BE5E818C /* CyCityAPI.swift */,
+				AA9750020000000000000002 /* ThinkRiderAPI.swift */,
 			);
 			path = Platforms;
 			sourceTree = "<group>";
@@ -313,6 +316,7 @@
 				799BABFA66F6DA192135BF85 /* SuuntoAPI.swift in Sources */,
 				97F87DFD22FE4560EFA9B75B /* BrytonAPI.swift in Sources */,
 				1F4D30DBB74E9C1DF7DD321C /* CyCityAPI.swift in Sources */,
+				AA9750010000000000000001 /* ThinkRiderAPI.swift in Sources */,
 				F2A186CAE45D5A4B1B54E860 /* SyncEngine.swift in Sources */,
 				BF11CE42A653BCABE49CDD95 /* BackgroundSync.swift in Sources */,
 				1D58B7F6C47C4DBFEC95A552 /* TrialLicense.swift in Sources */,
@@ -345,7 +349,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 9.8.0;
+				MARKETING_VERSION = 9.8.1;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -364,7 +368,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 9.8.0;
+				MARKETING_VERSION = 9.8.1;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -380,7 +384,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SportsDataSyncIOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 9.8.0;
+				MARKETING_VERSION = 9.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jichi.ob.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -407,7 +411,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SportsDataSyncIOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 9.8.0;
+				MARKETING_VERSION = 9.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jichi.ob.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

@@ -53,6 +53,7 @@ enum PlatformRegistry {
         case .suunto: return SuuntoAPI()
         case .bryton: return BrytonAPI()
         case .cycity: return CyCityAPI()
+        case .thinkRider: return ThinkRiderAPI()
         }
     }
 }

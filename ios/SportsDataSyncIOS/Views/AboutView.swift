@@ -31,7 +31,7 @@ struct AboutView: View {
     @State private var showDisclaimer = false
 
     private static let projectURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform")!
-    private static let releaseURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/tag/v9.8.0")!
+    private static let releaseURL = URL(string: "https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/tag/v9.7.5")!
     // 开发者俱乐部：安卓 AboutFragment.kt 原文链接（Outbase 俱乐部页）。
     private static let clubURL = URL(string: "https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f")!
 
@@ -76,7 +76,7 @@ struct AboutView: View {
                 Text("让运动数据自由流动")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.textSecondary)
-                Text("开发体验版 v9.8.0")
+                Text("开发体验版 v9.8.1")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
@@ -217,7 +217,7 @@ struct AboutView: View {
     private var updateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("📋 本次更新 (v9.8.0)")
+                Text("📋 本次更新 (v9.8.1)")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
@@ -225,7 +225,7 @@ struct AboutView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
-            Text("📦 v9.8.0 界面与功能对标安卓：登录/设置/同步/关于四页、浅蓝白卡片、全屏显示；修复迈金→Outbase 空文件名上传失败、iGPSPORT 网页登录取不到 token、Wahoo 登录失败；开发者凭证编译注入、开箱可用")
+            Text("📦 v9.8.1 同步安卓 9.7.5：新增智骑ThinkRider 平台接入（登录/我的路线拉取/下载/上传双向）；ICU 课表推送迈金/智骑待接口确认后补齐")
             Text("📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）")
             Text("📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制")
         }
@@ -250,7 +250,7 @@ struct AboutView: View {
             }
             HStack(spacing: 18) {
                 Link("GitHub 项目主页", destination: Self.projectURL)
-                Link("v9.8.0 Release 页", destination: Self.releaseURL)
+                Link("v9.7.5 Release 页", destination: Self.releaseURL)
             }
             .foregroundStyle(Color.brandBlue)
         }
@@ -423,8 +423,8 @@ private struct ChangelogSheet: View {
 var body: some View {
 NavigationStack {
 List {
-Section("本次更新 (v9.8.0)") {
-Text("📦 v9.8.0 界面与功能对标安卓：登录/设置/同步/关于四页、浅蓝白卡片、全屏显示；修复迈金→Outbase 空文件名上传失败、iGPSPORT 网页登录取不到 token、Wahoo 登录失败；开发者凭证编译注入、开箱可用")
+Section("本次更新 (v9.8.1)") {
+Text("📦 v9.8.1 同步安卓 9.7.5：新增智骑ThinkRider 平台接入（登录/我的路线拉取/下载/上传双向）；ICU 课表推送迈金/智骑待接口确认后补齐")
 Text("📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）")
 Text("📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制")
 }
