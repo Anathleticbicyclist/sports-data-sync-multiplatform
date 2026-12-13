@@ -244,6 +244,12 @@ class PrefsManager(context: Context) {
     fun saveKeepAccount(a: String) { prefs.edit().putString("keep_account", a).apply() }
     fun getKeepAccount(): String? = prefs.getString("keep_account", null)
     fun isKeepLoggedIn(): Boolean = !getKeepToken().isNullOrEmpty()
+    // ===== 智骑（ThinkRider，v9.7.5）：JWT + 手机号/昵称 =====
+    fun saveThinkriderToken(t: String) { prefs.edit().putString("thinkrider_token", t).apply() }
+    fun getThinkriderToken(): String? = prefs.getString("thinkrider_token", null)
+    fun saveThinkriderAccount(a: String) { prefs.edit().putString("thinkrider_account", a).apply() }
+    fun getThinkriderAccount(): String? = prefs.getString("thinkrider_account", null)
+    fun isThinkriderLoggedIn(): Boolean = !getThinkriderToken().isNullOrEmpty()
 
     // ===== 咕咚 Codoon: 纯API token（v7.9.5 新增，仅下载源）=====
     fun saveCodoonToken(t: String) { prefs.edit().putString("codoon_token", t).apply() }
@@ -311,6 +317,7 @@ class PrefsManager(context: Context) {
         DataSource.ZWIFT -> getZwiftToken()
         DataSource.INTERVALS_ICU -> getIntervalsIcuKey()
         DataSource.KEEP -> getKeepToken()
+        DataSource.THINKRIDER -> getThinkriderToken()
         DataSource.CODOON -> getCodoonToken()
         DataSource.ZEPP -> getZeppToken()
         DataSource.KOMOT -> getKomootToken()
@@ -338,6 +345,7 @@ class PrefsManager(context: Context) {
             DataSource.ZWIFT -> saveZwiftToken(cred)
             DataSource.INTERVALS_ICU -> saveIntervalsIcuKey(cred)
             DataSource.KEEP -> saveKeepToken(cred)
+            DataSource.THINKRIDER -> saveThinkriderToken(cred)
             DataSource.CODOON -> saveCodoonToken(cred)
             DataSource.ZEPP -> saveZeppToken(cred)
             DataSource.KOMOT -> saveKomootToken(cred)
@@ -367,6 +375,7 @@ class PrefsManager(context: Context) {
             DataSource.ZWIFT -> { e.remove("zwift_token"); e.remove("zwift_refresh"); e.remove("zwift_player_id") }
             DataSource.INTERVALS_ICU -> e.remove("intervals_icu_key")
             DataSource.KEEP -> e.remove("keep_token")
+            DataSource.THINKRIDER -> { e.remove("thinkrider_token"); e.remove("thinkrider_account") }
             DataSource.CODOON -> { e.remove("codoon_token"); e.remove("codoon_account"); e.remove("codoon_user_id") }
             DataSource.ZEPP -> { e.remove("zepp_token"); e.remove("zepp_account"); e.remove("zepp_user_id") }
             DataSource.KOMOT -> { e.remove("komoot_token"); e.remove("komoot_account") }
@@ -395,6 +404,7 @@ class PrefsManager(context: Context) {
         DataSource.ZWIFT -> isZwiftLoggedIn()
         DataSource.INTERVALS_ICU -> isIntervalsIcuLoggedIn()
         DataSource.KEEP -> isKeepLoggedIn()
+        DataSource.THINKRIDER -> isThinkriderLoggedIn()
         DataSource.CODOON -> isCodoonLoggedIn()
         DataSource.ZEPP -> isZeppLoggedIn()
         DataSource.KOMOT -> isKomootLoggedIn()

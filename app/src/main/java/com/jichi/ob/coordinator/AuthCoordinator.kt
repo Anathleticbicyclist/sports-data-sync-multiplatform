@@ -90,6 +90,7 @@ class AuthCoordinator(private val activity: MainActivity) {
             DataSource.ZWIFT -> openZwiftLogin()
             DataSource.INTERVALS_ICU -> openIntervalsIcuLogin()
             DataSource.KEEP -> openKeepLogin()
+            DataSource.THINKRIDER -> openThinkriderLogin()
             DataSource.CODOON -> openCodoonLogin()
             DataSource.KOMOT -> openKomootLogin()
             DataSource.ZEPP -> openZeppLogin()
@@ -578,6 +579,58 @@ class AuthCoordinator(private val activity: MainActivity) {
 
     /** v7.9.5: 咕咚直接登录——手机号+密码（纯API，仅下载源） */
 
+    /** v9.7.5: 智骑（ThinkRider）直接登录——手机号+密码（纯API JWT，双向：我的路线下载 + 导入上传） */
+    internal fun openThinkriderLogin() {
+        val layout = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 24)
+        }
+        val accountInput = android.widget.EditText(activity).apply {
+            hint = "智骑 手机号"
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setText(activity.prefs.getThinkriderAccount() ?: "")
+        }
+        val passwordInput = android.widget.EditText(activity).apply {
+            hint = "智骑 密码"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+        }
+        layout.addView(accountInput)
+        layout.addView(passwordInput)
+
+        androidx.appcompat.app.AlertDialog.Builder(activity)
+            .setTitle("登录智骑")
+            .setMessage("手机号密码直接登录。智骑为双向平台：下载「我的路线」（origin.fit 全轨迹原件），并可把运动记录上传到智骑（异步生成我的路线）。一期训练记录暂不覆盖（列表接口待补）。")
+            .setView(layout)
+            .setPositiveButton("登录") { _, _ ->
+                val account = accountInput.text.toString().trim()
+                val password = passwordInput.text.toString()
+                if (account.isEmpty() || password.isEmpty()) {
+                    activity.appLog.append("⚠️ 请输入智骑手机号和密码")
+                    return@setPositiveButton
+                }
+                activity.prefs.saveThinkriderAccount(account)
+                activity.appLog.append("🔐 智骑直接登录中...")
+                activity.lifecycleScope.launch(Dispatchers.IO) {
+                    val result = activity.thinkRiderApi.login(account, password)
+                    activity.runOnUiThread {
+                        if (result != null) {
+                            activity.prefs.saveThinkriderToken(result.token)
+                            activity.prefs.saveUsername(DataSource.THINKRIDER, result.nickname)
+                            activity.appLog.append("✅ 智骑登录成功")
+                            fetchUsernameAfterLogin(DataSource.THINKRIDER)
+                        } else {
+                            activity.appLog.append("❌ 智骑登录失败：账号或密码错误，请重新输入")
+                        }
+                        activity.loginFragment.updateStatus()
+                        try { activity.settingsFragment?.refreshLoginState() } catch (_: Exception) {}
+                    }
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
     internal fun openCodoonLogin() {
         val layout = android.widget.LinearLayout(activity).apply {
             orientation = android.widget.LinearLayout.VERTICAL
@@ -950,6 +1003,7 @@ class AuthCoordinator(private val activity: MainActivity) {
                 }
                 DataSource.INTERVALS_ICU -> "Intervals.icu用户"
                 DataSource.KEEP -> activity.keepApi.getUsername(cred)
+                DataSource.THINKRIDER -> activity.prefs.getUsername(DataSource.THINKRIDER) ?: activity.thinkRiderApi.getUsername(cred)
                 DataSource.CODOON -> activity.codoonApi.getUsername(cred, activity.prefs.getCodoonUserId())
                 DataSource.ZEPP -> activity.zeppApi.getUsername(cred)
                 DataSource.KOMOT -> {

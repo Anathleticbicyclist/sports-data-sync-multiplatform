@@ -45,6 +45,8 @@
     <color name="suunto_blue">#1E88E5</color>       <!-- v7.9.6 Suunto 松拓：蓝 -->
 
     <!-- 基础色 -->
+    <color name="about_card_blue">#EAF2FF</color>   <!-- 关于页卡片底（补齐 fragment_about.xml 引用） -->
+    <color name="about_card_amber">#FFF6E5</color>  <!-- 关于页卡片底（补齐 fragment_about.xml 引用） -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="green">#4CAF50</color>

@@ -60,7 +60,8 @@ class UploadEngine(private val context: android.content.Context? = null) {
         val success: Boolean,
         val targetId: String = "",
         val message: String = "",
-        val skipped: Boolean = false
+        val skipped: Boolean = false,
+        val pending: Boolean = false  // v9.7.5: 待确认标记（与出包树字段对齐；旧调用不传默认 false）
     )
 
     /**
@@ -141,6 +142,8 @@ class UploadEngine(private val context: android.content.Context? = null) {
         when (target) {
             DataSource.OUTBASE -> return@withContext uploadToOutbase(credential, uploadData, record, extra)
             DataSource.IGPSPORT -> uploadToIgpsport(credential, uploadData, record, extra)
+            // v9.7.5: 智骑分支显式 return（与 Outbase 同口径，杜绝落穿到下一分支被覆盖的老坑）
+            DataSource.THINKRIDER -> return@withContext ThinkRiderApi.uploadFromEngine(credential, uploadData, record, outbaseBridge)
             DataSource.XINGZHE -> uploadToXingzhe(credential, uploadData, record, extra)
             DataSource.MAGENE -> uploadToMagene(credential, uploadData, record, extra)
             DataSource.BLACKBIRD -> uploadToBlackbird(credential, uploadData, record, extra)
@@ -584,8 +587,14 @@ class UploadEngine(private val context: android.content.Context? = null) {
             val fileName = FileNameGenerator.generate(DataSource.BLACKBIRD, record, "fit")
             val uploadBytes: ByteArray
             if (GpxToFitConverter.isFit(fitData)) {
-                uploadBytes = fitData
-                Log.d(TAG, "黑鸟 源已是FIT，直接上传 ${fitData.size} bytes")
+                // v9.7.5: 智骑源 origin.fit 是设备原生多消息布局，黑鸟解析器实测拒收
+                // （FIT_FILE_ERROR，file_id 单因素替换仍拒）→ 重建为标准消息集（C86b 形态）再传；
+                // 其余来源 FIT 维持原字节直传（iGP 零改动口径，不动存量行为）。
+                val rebuilt = if (record.source == DataSource.THINKRIDER) {
+                    ThinkRiderApi.rebuildForStrictPlatforms(fitData)
+                } else null
+                uploadBytes = rebuilt ?: fitData
+                Log.d(TAG, "黑鸟 源是FIT${if (rebuilt != null) "（智骑源已重建为标准消息集）" else "，直接上传"} ${fitData.size}→${uploadBytes.size} bytes")
             } else {
                 Log.d(TAG, "黑鸟 GPX源 ${fitData.size} bytes，开始官方gpx2fit转换...")
                 val officialFit = try {

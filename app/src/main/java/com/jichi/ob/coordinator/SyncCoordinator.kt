@@ -52,7 +52,8 @@ class SyncCoordinator(private val activity: MainActivity) {
                 DataSource.BRYTON, DataSource.OUTBASE, DataSource.GARMIN_COM, DataSource.GARMIN_CN,
                 DataSource.COROS_CN, DataSource.COROS_INT, DataSource.WAHOO, DataSource.GIANT,
                 DataSource.MYWHOOSH, DataSource.ZWIFT, DataSource.INTERVALS_ICU, DataSource.KEEP,
-                DataSource.CODOON, DataSource.ZEPP, DataSource.KOMOT, DataSource.SUUNTO
+                DataSource.CODOON, DataSource.ZEPP, DataSource.KOMOT, DataSource.SUUNTO,
+                DataSource.THINKRIDER
             )
             for (ds in platforms) {
                 if (!activity.prefs.isLoggedIn(ds)) continue  // 未登录过的跳过，不发无用请求
@@ -82,6 +83,7 @@ class SyncCoordinator(private val activity: MainActivity) {
                             u
                         }
                         DataSource.KEEP -> activity.keepApi.getUsername(cred)
+                        DataSource.THINKRIDER -> activity.thinkRiderApi.getUsername(cred)
                         DataSource.CODOON -> activity.codoonApi.getUsername(cred, activity.prefs.getCodoonUserId())
                         DataSource.ZEPP -> activity.zeppApi.getUsername(cred)
                         DataSource.KOMOT -> {

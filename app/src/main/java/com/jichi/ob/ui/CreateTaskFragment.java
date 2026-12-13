@@ -638,7 +638,7 @@ public final class CreateTaskFragment extends Fragment {
         }
         linearLayout3.addView(sectionTitle(this.workoutMode ? "课表目标（可多选）" : "同步目标（" + (this.multiSourceMode ? "单选" : "可多选") + "）"));
         if (this.workoutMode) {
-            List listOf = CollectionsKt.listOf((Object[]) new DataSource[]{DataSource.IGPSPORT, DataSource.IGPSPORT_INT, DataSource.BRYTON});
+            List listOf = CollectionsKt.listOf((Object[]) new DataSource[]{DataSource.IGPSPORT, DataSource.IGPSPORT_INT, DataSource.BRYTON, DataSource.MAGENE, DataSource.THINKRIDER});
             ArrayList arrayList3 = new ArrayList();
             for (Object obj2 : listOf) {
                 DataSource dataSource2 = (DataSource) obj2;

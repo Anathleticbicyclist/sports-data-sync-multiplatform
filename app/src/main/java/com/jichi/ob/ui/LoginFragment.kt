@@ -33,7 +33,7 @@ class LoginFragment : Fragment() {
         DataSource.GIANT, DataSource.WAHOO, DataSource.GARMIN_COM, DataSource.GARMIN_CN,
         DataSource.COROS_CN, DataSource.COROS_INT, DataSource.MYWHOOSH, DataSource.ZWIFT,
         DataSource.OUTBASE, DataSource.INTERVALS_ICU, DataSource.KEEP, DataSource.CODOON,
-        DataSource.KOMOT
+        DataSource.KOMOT, DataSource.THINKRIDER
     )
 
     /** v8.3.1: 全局接入——已登录的实验室平台（两步路/P0五平台）自动出现在登录页，登录后全链路可用 */
@@ -331,6 +331,7 @@ class LoginFragment : Fragment() {
         DataSource.OUTBASE -> R.drawable.bg_dot_outbase
         DataSource.INTERVALS_ICU -> R.drawable.bg_dot_intervals_icu
         DataSource.KEEP -> R.drawable.bg_dot_keep
+        DataSource.THINKRIDER -> R.drawable.bg_dot_keep
         DataSource.CODOON -> R.drawable.bg_dot_codoon
         DataSource.KOMOT -> R.drawable.bg_dot_komoot
         DataSource.SUUNTO -> R.drawable.bg_dot_suunto
@@ -685,6 +686,7 @@ class LoginFragment : Fragment() {
         DataSource.ZWIFT -> "zwift"
         DataSource.INTERVALS_ICU -> "icu"
         DataSource.KEEP -> "keep"
+        DataSource.THINKRIDER -> "thinkrider"
         DataSource.CODOON -> "codoon"
         DataSource.KOMOT -> "komoot"
         DataSource.SUUNTO -> LoginWebActivity.TYPE_SUUNTO

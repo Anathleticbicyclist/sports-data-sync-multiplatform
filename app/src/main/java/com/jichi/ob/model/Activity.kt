@@ -12,7 +12,8 @@ data class ActivityRecord(
     val duration: Int,      // seconds
     val source: DataSource,
     var extra: String? = null,  // 平台附加信息
-    var startTimeMs: Long = 0L  // v8.2.1: 平台直传的毫秒时间戳（最准；0 表示需从 startTime 字符串解析）
+    var startTimeMs: Long = 0L,  // v8.2.1: 平台直传的毫秒时间戳（最准；0 表示需从 startTime 字符串解析）
+    var sportType: String? = null  // v9.7.5: 运动类型标签（与出包树字段对齐；旧调用不传默认 null）
 )
 
 enum class DataSource(val displayName: String, val shortName: String) {
@@ -47,6 +48,8 @@ enum class DataSource(val displayName: String, val shortName: String) {
     SUUNTO("松拓", "su"),
     // v8.2.9 新增：两步路（WebView 登录；上传/下载接口真机验证中，先实验级接入）
     TWO_BULU("两步路", "2b"),
+    // v9.7.5 新增：智骑（ThinkRider）——双向（我的路线下载 origin.fit + PreImport/Import4Web 上传）
+    THINKRIDER("智骑", "tr"),
     // v8.2.9 新增：开发者自填 OAuth 实验室平台（松拓式：用户自填 clientId/secret；官方免费开发者平台）
     STRAVA("Strava", "st"),
     POLAR("Polar", "po"),
@@ -57,7 +60,7 @@ enum class DataSource(val displayName: String, val shortName: String) {
     companion object {
         /** 可作为"来源(下载)"的平台（百锐腾保留下载开发中；捷安特暂不支持下载不设置按钮） */
         fun sourcePlatforms(): List<DataSource> =
-            listOf(IGPSPORT, XINGZHE, MAGENE, BLACKBIRD, BRYTON, GARMIN_COM, GARMIN_CN, COROS_CN, COROS_INT, WAHOO, MYWHOOSH, ZWIFT, KEEP, CODOON, ZEPP, KOMOT, SUUNTO, TWO_BULU, STRAVA, POLAR, FITBIT, WITHINGS, TRAININGPEAKS)
+            listOf(IGPSPORT, XINGZHE, MAGENE, BLACKBIRD, BRYTON, GARMIN_COM, GARMIN_CN, COROS_CN, COROS_INT, WAHOO, MYWHOOSH, ZWIFT, KEEP, CODOON, ZEPP, KOMOT, SUUNTO, TWO_BULU, THINKRIDER, STRAVA, POLAR, FITBIT, WITHINGS, TRAININGPEAKS)
         /** v8.2.1: 实验室平台（实验性接入；登录后设置页才显示对应按钮，未登录隐藏） */
         fun labPlatforms(): List<DataSource> = listOf(ZEPP, SUUNTO, TWO_BULU, STRAVA, POLAR, FITBIT, WITHINGS, TRAININGPEAKS)
         fun isLabPlatform(ds: DataSource): Boolean = labPlatforms().contains(ds)
@@ -96,6 +99,7 @@ enum class UploadSupport(val available: Boolean, val note: String) {
     KOMOT(true, "官方内部API"),
     SUUNTO(true, "官方Cloud API"),
     TWO_BULU(true, "网页版上传(待真机验证)"),
+    THINKRIDER(true, "官方Web API(PreImport+Import4Web)"),
     STRAVA(true, "官方上传API(需自填开发者凭证)"),
     POLAR(false, "官方仅下载"),
     FITBIT(false, "官方仅下载"),
@@ -126,6 +130,7 @@ enum class UploadSupport(val available: Boolean, val note: String) {
             DataSource.KOMOT -> KOMOT
             DataSource.SUUNTO -> SUUNTO
             DataSource.TWO_BULU -> TWO_BULU
+            DataSource.THINKRIDER -> THINKRIDER
             DataSource.STRAVA -> STRAVA
             DataSource.POLAR -> POLAR
             DataSource.FITBIT -> FITBIT

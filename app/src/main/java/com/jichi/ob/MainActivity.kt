@@ -99,6 +99,7 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var mywhooshApi: MyWhooshApi
     internal lateinit var zwiftApi: ZwiftApi
     internal lateinit var keepApi: KeepApi
+    internal lateinit var thinkRiderApi: com.jichi.ob.api.ThinkRiderApi
     internal lateinit var codoonApi: CodoonApi
     internal lateinit var zeppApi: ZeppApi
     internal var lastZeppLoginAttempt = 0L   // v8.0.1: Zepp 登录节流（华米 429 风控）
@@ -195,6 +196,7 @@ class MainActivity : AppCompatActivity() {
             mywhooshApi = MyWhooshApi()
             zwiftApi = ZwiftApi()
             keepApi = KeepApi()
+            thinkRiderApi = com.jichi.ob.api.ThinkRiderApi()
             codoonApi = CodoonApi()
             zeppApi = ZeppApi()
             komootApi = KomootApi()
@@ -1212,6 +1214,7 @@ class MainActivity : AppCompatActivity() {
                 getZwiftActivitiesWithRefresh(cred, prefs.getZwiftPlayerId(), prefs.getZwiftRefreshToken(), skip, limit)
             }
             DataSource.KEEP -> keepApi.getActivities(cred, skip, limit)
+            DataSource.THINKRIDER -> thinkRiderApi.getActivities(cred, skip, limit)
             DataSource.CODOON -> codoonApi.getActivities(cred, prefs.getCodoonUserId() ?: "", skip, limit)
             DataSource.ZEPP -> zeppApi.getActivities(cred, prefs.getZeppUserId() ?: "", skip, limit)
             DataSource.KOMOT -> {
@@ -1332,6 +1335,10 @@ class MainActivity : AppCompatActivity() {
             DataSource.KEEP -> {
                 // v7.9.2: Keep 下载轨迹→GPX（extra=run_id），上传引擎自动转 FIT
                 keepApi.downloadGpx(cred, record.extra ?: record.id)
+            }
+            DataSource.THINKRIDER -> {
+                // v9.7.5: 智骑下载 origin.fit 原件（全轨迹、设备原生消息布局；严格平台上传侧重建）
+                thinkRiderApi.downloadFit(cred, record.id)
             }
             DataSource.CODOON -> {
                 // v7.9.5: 咕咚下载轨迹→GPX（extra=route_id）
