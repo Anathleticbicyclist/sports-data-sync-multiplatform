@@ -1,8 +1,9 @@
 // App 主界面：底部四个 Tab——登录 / 设置 / 同步 / 关于，与安卓一致。
 // 视觉口径按安卓 v9.8.0：浅蓝白背景、白卡片、天蓝主色、固定浅色，不跟随系统深色模式。
 //
-// 注意：这里不做任何 App 级开屏门禁。体验码只在功能入口验（新建任务、轨迹合并、
-// 一对多同步、一对多任务运行、热力图、临时码表），App 本身直接进得去。
+// 注意：这里不做任何 App 级开屏门禁。体验码只在五处功能入口验（新建任务、
+// 轨迹合并、上传佳明伪装、设置页一对多互传、自动同步开启；一对一不验，
+// 热力图/临时码表入口不验），App 本身直接进得去。
 
 import SwiftUI
 
@@ -44,6 +45,8 @@ extension DataSource {
         case .bryton: return Color(red: 0.0, green: 0.65, blue: 0.32)
         case .cycity: return Color(red: 0.0, green: 0.62, blue: 0.55)
         case .thinkRider: return Color(red: 0.95, green: 0.45, blue: 0.10)
+        case .localFolder: return Color(red: 0.45, green: 0.45, blue: 0.48)
+        case .twoBulu: return Color(red: 0.16, green: 0.62, blue: 0.35)
         }
     }
 }

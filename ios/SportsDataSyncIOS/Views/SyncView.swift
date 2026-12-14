@@ -1,12 +1,15 @@
 // 待真机验证
-// 同步页：数据来源单选网格、同步目标多选网格（Keep 标注半自动导入）、
+// 同步页：任务表单多来源 × 多目标（options.sources，至少 1 个来源；选第 2 个来源
+// 不额外验码——新建任务入口已验）；设置页来源仍单选网格、目标多选网格
+// （Keep 标注半自动导入），保存卡与任务表单共用课表/时区/伪装/健康字段、
 // 同步数量与跳过条数滑块、同步任务卡片（可运行、增量自动）、
 // 新建任务、统计卡片（成功/跳过/失败）、开始同步/停止、运行日志、
 // 迈金坐标 GCJ-02→WGS-84 三开关（按安卓设置页原样保留）。
 //
 // 体验码门禁（只在原来那几个入口验，其他地方不验）：
 // - 新建任务：验码，通过才打开新建表单；
-// - 开始同步 / 运行任务：一对多目标（目标数 > 1）才验，一对一不验；
+// - 开始同步 / 运行任务：一对多目标（目标数 > 1，含纯课表课表目标 > 1）才验，一对一不验；
+// - 佳明伪装开关开启时验码（门禁五处之一），无码开关回退为关；
 //   没验过弹框并返回，验证成功后自动重跑（TrialLicense.checkTrialAndRun）。
 // - 一对一同步、查看任务、看日志都不验码。
 //
@@ -38,6 +41,9 @@ struct SettingsView: View {
     @State private var taskName = ""
     @State private var autoSync = false
     @State private var forceSync = false
+    @State private var incremental = true
+    // 课表/时区/佳明伪装/健康：与任务表单共用同一套字段（TaskExtraOptions）。
+    @State private var extra = TaskExtraOptions(options: TaskOptions())
     @State private var message: String?
 
     // 三开关：按安卓 PrefsManager 原样保留（键名与安卓一致，默认值也与安卓一致：三个默认都是关）。
@@ -53,7 +59,11 @@ struct SettingsView: View {
     }
 
     private var allSources: [DataSource] {
-        DataSource.allCases.filter { $0.supportsDownload && PlatformRegistry.platform(for: $0) != nil }
+        // Intervals.icu 是课表来源（纯课表/附带课表），即使 supportsDownload 口径
+        // 尚未翻转也列出；其余来源按 supportsDownload + 注册表已接入过滤。
+        DataSource.allCases.filter {
+            ($0.supportsDownload || $0 == .intervalsIcu) && PlatformRegistry.platform(for: $0) != nil
+        }
     }
 
     private var allTargets: [DataSource] {
@@ -75,7 +85,10 @@ struct SettingsView: View {
     }
 
     private var canSync: Bool {
-        selectedSource != nil && !selectedTargetList.isEmpty
+        guard selectedSource != nil else { return false }
+        // 纯课表模式不传活动：有课表目标即可保存/立即推送，不要求活动目标。
+        if extra.workoutOnly { return !extra.workoutTargetList.isEmpty }
+        return !selectedTargetList.isEmpty
     }
 
     var body: some View {
@@ -97,6 +110,13 @@ struct SettingsView: View {
         }
         .background(Color.appBackground)
         .navigationBarHidden(true)
+        .onChange(of: selectedSource) { _, newSource in
+            // 来源换掉 Intervals.icu 后清掉课表配置，免得保存出看不见的纯课表任务。
+            if newSource != .intervalsIcu {
+                extra.workoutOnly = false
+                extra.workoutTargets = []
+            }
+        }
     }
 
     private var settingsCard: some View {
@@ -106,7 +126,7 @@ struct SettingsView: View {
                 .foregroundStyle(Color.textPrimary)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("数据来源:")
+                Text("数据来源（多来源任务请在同步页「新建任务」里选）:")
                     .font(.system(size: 16))
                     .foregroundStyle(Color.textPrimary)
                 if visibleSources.isEmpty {
@@ -204,12 +224,22 @@ struct SettingsView: View {
                     .tint(.brandBlue)
             }
             HStack {
+                Text("增量同步（自动跳过已同步过的活动）")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color.textPrimary)
+                Spacer()
+                Toggle("", isOn: $incremental).labelsHidden().tint(.brandBlue)
+            }
+            HStack {
                 Text("强制重传（忽略已同步记忆）")
                     .font(.system(size: 15))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
                 Toggle("", isOn: $forceSync).labelsHidden().tint(.brandBlue)
             }
+            Divider()
+            TaskExtraOptionsView(extra: $extra,
+                                 showWorkout: selectedSource == .intervalsIcu)
             Button {
                 saveTask()
             } label: {
@@ -253,7 +283,9 @@ struct SettingsView: View {
                     .foregroundStyle(Color.textSecondary)
             }
             if !canSync {
-                Text("请先选一个数据来源和至少一个同步目标。")
+                Text(extra.workoutOnly
+                     ? "纯课表模式：请选 Intervals.icu 来源和至少一个课表目标。"
+                     : "请先选一个数据来源和至少一个同步目标。")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.textSecondary)
             }
@@ -362,7 +394,7 @@ struct SettingsView: View {
     }
 
     private func saveTask() {
-        guard let source = selectedSource, !selectedTargetList.isEmpty else { return }
+        guard let source = selectedSource, canSync else { return }
         let targets = selectedTargetList
         let name = taskName.trimmingCharacters(in: .whitespacesAndNewlines)
         let save = {
@@ -377,12 +409,14 @@ struct SettingsView: View {
                 enabled: true
             )
             var options = TaskOptions()
-            options.incremental = true
+            options.sources = [source]
+            options.incremental = incremental
             options.force = forceSync
             options.coordinateConvert = mageneConvert
             options.codoonCoordinateConvert = codoonConvert
             options.zeppCoordinateConvert = zeppConvert
             options.autoSync = autoSync
+            extra.apply(to: &options)
             engine.addTask(task, options: options)
             taskName = ""
             message = "已保存任务「\(task.name)」，去同步页点开始同步即可运行。"
@@ -390,23 +424,44 @@ struct SettingsView: View {
         save()
     }
 
-    /// 立即同步：一对多目标（目标数 > 1）先验体验码，一对一直接跑。
+    /// 立即同步：一对多目标（活动目标或课表目标 > 1）先验体验码，一对一直接跑。
+    /// 纯课表模式只推课表（WorkoutSync），不跑活动同步；附带课表则活动同步
+    /// 之外再推一次课表。
     private func startQuickSync() {
         guard let source = selectedSource else { return }
         let targets = selectedTargetList
-        let run = {
-            engine.runQuick(
-                source: source,
-                targets: targets,
-                count: count,
-                skip: skip,
-                coordinateConvert: mageneConvert,
-                codoonCoordinateConvert: codoonConvert,
-                zeppCoordinateConvert: zeppConvert,
-                force: forceSync
-            )
+        let workoutTargets = source == .intervalsIcu ? extra.workoutTargetList : []
+        let historyDays = extra.workoutHistoryDays
+        let futureDays = extra.workoutFutureDays
+        let force = forceSync
+        let pushWorkout = {
+            Task {
+                await WorkoutSync.sync(targets: workoutTargets,
+                                       historyDays: historyDays,
+                                       futureDays: futureDays,
+                                       force: force) { message in
+                    engine.log(message)
+                }
+            }
         }
-        if targets.count > 1 {
+        let run = {
+            if extra.workoutOnly {
+                pushWorkout()
+            } else {
+                engine.runQuick(
+                    source: source,
+                    targets: targets,
+                    count: count,
+                    skip: skip,
+                    coordinateConvert: mageneConvert,
+                    codoonCoordinateConvert: codoonConvert,
+                    zeppCoordinateConvert: zeppConvert,
+                    force: forceSync
+                )
+                if !workoutTargets.isEmpty { pushWorkout() }
+            }
+        }
+        if targets.count > 1 || workoutTargets.count > 1 {
             license.checkTrialAndRun(run)
         } else {
             run()
@@ -508,7 +563,7 @@ struct SyncView: View {
             Button {
                 license.checkTrialAndRun { showNewTask = true }
             } label: {
-                Text("+  新建任务（单来源 × 多目标）")
+                Text("+  新建任务（多来源 × 多目标）")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.brandBlue)
                     .frame(maxWidth: .infinity)
@@ -755,7 +810,11 @@ struct SyncView: View {
     private func startAllTasks() {
         let enabledTasks = engine.tasks.filter(\.enabled)
         let run = { engine.runAllTasks() }
-        if enabledTasks.contains(where: { $0.targets.count > 1 }) {
+        if enabledTasks.contains(where: { task in
+            let opts = engine.options(for: task)
+            return task.targets.count > 1
+                || (opts.workoutOnly && opts.workoutTargets.count > 1)
+        }) {
             license.checkTrialAndRun(run)
         } else {
             run()
@@ -842,7 +901,7 @@ private struct SyncTaskCard: View {
                     Text(task.name)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Color.textPrimary)
-                    Text("\(task.source.displayName) → \(task.targets.map(\.displayName).joined(separator: "、"))")
+                    Text("\(sourceNames) → \(task.targets.map(\.displayName).joined(separator: "、"))")
                         .font(.system(size: 14))
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -909,6 +968,13 @@ private struct SyncTaskCard: View {
         .onTapGesture { onSelect() }
     }
 
+    /// 多来源任务显示 options.sources 全部来源；旧任务（sources 为空）显示 task.source。
+    private var sourceNames: String {
+        let sources = engine.options(for: task).sources
+        return (sources.isEmpty ? [task.source] : sources)
+            .map(\.displayName).joined(separator: "、")
+    }
+
     private var lastRunText: String {
         if let last = engine.lastRuns[task.id], let time = last.time {
             return "最近: \(time.formatted(.dateTime.month(.twoDigits).day(.twoDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))) 成功\(last.ok) 跳\(last.skip) 败\(last.fail)"
@@ -919,10 +985,12 @@ private struct SyncTaskCard: View {
         return "尚未运行"
     }
 
-    /// 运行任务：一对多目标（目标数 > 1）先验体验码，一对一直接跑；验证成功后自动重跑。
+    /// 运行任务：一对多目标（活动目标或纯课表课表目标 > 1）先验体验码，
+    /// 一对一直接跑；验证成功后自动重跑。
     private func runTask() {
         let run = { engine.run(task: task) }
-        if task.targets.count > 1 {
+        let opts = engine.options(for: task)
+        if task.targets.count > 1 || (opts.workoutOnly && opts.workoutTargets.count > 1) {
             license.checkTrialAndRun(run)
         } else {
             run()
@@ -930,7 +998,144 @@ private struct SyncTaskCard: View {
     }
 }
 
-// MARK: - 新建 / 编辑任务表单（同一套字段；编辑时带入原任务与原开关，保存时保留原 id）
+// MARK: - 课表 / 时区 / 佳明伪装 / 健康（任务表单与设置页保存卡共用同一套字段）
+
+/// 课表推送目标（固定五家：iGPSPORT 国内/国际、百锐腾、迈金、智骑）。
+/// 不按 supportsUpload 过滤——课表推送与活动上传是两条路（如百锐腾活动上传
+/// 口径翻转前课表目标也要可选）。
+let workoutTargetSources: [DataSource] = [.igpsport, .igpsportIntl, .bryton, .magene, .thinkRider]
+
+/// TaskOptions 里课表/时区/伪装/健康那组字段的界面状态。
+/// 保存时 apply(to:) 写回 options；编辑时 init(options:) 回填。
+struct TaskExtraOptions {
+    var workoutOnly: Bool
+    var workoutTargets: Set<String>
+    var workoutHistoryDays: Int
+    var workoutFutureDays: Int
+    /// iGPSPORT 时区修正：0 不调整 / 8 加 8 小时 / -8 减 8 小时。
+    var igpTimezoneShift: Int
+    var garminFake: Bool
+    var garminWellness: Bool
+    var garminWellnessDays: Int
+    var qiniuCoordinateConvert: Bool
+
+    init(options: TaskOptions) {
+        workoutOnly = options.workoutOnly
+        workoutTargets = Set(options.workoutTargets.map(\.rawValue))
+        // 滑杆范围：历史 0–90 天、未来 1–90 天；回填值先夹进范围，
+        // 免得旧数据/默认值越界时滑杆位置对不上显示数字。
+        workoutHistoryDays = min(max(options.workoutHistoryDays, 0), 90)
+        workoutFutureDays = min(max(options.workoutFutureDays, 1), 90)
+        igpTimezoneShift = [0, 8, -8].contains(options.igpTimezoneShift)
+            ? options.igpTimezoneShift : 0
+        garminFake = options.garminFake
+        garminWellness = options.garminWellness
+        garminWellnessDays = min(max(options.garminWellnessDays, 1), 90)
+        qiniuCoordinateConvert = options.qiniuCoordinateConvert
+    }
+
+    var workoutTargetList: [DataSource] {
+        workoutTargetSources.filter { workoutTargets.contains($0.rawValue) }
+    }
+
+    func apply(to options: inout TaskOptions) {
+        options.workoutOnly = workoutOnly
+        options.workoutTargets = workoutTargetList
+        options.workoutHistoryDays = workoutHistoryDays
+        options.workoutFutureDays = workoutFutureDays
+        options.igpTimezoneShift = igpTimezoneShift
+        options.garminFake = garminFake
+        options.garminWellness = garminWellness
+        options.garminWellnessDays = garminWellnessDays
+        options.qiniuCoordinateConvert = qiniuCoordinateConvert
+    }
+}
+
+/// 课表/时区/伪装/健康字段组。showWorkout 为真（来源含 Intervals.icu）才显示
+/// 纯课表开关与课表目标；时区/伪装/健康常显。
+/// 佳明伪装开启时验体验码（门禁五处之一）：无码弹框、开关保持关（回退），
+/// 验证通过后自动打开（TrialLicense.checkTrialAndRun）。
+struct TaskExtraOptionsView: View {
+    @Binding var extra: TaskExtraOptions
+    let showWorkout: Bool
+    @EnvironmentObject private var license: TrialLicense
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if showWorkout {
+                Toggle("纯课表模式（只推 Intervals.icu 课表，不传活动）",
+                       isOn: $extra.workoutOnly)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(extra.workoutOnly
+                         ? "课表目标（多选，至少选 1 个）"
+                         : "附带课表目标（多选，不选则只传活动）")
+                        .font(.system(size: 15, weight: .medium))
+                    ForEach(workoutTargetSources) { ds in
+                        Toggle(ds.displayName, isOn: Binding(
+                            get: { extra.workoutTargets.contains(ds.rawValue) },
+                            set: { if $0 { extra.workoutTargets.insert(ds.rawValue) }
+                                   else { extra.workoutTargets.remove(ds.rawValue) } }))
+                    }
+                    daysSlider(title: "课表历史", value: $extra.workoutHistoryDays, range: 0...90)
+                    daysSlider(title: "课表未来", value: $extra.workoutFutureDays, range: 1...90)
+                    Text("迈金 / 智骑课表推送待真机验证。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Divider()
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("iGPSPORT 时区修正")
+                    .font(.system(size: 15, weight: .medium))
+                Picker("iGPSPORT 时区修正", selection: $extra.igpTimezoneShift) {
+                    Text("不调整").tag(0)
+                    Text("+8 小时").tag(8)
+                    Text("-8 小时").tag(-8)
+                }
+                .pickerStyle(.segmented)
+                Text("传到 iGPSPORT 显示时间差 8 小时时再选；手动修正优先，不与自动修正叠加。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Toggle("佳明伪装（伪装佳明设备上传，需体验码）", isOn: Binding(
+                get: { extra.garminFake },
+                set: { value in
+                    if value {
+                        // 无码：弹体验码框，开关保持关；验过自动打开。
+                        license.checkTrialAndRun { extra.garminFake = true }
+                    } else {
+                        extra.garminFake = false
+                    }
+                }))
+
+            Toggle("佳明健康数据同步", isOn: $extra.garminWellness)
+            Toggle("迈金七牛直链坐标转换（GCJ-02→WGS-84）", isOn: $extra.qiniuCoordinateConvert)
+            if extra.garminWellness {
+                Stepper("健康数据同步天数：\(extra.garminWellnessDays) 天（1–90）",
+                        value: $extra.garminWellnessDays, in: 1...90)
+            }
+        }
+        .font(.system(size: 15))
+    }
+
+    private func daysSlider(title: String, value: Binding<Int>,
+                            range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 10) {
+            Text(title).frame(width: 72, alignment: .leading)
+            Slider(value: Binding(
+                get: { Double(value.wrappedValue) },
+                set: { value.wrappedValue = Int($0) }),
+                in: Double(range.lowerBound)...Double(range.upperBound), step: 1)
+            .tint(.brandBlue)
+            Text("\(value.wrappedValue) 天")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color.brandBlue)
+                .frame(width: 56)
+        }
+    }
+}
+
+// MARK: - 新建 / 编辑任务表单（多来源 × 多目标；编辑时带入原任务与原开关，保存时保留原 id）
 
 private struct TaskFormSheet: View {
     let existingTask: SyncTask?
@@ -941,7 +1146,7 @@ private struct TaskFormSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var license: TrialLicense
     @State private var name = ""
-    @State private var source: DataSource?
+    @State private var sources: Set<String> = []
     @State private var targets: Set<String> = []
     @State private var count = 10
     @State private var skip = 0
@@ -951,6 +1156,7 @@ private struct TaskFormSheet: View {
     @State private var codoonCoordinateConvert = false
     @State private var zeppCoordinateConvert = false
     @State private var autoSync = false
+    @State private var extra: TaskExtraOptions
 
     init(existingTask: SyncTask?, initialOptions: TaskOptions, title: String,
          onSave: @escaping (SyncTask, TaskOptions) -> Void) {
@@ -959,7 +1165,11 @@ private struct TaskFormSheet: View {
         self.title = title
         self.onSave = onSave
         _name = State(initialValue: existingTask?.name ?? "")
-        _source = State(initialValue: existingTask?.source)
+        // 来源回填：options.sources 非空用它；旧任务 sources 为空时用 task.source。
+        let initialSources = initialOptions.sources.isEmpty
+            ? (existingTask.map { [$0.source] } ?? [])
+            : initialOptions.sources
+        _sources = State(initialValue: Set(initialSources.map(\.rawValue)))
         _targets = State(initialValue: Set((existingTask?.targets ?? []).map(\.rawValue)))
         _count = State(initialValue: existingTask?.syncCount ?? 10)
         _skip = State(initialValue: existingTask?.skipCount ?? 0)
@@ -969,18 +1179,40 @@ private struct TaskFormSheet: View {
         _codoonCoordinateConvert = State(initialValue: initialOptions.codoonCoordinateConvert)
         _zeppCoordinateConvert = State(initialValue: initialOptions.zeppCoordinateConvert)
         _autoSync = State(initialValue: initialOptions.autoSync)
+        _extra = State(initialValue: TaskExtraOptions(options: initialOptions))
     }
 
     /// 来源：能下载且注册表已接入的平台（待接入的不列出）。
+    /// Intervals.icu 是课表来源，即使 supportsDownload 口径尚未翻转也列出。
     private var availableSources: [DataSource] {
-        DataSource.allCases.filter { $0.supportsDownload && PlatformRegistry.platform(for: $0) != nil }
+        DataSource.allCases.filter {
+            ($0.supportsDownload || $0 == .intervalsIcu) && PlatformRegistry.platform(for: $0) != nil
+        }
     }
 
-    /// 目标：能上传且注册表已接入的平台（待接入的不列出），不含当前来源。
+    private var selectedSourceList: [DataSource] {
+        DataSource.allCases.filter { sources.contains($0.rawValue) }
+    }
+
+    /// 目标：能上传且注册表已接入的平台（待接入的不列出），不含已选来源。
     private var availableTargets: [DataSource] {
         DataSource.allCases.filter {
-            $0.supportsUpload && PlatformRegistry.platform(for: $0) != nil && $0 != source
+            $0.supportsUpload && PlatformRegistry.platform(for: $0) != nil
+                && !sources.contains($0.rawValue)
         }
+    }
+
+    private var selectedTargetList: [DataSource] {
+        DataSource.allCases.filter {
+            targets.contains($0.rawValue) && !sources.contains($0.rawValue)
+        }
+    }
+
+    private var canSave: Bool {
+        guard !selectedSourceList.isEmpty else { return false }
+        // 纯课表模式不传活动：有课表目标即可保存，不要求活动目标。
+        if extra.workoutOnly { return !extra.workoutTargetList.isEmpty }
+        return !selectedTargetList.isEmpty
     }
 
     var body: some View {
@@ -989,12 +1221,25 @@ private struct TaskFormSheet: View {
                 Section("任务名称") {
                     TextField("例如：行者 → 佳明中国", text: $name)
                 }
-                Section("数据来源（单选）") {
-                    Picker("来源", selection: $source) {
-                        Text("请选择").tag(nil as DataSource?)
-                        ForEach(availableSources) { ds in
-                            Text(ds.displayName).tag(ds as DataSource?)
-                        }
+                Section("数据来源（多选，至少选 1 个）") {
+                    // 选第 2 个来源不额外验码——新建任务入口已验（编辑不验）。
+                    ForEach(availableSources) { ds in
+                        Toggle(ds.displayName, isOn: Binding(
+                            get: { sources.contains(ds.rawValue) },
+                            set: { on in
+                                if on {
+                                    sources.insert(ds.rawValue)
+                                    targets.remove(ds.rawValue)
+                                } else {
+                                    sources.remove(ds.rawValue)
+                                    // 来源里没了 Intervals.icu，课表字段一并清掉，
+                                    // 免得保存出一个看不见的纯课表/附带课表配置。
+                                    if ds == .intervalsIcu {
+                                        extra.workoutOnly = false
+                                        extra.workoutTargets = []
+                                    }
+                                }
+                            }))
                     }
                 }
                 Section("同步目标（多选）") {
@@ -1004,6 +1249,14 @@ private struct TaskFormSheet: View {
                                 get: { targets.contains(ds.rawValue) },
                                 set: { if $0 { if targets.isEmpty { targets.insert(ds.rawValue) } else { license.checkTrialAndRun { targets.insert(ds.rawValue) } } } else { targets.remove(ds.rawValue) } }))
                     }
+                    if extra.workoutOnly {
+                        Text("纯课表模式下活动目标可不选；选了也不会传活动，只推课表。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Section("课表 / 时区 / 佳明") {
+                    TaskExtraOptionsView(extra: $extra,
+                                         showWorkout: sources.contains(DataSource.intervalsIcu.rawValue))
                 }
                 Section("数量") {
                     Stepper("同步数量：\(count) 条（1–1000）", value: $count, in: 1...1000)
@@ -1024,36 +1277,37 @@ private struct TaskFormSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
-                        guard let source else { return }
-                        // 目标去掉来源本身（换来源后旧目标里可能含新来源）。
-                        let targetList = DataSource.allCases.filter {
-                            targets.contains($0.rawValue) && $0 != source
-                        }
-                        guard !targetList.isEmpty else { return }
+                        let sourceList = selectedSourceList
+                        guard let firstSource = sourceList.first, canSave else { return }
+                        let targetList = selectedTargetList
+                        let defaultName = "\(sourceList.map(\.displayName).joined(separator: "、"))→"
+                            + (extra.workoutOnly
+                               ? "课表\(extra.workoutTargetList.count) 个目标"
+                               : "\(targetList.count) 个目标")
                         let task = SyncTask(
                             id: existingTask?.id ?? UUID(),
-                            name: name.isEmpty ? "\(source.displayName)→\(targetList.count) 个目标" : name,
-                            source: source,
+                            name: name.isEmpty ? defaultName : name,
+                            // SyncTask.source 仍是单值：存第一个来源，
+                            // 全部来源在 options.sources 里，引擎按它跑多来源。
+                            source: firstSource,
                             targets: targetList,
                             syncCount: count, skipCount: skip,
                             enabled: existingTask?.enabled ?? true,
                             lastRun: existingTask?.lastRun)
                         var options = TaskOptions()
+                        options.sources = sourceList
                         options.incremental = incremental
                         options.force = force
                         options.coordinateConvert = coordinateConvert
                         options.codoonCoordinateConvert = codoonCoordinateConvert
                         options.zeppCoordinateConvert = zeppCoordinateConvert
                         options.autoSync = autoSync
+                        extra.apply(to: &options)
                         onSave(task, options)
                         dismiss()
                     }
-                    .disabled(source == nil || targets.isEmpty)
+                    .disabled(!canSave)
                 }
-            }
-            // 换来源后，把旧目标里与新来源相同的剔除（保存时另有兜底过滤，这里先在界面上清干净）。
-            .onChange(of: source) { _, newSource in
-                if let newSource { targets.remove(newSource.rawValue) }
             }
         }
     }

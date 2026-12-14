@@ -2,8 +2,10 @@
 // 热力图：把本地轨迹画在 MapKit 地图底图上，颜色按重叠次数算，线宽 1–5 可调。
 // 对应安卓 heatmap/HeatmapActivity + HeatmapEngine（地图瓦片底图 + 按次数叠加热力）。
 //
-// 体验码门禁：入口在关于页，点入口时先验码（TrialLicense.checkTrialAndRun），
-// 有码才进本页；本页内部不再重复验码。
+// 体验码门禁：热力图入口不验码（与临时码表同一口径），直接进本页。
+// 平台/日期筛选只影响本页显示与导出图，不改本地数据。
+// 导出 PNG：ImageRenderer 渲染轨迹线图（Canvas 按重叠次数上色）分享；
+// 导出图不含 MapKit 地图底图，界面文案如实标注，不冒充地图截图。
 //
 // 画法说明：
 // - 轨迹点从本地文件里取：GPX 用 GpxParser.parse，FIT 用 FitParser.parse，
@@ -22,16 +24,51 @@ import SwiftUI
 struct HeatmapView: View {
     @EnvironmentObject private var engine: SyncEngine
     @State private var lineWidth: Double = 2
+    @State private var allTracks: [HeatTrack] = []
     @State private var tracks: [[TrackPoint]] = []
     @State private var segments: [HeatSegment] = []
     @State private var region: MKCoordinateRegion?
     @State private var loadNote = ""
+    @State private var selectedPlatform: String? = nil
+    @State private var dateFilter: DateFilter = .all
+    @State private var exportImage: UIImage?
+
+    enum DateFilter: String, CaseIterable {
+        case all = "全部"
+        case month = "近 30 天"
+        case quarter = "近 90 天"
+        case year = "近 1 年"
+
+        var cutoff: Date? {
+            switch self {
+            case .all: return nil
+            case .month: return Date(timeIntervalSinceNow: -30 * 86_400)
+            case .quarter: return Date(timeIntervalSinceNow: -90 * 86_400)
+            case .year: return Date(timeIntervalSinceNow: -365 * 86_400)
+            }
+        }
+    }
+
+    /// 一条已加载轨迹 + 筛选用元数据（平台、开始时间）。
+    struct HeatTrack {
+        var platformRawValue: String
+        var startDate: Date
+        var points: [TrackPoint]
+    }
+
+    private var platforms: [String] {
+        Array(Set(allTracks.map(\.platformRawValue))).sorted()
+    }
 
     var body: some View {
+        ScrollView {
         VStack(spacing: 12) {
+            filterBar
             heatmapMap
             controls
+            exportSection
             Text(loadNote).font(.caption).foregroundStyle(.secondary)
+        }
         }
         .padding()
         .background(Color.appBackground)
@@ -54,6 +91,99 @@ struct HeatmapView: View {
                         .multilineTextAlignment(.center)
                 }
             }
+    }
+
+    // MARK: 平台 / 日期筛选
+    private var filterBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    filterChip(label: "全部平台", selected: selectedPlatform == nil) {
+                        selectedPlatform = nil
+                        applyFilters()
+                    }
+                    ForEach(platforms, id: \.self) { raw in
+                        let name = DataSource(rawValue: raw)?.displayName ?? raw
+                        filterChip(label: name, selected: selectedPlatform == raw) {
+                            selectedPlatform = raw
+                            applyFilters()
+                        }
+                    }
+                }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DateFilter.allCases, id: \.rawValue) { filter in
+                        filterChip(label: filter.rawValue, selected: dateFilter == filter) {
+                            dateFilter = filter
+                            applyFilters()
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func filterChip(label: String, selected: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Button(label, action: action)
+            .font(.subheadline)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(selected ? Color.brandBlue : Color(.secondarySystemBackground))
+            .foregroundStyle(selected ? .white : .primary)
+            .clipShape(Capsule())
+    }
+
+    // MARK: 导出 PNG（轨迹线图，不含地图底图）
+    private var exportSection: some View {
+        VStack(spacing: 8) {
+            Button("生成导出图（PNG 轨迹线图）") {
+                exportImage = renderExportImage()
+            }
+            .font(.subheadline.bold())
+            .disabled(segments.isEmpty)
+            if let exportImage {
+                ShareLink(item: Image(uiImage: exportImage),
+                          preview: SharePreview("热力图", image: Image(uiImage: exportImage))) {
+                    Label("分享 / 保存热力图 PNG", systemImage: "square.and.arrow.up")
+                }
+                .font(.subheadline)
+            }
+            Text("导出图是轨迹线图（按重叠次数上色），不含地图底图；筛选与线宽跟当前页面一致。")
+                .font(.caption).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    @MainActor
+    private func renderExportImage() -> UIImage? {
+        let platformName = selectedPlatform
+            .flatMap { DataSource(rawValue: $0)?.displayName } ?? "全部平台"
+        let view = HeatmapExportView(
+            segments: segments, lineWidth: CGFloat(lineWidth),
+            title: "热力图 · \(platformName) · \(dateFilter.rawValue)",
+            subtitle: "\(tracks.count) 条轨迹 · \(Date().formatted(date: .abbreviated, time: .omitted))")
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        return renderer.uiImage
+    }
+
+    /// 按平台/日期筛选重算显示轨迹、热力分段与地图区域；旧导出图作废。
+    private func applyFilters() {
+        let cutoff = dateFilter.cutoff
+        let filtered = allTracks.filter { track in
+            if let selectedPlatform, track.platformRawValue != selectedPlatform {
+                return false
+            }
+            if let cutoff, track.startDate < cutoff { return false }
+            return true
+        }
+        tracks = filtered.map(\.points)
+        segments = HeatSegment.build(from: tracks)
+        region = HeatSegment.region(for: tracks)
+        exportImage = nil
+        loadNote = "已加载 \(allTracks.count) 条轨迹，当前筛选显示 \(tracks.count) 条"
     }
 
     // MARK: 线宽滑块（1–5，默认 2）+ 图例
@@ -94,7 +224,7 @@ struct HeatmapView: View {
 
     // MARK: 读本地轨迹（Core 的真实解析器）+ 按重叠次数分段
     private func loadTracks() {
-        var loaded: [[TrackPoint]] = []
+        var loaded: [HeatTrack] = []
         var failed = 0
         for activity in engine.downloadedActivities {
             guard let data = engine.localFileData(for: activity) else { continue }
@@ -105,15 +235,18 @@ struct HeatmapView: View {
                 } else {
                     points = try GpxParser.parse(data).points
                 }
-                if points.count > 1 { loaded.append(points) }
+                if points.count > 1 {
+                    loaded.append(HeatTrack(platformRawValue: activity.platformRawValue,
+                                            startDate: activity.startDate,
+                                            points: points))
+                }
             } catch {
                 failed += 1
             }
         }
-        tracks = loaded
-        segments = HeatSegment.build(from: loaded)
-        region = HeatSegment.region(for: loaded)
-        loadNote = "已加载 \(loaded.count) 条轨迹" + (failed > 0 ? "；\(failed) 条解析失败" : "")
+        allTracks = loaded
+        applyFilters()
+        if failed > 0 { loadNote += "；\(failed) 条解析失败" }
     }
 }
 
@@ -264,6 +397,71 @@ private struct HeatmapMapView: UIViewRepresentable {
             renderer.lineJoin = .round
             renderer.lineCap = .round
             return renderer
+        }
+    }
+}
+
+
+// MARK: - 导出图（轨迹线图：Canvas 按重叠次数上色，不含地图底图）
+
+private struct HeatmapExportView: View {
+    let segments: [HeatSegment]
+    let lineWidth: CGFloat
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(title).font(.headline)
+            Canvas { context, size in
+                let coords = segments.flatMap(\.coordinates)
+                guard let minLat = coords.map(\.latitude).min(),
+                      let maxLat = coords.map(\.latitude).max(),
+                      let minLon = coords.map(\.longitude).min(),
+                      let maxLon = coords.map(\.longitude).max() else { return }
+                let cosLat = CGFloat(max(0.2, cos((minLat + maxLat) / 2 * .pi / 180)))
+                let spanX = max(CGFloat(maxLon - minLon) * cosLat, 0.0001)
+                let spanY = max(CGFloat(maxLat - minLat), 0.0001)
+                let pad: CGFloat = 16
+                let scale = min((size.width - pad * 2) / spanX,
+                                (size.height - pad * 2) / spanY)
+                let offsetX = (size.width - spanX * scale) / 2
+                let offsetY = (size.height - spanY * scale) / 2
+                for segment in segments {
+                    var path = Path()
+                    for (index, coord) in segment.coordinates.enumerated() {
+                        let x = offsetX + CGFloat(coord.longitude - minLon) * cosLat * scale
+                        let y = offsetY + CGFloat(maxLat - coord.latitude) * scale
+                        if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                        else { path.addLine(to: CGPoint(x: x, y: y)) }
+                    }
+                    context.stroke(path,
+                                   with: .color(Color(uiColor: segment.color)),
+                                   style: StrokeStyle(lineWidth: lineWidth,
+                                                      lineCap: .round, lineJoin: .round))
+                }
+            }
+            .frame(width: 680, height: 680)
+            .background(Color.white)
+            HStack(spacing: 14) {
+                legendDot(.blue, "1次")
+                legendDot(.green, "2次")
+                legendDot(.yellow, "3次")
+                legendDot(.orange, "4次")
+                legendDot(.red, "5次及以上")
+            }
+            Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            Text("鸡翅幸哲迈进Ob · 轨迹线图（不含地图底图）")
+                .font(.caption2).foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .background(Color.white)
+    }
+
+    private func legendDot(_ color: Color, _ label: String) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            Text(label).font(.caption)
         }
     }
 }

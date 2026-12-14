@@ -19,6 +19,12 @@
 // 国际版：安卓源码里 IGPSPORT_INT 与国内共用同一套 prod.zh.igpsport.com 域名与同一登录页
 //   （AuthCoordinator 共用 LOGIN_URL，UploadSupport 共用同一上传通道），源码中没有出现过
 //   单独的国际域名。IgpsportIntlAPI 因此先复用同一 BASE，待真机验证国际账号是否走同一域名。
+// 课表推送（安卓 9.6.8 反编译 IgpsportApi.java uploadCustomWorkout 实证）：
+//   POST {base}/mobile/api/WorkOut/EditCustomWorkOut，JSON 体由 WorkoutSync 组装
+//   （{"data":{...structure}}），Bearer token；base 国内 prod.zh.igpsport.com/service、
+//   国际 prod.en.igpsport.com/service（课表这条安卓明确分国内/国际域名，
+//   Origin/Referer 随之 app.igpsport.cn / app.igpsport.com）；
+//   成功看业务码 code==0 且 data.workoutId>0。
 // 密钥：无固定密钥，token 全部运行时注入，本文件不含任何真实凭证。
 // 网络：状态敏感调用走 HTTPClient.shared.requestRaw（非 2xx 不抛错，返回原始响应供调用方按状态码处理）。
 
@@ -61,6 +67,11 @@ struct IgpsportAPI: PlatformAPI {
     func uploadActivity(data: Data, fileName: String, activity: ActivityRecord) async throws {
         try await impl.uploadActivity(data: data, fileName: fileName, activity: activity)
     }
+
+    /// 课表推送：body 为 WorkoutSync 组装的 EditCustomWorkOut JSON，返回 workoutId。
+    func uploadCustomWorkout(body: Data) async throws -> Int {
+        try await impl.uploadCustomWorkout(body: body)
+    }
 }
 
 /// iGPSPORT 国际 — 接口与国内共用同一域名（见文件头说明），待真机验证
@@ -97,6 +108,11 @@ struct IgpsportIntlAPI: PlatformAPI {
 
     func uploadActivity(data: Data, fileName: String, activity: ActivityRecord) async throws {
         try await impl.uploadActivity(data: data, fileName: fileName, activity: activity)
+    }
+
+    /// 课表推送：body 为 WorkoutSync 组装的 EditCustomWorkOut JSON，返回 workoutId。
+    func uploadCustomWorkout(body: Data) async throws -> Int {
+        try await impl.uploadCustomWorkout(body: body)
     }
 }
 
@@ -326,6 +342,50 @@ final class IgpsportCore {
             throw PlatformError.authFailed("iGPSPORT 上传失败：登录已过期 (HTTP \(notifyCode))")
         }
         throw PlatformError.network("iGPSPORT 上传失败：HTTP \(notifyCode) \(notifyText.prefix(100))")
+    }
+
+    /// 课表推送：POST {base}/mobile/api/WorkOut/EditCustomWorkOut。
+    /// base 国内 prod.zh.igpsport.com/service、国际 prod.en.igpsport.com/service
+    /// （安卓 IgpsportApi.base(intl)；活动列表/上传仍共用国内域名，见文件头，
+    /// 只有课表这条按 source 分域名）。成功：业务码 code==0 且 data.workoutId>0，
+    /// 返回 workoutId；其余抛错（安卓返回 null 记失败，这里抛错由 WorkoutSync 记 failed）。
+    func uploadCustomWorkout(body: Data) async throws -> Int {
+        let token = try requireToken()
+        let intl = source == .igpsportIntl
+        let base = intl
+            ? "https://prod.en.igpsport.com/service"
+            : "https://prod.zh.igpsport.com/service"
+        var headers = authHeaders(token: token)
+        if intl {
+            headers["Origin"] = "https://app.igpsport.com"
+            headers["Referer"] = "https://app.igpsport.com/"
+        }
+        var request = URLRequest(url: URL(string: "\(base)/mobile/api/WorkOut/EditCustomWorkOut")!)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 60
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
+        request.httpBody = body
+        let (data, http) = try await HTTPClient.shared.requestRaw(request)
+        let text = String(data: data, encoding: .utf8) ?? ""
+        if http.statusCode == 401 || http.statusCode == 403 {
+            throw PlatformError.authFailed("iGPSPORT 课表推送失败：登录已过期 (HTTP \(http.statusCode))，请重新登录")
+        }
+        guard http.statusCode == 200 else {
+            throw PlatformError.network("iGPSPORT 课表推送失败 HTTP \(http.statusCode)：\(text.prefix(150))")
+        }
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw PlatformError.parse("iGPSPORT 课表推送响应解析失败：\(text.prefix(150))")
+        }
+        let code = (json["code"] as? NSNumber)?.intValue ?? -1
+        guard code == 0 else {
+            throw PlatformError.network("iGPSPORT 课表推送失败 code=\(code)：\(text.prefix(150))")
+        }
+        let workoutId = ((json["data"] as? [String: Any])?["workoutId"] as? NSNumber)?.intValue ?? 0
+        guard workoutId > 0 else {
+            throw PlatformError.network("iGPSPORT 课表推送未返回 workoutId：\(text.prefix(150))")
+        }
+        return workoutId
     }
 
     // MARK: - 时间字段探测（安卓 probeTimeField + v8.2.5 三重兜底）

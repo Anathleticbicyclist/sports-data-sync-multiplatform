@@ -162,10 +162,13 @@ final class BackgroundSync {
         engine.log("🌙 后台自动同步开始（\(autoTasks.count) 个任务）")
         Task {
             for task in autoTasks {
-                // 多目标任务先验体验码（和同步页“运行一对多任务前”同一个口径）：
+                // 验码口径：多目标（targets > 1）或只推课表（workoutOnly，新建任务
+                // 已验、后台照验）才验；一对一普通任务不验（与前台门禁一致）。
                 // 后台弹不了框，只做静默判断——TrialLicense.isAllowed 是现成的
-                // “是否有效”判断，没码就不跑并记一条日志；一对一不验。
-                if !TrialLicense().isAllowed {
+                // “是否有效”判断，没码就不跑并记一条日志。
+                let needsLicense = task.targets.count > 1
+                    || engine.options(for: task).workoutOnly
+                if needsLicense, !TrialLicense().isAllowed {
                     engine.log("🌙 后台自动同步跳过「\(task.name)」：自动同步需体验码，请在 App 内验证体验码后再开自动同步", level: .skip)
                     continue
                 }

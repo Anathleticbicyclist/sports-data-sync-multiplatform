@@ -17,11 +17,11 @@
 //   （oldest=今天-365天，newest=今天），再在客户端按 skip/limit 切片；
 //   TODO: 待真机验证 — 安卓从未实现列表拉取，365 天窗口与字段映射（id/name/
 //   start_date_local/distance 米/moving_time 秒）均以官方接口实际返回为准。
-// 下载单个活动 FIT：安卓源码里没有对应端点，本文件 downloadActivity 抛 unsupported，
-//   不编造接口地址；TODO: 待真机验证官方活动下载端点后再接。
-// 课表下载：README 称“Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾”，但安卓全仓
-//   库 grep 不到任何课表（workout）下载端点与实现。本文件 fetchWorkouts() 抛 unsupported
-//   并留 TODO，不编造端点；待真机验证官方课表接口后再接。
+// 下载单个活动 FIT：GET /api/v1/activity/{id}/file（安卓 9.6.8 反编译
+//   IntervalsIcuApi.java downloadActivityFit 实证；200 且 >1000 字节才算拿到）。
+// 课表下载：GET /api/v1/athlete/0/events?oldest=&newest=（安卓 fetchCalendarWorkouts
+//   实证），过滤 category==WORKOUT 且 workout_doc 非空，返回 [IcuCalendarWorkout]
+//   （类型定义在 Services/WorkoutSync.swift）；推送见 WorkoutSync。
 // 密钥：API Key 全部运行时注入，本文件不含任何真实 Key；Key 只保存在本机。
 // 网络：状态敏感的调用走 HTTPClient.shared.requestRaw（非 2xx 不抛错，状态码和正文都返回；
 //   超时走请求自带的值，上传 300 秒）。
@@ -35,6 +35,9 @@ struct IntervalsIcuAPI: PlatformAPI {
 
     private static let base = "https://intervals.icu/api/v1"
     private static let apiKeyUser = "API_KEY"
+    /// 安卓课表/下载请求同款 UA。
+    private static let userAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
     /// 当前 API Key（登录后由 login 写入钥匙串；App 层也可直接注入已保存的 Key）。
     func setApiKey(_ apiKey: String) { LoginStore.saveToken(apiKey, for: source) }
@@ -139,10 +142,31 @@ struct IntervalsIcuAPI: PlatformAPI {
         return Array(result[start..<end])
     }
 
+    /// 下载单个活动文件：GET /api/v1/activity/{id}/file，200 且 >1000 字节才算成功
+    /// （安卓 downloadActivityFit 同款门槛，防错误页/空文件入库）。
     func downloadActivity(_ activity: ActivityRecord) async throws -> Data {
-        // 安卓源码里没有下载单个活动 FIT 的端点，不编造接口地址。
-        // TODO: 待真机验证官方活动下载端点（疑似 /api/v1/activity/{id}/...，需实测确认）后再接。
-        throw PlatformError.unsupported("Intervals.icu 下载单个活动文件的接口在安卓源码中没有，待真机验证官方端点后再接")
+        let apiKey = try requireApiKey()
+        let activityId = activity.remoteId.isEmpty ? activity.id : activity.remoteId
+        guard !activityId.isEmpty,
+              let encoded = activityId.addingPercentEncoding(
+                withAllowedCharacters: .urlPathAllowed) else {
+            throw PlatformError.parse("Intervals.icu 活动 id 为空，无法下载")
+        }
+        var request = URLRequest(url: URL(string: "\(Self.base)/activity/\(encoded)/file")!)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 120
+        request.setValue(basicAuth(apiKey), forHTTPHeaderField: "Authorization")
+        request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await HTTPClient.shared.requestRaw(request)
+        if response.statusCode == 401 {
+            throw PlatformError.authFailed("Intervals.icu API Key 无效或已失效，请重新登录")
+        }
+        guard response.statusCode == 200, data.count > 1000 else {
+            throw PlatformError.network(
+                "Intervals.icu 下载失败 HTTP \(response.statusCode)（\(data.count) 字节）")
+        }
+        return data
     }
 
     /// 上传活动文件（.fit/.tcx/.gpx/.zip/.gz）；external_id 取活动 id，用于去重/幂等。
@@ -179,10 +203,60 @@ struct IntervalsIcuAPI: PlatformAPI {
         }
     }
 
-    /// 课表下载：README 称支持，但安卓全仓库无课表下载端点与实现，不编造。
-    /// TODO: 待真机验证官方课表接口（路径、鉴权、返回格式）后再接；接通后供“推送到 iGPSPORT/百锐腾”使用。
-    func fetchWorkouts() async throws -> Data {
-        throw PlatformError.unsupported("Intervals.icu 课表下载接口在安卓源码中没有，待真机验证官方端点后再接")
+    /// 课表下载：GET /api/v1/athlete/0/events?oldest=&newest=，Basic API_KEY 鉴权；
+    /// 窗口 oldest=今天-historyDays、newest=今天+futureDays-1（安卓同款）；
+    /// 过滤 category==WORKOUT 且 workout_doc 非空。骑行类型过滤在 WorkoutSync 做。
+    func fetchWorkouts(historyDays: Int, futureDays: Int) async throws -> [IcuCalendarWorkout] {
+        let apiKey = try requireApiKey()
+        let calendar = Calendar.current
+        let today = Date()
+        let oldestDate = calendar.date(byAdding: .day, value: -historyDays, to: today) ?? today
+        let newestDate = calendar.date(byAdding: .day, value: futureDays - 1, to: today) ?? today
+        let oldest = dateString(oldestDate)
+        let newest = dateString(newestDate)
+        var request = URLRequest(
+            url: URL(string: "\(Self.base)/athlete/0/events?oldest=\(oldest)&newest=\(newest)")!)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 60
+        request.setValue(basicAuth(apiKey), forHTTPHeaderField: "Authorization")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await HTTPClient.shared.requestRaw(request)
+        if response.statusCode == 401 {
+            throw PlatformError.authFailed("Intervals.icu API Key 无效或已失效，请重新登录")
+        }
+        guard response.statusCode == 200 else {
+            throw PlatformError.network("Intervals.icu 课表拉取失败 HTTP \(response.statusCode)")
+        }
+        guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            throw PlatformError.parse("Intervals.icu 课表解析失败")
+        }
+        var result: [IcuCalendarWorkout] = []
+        for item in rows {
+            guard (item["category"] as? String) == "WORKOUT",
+                  let doc = item["workout_doc"] as? [String: Any], !doc.isEmpty else {
+                continue
+            }
+            let eventId = stringField(item, "id") ?? stringField(item, "eventId") ?? ""
+            let name = stringField(item, "name") ?? "Workout"
+            let description = stringField(item, "description") ?? ""
+            let activityType = stringField(item, "activityType")
+                ?? stringField(item, "type") ?? ""
+            result.append(IcuCalendarWorkout(
+                eventId: eventId,
+                name: name.isEmpty ? "Workout" : name,
+                description: description,
+                activityType: activityType,
+                workoutDoc: doc
+            ))
+        }
+        return result
+    }
+
+    /// 安卓 optString 口径：字符串原样，数字转字符串，缺失/空返回 nil。
+    private func stringField(_ item: [String: Any], _ key: String) -> String? {
+        if let s = item[key] as? String, !s.isEmpty { return s }
+        if let n = item[key] as? NSNumber { return n.stringValue }
+        return nil
     }
 
     // MARK: - 内部

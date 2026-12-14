@@ -9,7 +9,8 @@
 //   里完成手机号验证码登录，登录后从页面取 Sessionid 存 LoginStore；
 //   .apiKey（Intervals.icu）走原生表单，用户名固定 "API_KEY"，密码就是 Key；
 //   .oauth2（松拓）与 Strava 走 ASWebAuthenticationSession，回调拿到 code 后调平台的
-//   handleAuthorizationCode 换 token（clientId 为空时提示先去关于页开发者凭证里填）。
+//   handleAuthorizationCode 换 token（开发者凭证内置、用户不填；凭证缺失时如实提示
+//   联系开发者，不让用户去关于页填写）。
 // - 网页登录取凭证（iGPSPORT/行者/黑鸟/高驰/Outbase/百锐腾）：登录完成后从 WKWebView 的
 //   Cookie / localStorage 里取对应平台的 token/sessionid/cookie，按各平台文件头注释
 //   的名字取，存进 LoginStore.saveToken(_:for:)，再关弹窗、刷新卡片；取不到不静默关弹窗，
@@ -27,6 +28,7 @@
 
 import AuthenticationServices
 import SwiftUI
+import UniformTypeIdentifiers
 import WebKit
 
 // MARK: - 网页登录地址（各平台文件里的 static loginURL，原样引用，不编造地址）
@@ -47,7 +49,10 @@ enum WebLoginURL {
         case .corosCN: string = CorosCNAPI.loginURL
         case .corosIntl: string = CorosIntlAPI.loginURL
         case .bryton: string = BrytonAPI.loginURL
-        case .strava: string = StravaAPI.loginURL // 百锐腾：https://active.brytonsport.com，网页登录。
+        case .strava: string = StravaAPI.loginURL
+        // 两步路：官网网页登录后取 2bulu.com 的 Cookie（域名见 CyCityAPI 文件头注释）。
+        case .twoBulu: string = "https://www.2bulu.com"
+        // 本地文件夹没有网页登录，选文件夹走 fileImporter（见 LoginView）。
         default: string = nil // 该平台文件没有公开网页登录地址，待平台组提供。
         }
         guard let string else { return nil }
@@ -58,10 +63,10 @@ enum WebLoginURL {
     /// 迈金 / 捷安特 / 佳明（中/国际）/ Intervals.icu 不在这里：取凭证对它们走
     /// 默认返回空，网页登完也拿不到任何东西；四者都有表单登录可走，所以卡片上
     /// 不摆“网页登录”按钮，别让用户点开一个登不上的网页。
-    /// iGPSPORT / 行者 / 黑鸟 / 高驰 / Outbase / 百锐腾的网页登录不受影响。
+    /// iGPSPORT / 行者 / 黑鸟 / 高驰 / Outbase / 百锐腾 / 两步路的网页登录不受影响。
     static func supportsWebLogin(_ source: DataSource) -> Bool {
         switch source {
-        case .igpsport, .igpsportIntl, .xingzhe, .blackbird, .corosCN, .corosIntl, .outbase, .bryton, .strava:
+        case .igpsport, .igpsportIntl, .xingzhe, .blackbird, .corosCN, .corosIntl, .outbase, .bryton, .strava, .twoBulu:
             return true
         default:
             return false
@@ -71,7 +76,8 @@ enum WebLoginURL {
     /// OAuth 授权地址（松拓 / Strava，走 ASWebAuthenticationSession，回调 jichiob）。
     /// 约定：SuuntoAPI / StravaAPI 的 authorizationURL(clientId:) 拼出的 redirect_uri
     /// 必须用 jichiob:// 回调（Info.plist 注册该 Scheme），否则授权完跳不回 App。
-    /// clientId 为空时返回 nil——卡片上提示用户先去关于页开发者凭证里填，不打开空白授权页。
+    /// clientId 为空时返回 nil——凭证本应内置，缺失时卡片上如实提示联系开发者，
+    /// 不打开空白授权页，也不让用户自己填。
     /// 注意：这个方法是幂等的，只用来判断按钮显隐——松拓反复调它不会改写钥匙串里的
     /// PKCE 校验码，返回的 URL 与校验码始终配对。真正开始授权用 freshOAuthURL(for:)。
     static func oauthURL(for source: DataSource) -> URL? {
@@ -113,12 +119,13 @@ enum WebLoginURL {
         return URL(string: string)
     }
 
-    /// OAuth 按钮点不了时告诉用户缺什么（目前只缺 clientId 这一种情况）。
+    /// OAuth 按钮点不了时告诉用户缺什么（目前只缺内置 clientId 这一种情况）。
+    /// 开发者凭证内置、用户不填：缺失是发版问题，如实说联系开发者。
     static func oauthUnavailableReason(for source: DataSource) -> String? {
         switch source {
         case .suunto:
             return AppConfig.shared.suuntoClientId.isEmpty
-                ? "松拓 Client ID 还没填：请先去关于页「开发者凭证」里填写，再回来授权登录。"
+                ? "松拓授权凭证未内置或已失效，请联系开发者更新版本后再试（无需在 App 内填写）。"
                 : nil
         case .strava:
             return nil // 开发者凭证内置；没注入时只显示网页登录，不提示用户填。
@@ -221,6 +228,7 @@ final class LoginPageStore: ObservableObject {
     /// 还不知道，所以检测时钥匙串有凭证就算已登录，不只看实例的 isLoggedIn()。
     private static let webCredentialPlatforms: Set<DataSource> = [
         .igpsport, .igpsportIntl, .xingzhe, .blackbird, .corosCN, .corosIntl, .outbase, .bryton,
+        .twoBulu,
     ]
 
     /// 一键检测全部平台登录态。
@@ -269,6 +277,7 @@ struct LoginView: View {
     @ObservedObject var store: LoginPageStore
     @State private var webLoginPlatform: DataSource?
     @State private var formLoginPlatform: DataSource?
+    @State private var showFolderImporter = false
     @State private var showUnlogged = false
     // OAuth 登录共用流程（松拓 / Strava）：会话与锚点由 helper 持有，见文件上方。
     @State private var oauthHelper = OAuthLoginHelper()
@@ -350,6 +359,20 @@ struct LoginView: View {
                 NativeLoginSheet(platform: ds, store: store)
             }
         }
+        // 本地文件夹：选一个文件夹当数据来源/目标，保存交给 LocalFolderAPI
+        // （书签/路径由它存，本页只传选中的 URL）。
+        .fileImporter(isPresented: $showFolderImporter,
+                      allowedContentTypes: [.folder]) { result in
+            switch result {
+            case .success(let url):
+                let accessed = url.startAccessingSecurityScopedResource()
+                LocalFolderAPI.saveFolder(url: url)
+                if accessed { url.stopAccessingSecurityScopedResource() }
+                store.loggedIn[DataSource.localFolder.rawValue] = true
+            case .failure(let error):
+                store.oauthMessage = "选择文件夹失败：\(error.localizedDescription)"
+            }
+        }
     }
 
     private func platformCard(_ ds: DataSource) -> some View {
@@ -361,6 +384,7 @@ struct LoginView: View {
             onWebLogin: { webLoginPlatform = ds },
             onFormLogin: { formLoginPlatform = ds },
             onOAuthLogin: { startOAuth(for: ds) },
+            onPickFolder: { showFolderImporter = true },
             onLogout: { logout(ds) }
         )
     }
@@ -513,12 +537,22 @@ private struct PlatformLoginCard: View {
     let onWebLogin: () -> Void
     let onFormLogin: () -> Void
     let onOAuthLogin: () -> Void
+    let onPickFolder: () -> Void
     let onLogout: () -> Void
 
     /// 松拓 / Strava 的 OAuth 不走注册表（授权流程直接建平台实例换 token），
     /// 所以即使注册表还没接进来，卡片上也有浏览器授权入口。
+    /// 本地文件夹（选文件夹）、两步路（网页登录取 Cookie）同理不依赖注册表。
     private var canOAuthLogin: Bool { platform == .suunto || platform == .strava }
-    private var canLogin: Bool { hasImplementation || canOAuthLogin }
+    private var canLogin: Bool {
+        hasImplementation || canOAuthLogin || platform == .localFolder || platform == .twoBulu
+    }
+    /// 只有网页登录、没有账号密码直登接口的平台：iGPSPORT（国内/国际）、
+    /// 百锐腾、两步路。不摆账号密码按钮，免得用户点进一条死路。
+    private var webLoginOnly: Bool {
+        platform == .igpsport || platform == .igpsportIntl
+            || platform == .bryton || platform == .twoBulu
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -561,7 +595,9 @@ private struct PlatformLoginCard: View {
                     .frame(maxWidth: .infinity)
                     .buttonStyle(.plain)
             } else {
-                Text("登录方式：\(platform.loginMethod.displayName)")
+                Text(platform == .localFolder
+                     ? "登录方式：选择本地文件夹"
+                     : "登录方式：\(webLoginOnly ? "网页登录" : platform.loginMethod.displayName)")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.textSecondary)
                 loginButtons
@@ -578,10 +614,16 @@ private struct PlatformLoginCard: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Color.textSecondary)
         } else {
+            if platform == .localFolder {
+                loginButton("选择文件夹", action: onPickFolder)
+                Text("选一个存 FIT/GPX 的文件夹，即可当数据来源/同步目标。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.textSecondary)
+            } else {
             switch platform.loginMethod {
             case .account:
-                // 百锐腾没有账号密码直登接口，只给网页登录一个按钮。
-                if platform == .bryton {
+                // iGPSPORT / 百锐腾 / 两步路没有账号密码直登接口，只给网页登录。
+                if webLoginOnly {
                     loginButton("网页登录", action: onWebLogin)
                 } else {
                     loginButton("账号密码登录", action: onFormLogin)
@@ -594,6 +636,8 @@ private struct PlatformLoginCard: View {
                 if platform == .strava {
                     loginButton("网页登录", action: onWebLogin)
                     oauthButton
+                } else if webLoginOnly {
+                    loginButton("网页登录", action: onWebLogin)
                 } else {
                     loginButton("网页登录", action: onWebLogin)
                     loginButton("账号密码", action: onFormLogin)
@@ -604,6 +648,7 @@ private struct PlatformLoginCard: View {
                 loginButton("手机号验证码登录", action: onWebLogin)
             case .apiKey:
                 loginButton("填写 API Key 登录", action: onFormLogin)
+            }
             }
         }
     }
@@ -621,7 +666,7 @@ private struct PlatformLoginCard: View {
         .buttonStyle(.plain)
     }
 
-    /// 浏览器授权登录按钮：授权地址有了就显示按钮；缺 clientId 就告诉用户先去填。
+    /// 浏览器授权登录按钮：授权地址有了就显示按钮；缺内置凭证就如实提示联系开发者。
     private var oauthButton: some View {
         Group {
             if WebLoginURL.oauthURL(for: platform) != nil {
@@ -639,8 +684,9 @@ private struct PlatformLoginCard: View {
     }
 
     private func loginAction() {
+        if platform == .localFolder { onPickFolder(); return }
         switch platform.loginMethod {
-        case .account: platform == .bryton ? onWebLogin() : onFormLogin()
+        case .account: webLoginOnly ? onWebLogin() : onFormLogin()
         case .apiKey: onFormLogin()
         case .oauth2: onOAuthLogin()
         case .web: onWebLogin()
@@ -719,6 +765,8 @@ struct WebLoginSheet: View {
             return "在网页里输入手机号、收短信验证码登录后，App 会自动取 Sessionid 并关闭本页；如果登录后本页没有自动关闭，请点下方“重新检测”。"
         case .bryton:
             return "在网页里登录百锐腾账号后，App 会自动取 Meteor 会话和 Cookie 并关闭本页；如果登录后本页没有自动关闭，请点下方“重新检测”。"
+        case .twoBulu:
+            return "在网页里登录两步路账号后，App 会自动取 Cookie 并关闭本页；如果登录后本页没有自动关闭，请点下方“重新检测”。"
         default:
             return "在网页里登录成功后，App 会自动检测并关闭本页；如果登录后本页没有自动关闭，请点下方“重新检测”。"
         }
@@ -782,7 +830,8 @@ private struct WebLoginWebView: UIViewRepresentable {
         /// 取不到时不关弹窗；reportFailure 为 true（用户点了“重新检测”）才给明确提示。
         func checkNow(reportFailure: Bool) async {
             guard let webView else { return }
-            if let value = await extractCredential(from: webView), !value.isEmpty {
+            if let value = await extractCredential(from: webView, manual: reportFailure),
+               !value.isEmpty {
                 // 百锐腾的 Cookie 走 BrytonAPI.setCookie 写钥匙串（里面就是
                 // LoginStore.saveToken，外加一份内存态会话）；其余平台直接存 LoginStore。
                 if parent.platform == .bryton {
@@ -812,7 +861,8 @@ private struct WebLoginWebView: UIViewRepresentable {
         }
 
         /// 按平台取凭证（存进 LoginStore 的那份值）。取不到返回 nil。
-        private func extractCredential(from webView: WKWebView) async -> String? {
+        /// manual 为真表示用户点了“重新检测”（本人确认已在网页登录）。
+        private func extractCredential(from webView: WKWebView, manual: Bool) async -> String? {
             switch parent.platform {
             case .igpsport, .igpsportIntl:
                 return await igpsportToken(from: webView)
@@ -846,6 +896,20 @@ private struct WebLoginWebView: UIViewRepresentable {
                 return nil
             case .bryton:
                 return await brytonCredential(from: webView)
+            case .twoBulu:
+                // 两步路取 2bulu.com 的完整 Cookie。自动检测时要求有像登录态的
+                // Cookie（session/token/auth/uid/user/login），免得未登录的匿名
+                // Cookie 误报已登录；用户点“重新检测”确认已登录后，完整 Cookie
+                // 直接保存（Cookie 名口径待真机核对，平台侧校验不过会如实报错）。
+                let cookies = await cookies(suffix: "2bulu.com", from: webView)
+                guard !cookies.isEmpty else { return nil }
+                let authLike = cookies.contains { cookie in
+                    let name = cookie.name.lowercased()
+                    return ["session", "token", "auth", "uid", "user", "login"]
+                        .contains { name.contains($0) }
+                }
+                guard authLike || manual else { return nil }
+                return cookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
             case .strava:
                 let cookies = await cookies(suffix: "strava.com", from: webView)
                 guard cookies.contains(where: { $0.name.contains("session") || $0.name.contains("remember") }) else { return nil }

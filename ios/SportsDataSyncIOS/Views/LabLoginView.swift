@@ -4,7 +4,7 @@
 // 对应安卓 ui/LabLoginFragment.kt。
 //
 // - 松拓走 OAuth2（ASWebAuthenticationSession，回调 jichiob，见登录页的 OAuthLoginHelper），
-//   clientId 为空时提示先去关于页开发者凭证里填；百锐腾走网页登录（登录页同一套
+//   开发者凭证内置、用户不填，缺失时如实提示联系开发者；百锐腾走网页登录（登录页同一套
 //   WebLoginSheet：localStorage 的 Meteor.loginToken / Meteor.userId + 完整 Cookie，
 //   前者调 BrytonAPI.setMeteorSession、后者调 BrytonAPI.setCookie 写钥匙串）；
 //   Zepp 已接入，账号密码登录。

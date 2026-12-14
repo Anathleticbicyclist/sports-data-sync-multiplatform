@@ -3,8 +3,9 @@
 // 对应安卓 bikecomputer/BikeActivity + BikeService（GPS 记录 + 导出）+
 // sensor/BleSensors.kt（蓝牙心率 / 功率 / 踏频 / 速度传感器）。
 //
-// 体验码门禁：入口在关于页，点入口时先验码（TrialLicense.checkTrialAndRun），
-// 有码才进本页；本页内部不再重复验码。
+// 体验码门禁：临时码表入口不验码（与热力图同一口径），直接进本页。
+// 暂停/继续：暂停期间不记点、不计时，继续后距离不跨暂停段累加；
+// 计圈：圈列表界面记录，导出 FIT 带 lap 分段、GPX 按圈分 trkseg。
 //
 // 安卓遗留故障处理（重点）：安卓上点“开始记录”会退回桌面（闪退）。
 // iOS 版做法：
@@ -45,6 +46,7 @@ struct BikeComputerView: View {
     @State private var showBlePicker = false
 
     var body: some View {
+        ScrollView {
         VStack(spacing: 20) {
             statusCard
             metricsGrid
@@ -52,6 +54,7 @@ struct BikeComputerView: View {
             heartRateRow
             powerRow
             controls
+            lapList
             if let alertMessage {
                 Text(alertMessage)
                     .font(.caption)
@@ -83,6 +86,7 @@ struct BikeComputerView: View {
                 .multilineTextAlignment(.center)
         }
         .padding()
+        }
         .background(Color.appBackground)
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle("临时码表")
@@ -106,9 +110,11 @@ struct BikeComputerView: View {
     private var statusCard: some View {
         HStack {
             Circle()
-                .fill(recorder.isRecording ? Color.green : Color.gray)
+                .fill(recorder.isPaused ? Color.orange
+                      : recorder.isRecording ? Color.green : Color.gray)
                 .frame(width: 10, height: 10)
-            Text(recorder.isRecording ? "正在记录…" : "未开始记录")
+            Text(recorder.isPaused ? "已暂停"
+                 : recorder.isRecording ? "正在记录…" : "未开始记录")
                 .font(.headline)
             Spacer()
             Text("轨迹点 \(recorder.points.count) 个")
@@ -210,6 +216,24 @@ struct BikeComputerView: View {
             .pickerStyle(.segmented)
             .disabled(recorder.isRecording)
             if recorder.isRecording {
+                HStack(spacing: 10) {
+                    Button(recorder.isPaused ? "继续记录" : "暂停") {
+                        recorder.isPaused ? recorder.resume() : recorder.pause()
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.orange)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    Button("计圈") { recorder.lap() }
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color.brandBlue)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
                 Button("停止记录") { stopRecording() }
                     .font(.headline)
                     .frame(maxWidth: .infinity)
@@ -232,6 +256,33 @@ struct BikeComputerView: View {
             Button("导出本次记录（FIT）") { exportRecording(asFit: true) }
                 .font(.subheadline)
                 .disabled(recorder.points.isEmpty)
+        }
+    }
+
+    // MARK: 计圈列表
+    @ViewBuilder
+    private var lapList: some View {
+        if !recorder.laps.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("计圈（\(recorder.laps.count) 圈）")
+                    .font(.headline)
+                ForEach(recorder.laps) { lap in
+                    HStack {
+                        Text("第 \(lap.index) 圈").font(.subheadline.bold())
+                        Spacer()
+                        Text("圈时 \(formattedTime(lap.lapSeconds)) · \(String(format: "%.2f", lap.lapDistanceKm)) 公里")
+                            .font(.subheadline)
+                        Text("总 \(formattedTime(lap.elapsedSeconds)) · \(String(format: "%.2f", lap.distanceKm)) 公里")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Text("导出 FIT 带圈分段，GPX 按圈分段。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -368,7 +419,21 @@ private struct BleDevicePickerView: View {
 /// 后台记录：requestAlwaysAuthorization + allowsBackgroundLocationUpdates，
 /// 锁屏 / 切后台后系统继续回调定位（Info.plist 的 UIBackgroundModes 由 D 组加）。
 final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate {
+    /// 一圈记录：圈号、到本圈为止的总时间/总距离、本圈时间/距离、圈起点下标。
+    struct BikeLap: Identifiable {
+        var id: Int { index }
+        let index: Int
+        let elapsedSeconds: Int
+        let distanceKm: Double
+        let lapSeconds: Int
+        let lapDistanceKm: Double
+        /// 本圈最后一个轨迹点在 points 里的下标（导出分段用）。
+        let pointIndex: Int
+    }
+
     @Published private(set) var isRecording = false
+    @Published private(set) var isPaused = false
+    @Published private(set) var laps: [BikeLap] = []
     @Published private(set) var currentSpeedKmh: Double = 0
     @Published private(set) var distanceKm: Double = 0
     @Published private(set) var elapsedSeconds: Int = 0
@@ -401,6 +466,9 @@ final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     private let locationManager = CLLocationManager()
     private var startDate: Date?
+    /// 已累计的记录时长（不含暂停）；segmentStart 是当前未暂停段的起点。
+    private var accumulatedSeconds: TimeInterval = 0
+    private var segmentStart: Date?
     private var timer: Timer?
     private var lastLocation: CLLocation?
     /// 爬升去噪基准：海拔只在单点变化 ≥8 米时更新（安卓 TrackMerger 同款口径）。
@@ -456,30 +524,74 @@ final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         lastLocation = nil
         recordingId = UUID().uuidString
         startDate = Date()
+        accumulatedSeconds = 0
+        segmentStart = Date()
+        isPaused = false
+        laps = []
         isRecording = true
         locationManager.startUpdatingLocation()
         timer?.invalidate()
-        // 计时从开始时间推导，锁屏回来也能对上（Timer 在后台不一定准时触发，但值本身不依赖它累加）。
+        // 计时 = 已累计时长 + 当前未暂停段时长，暂停期间不走表；
+        // 锁屏回来也能对上（Timer 在后台不一定准时触发，但值本身不依赖它累加）。
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            guard let self, self.isRecording, let start = self.startDate else { return }
-            self.elapsedSeconds = Int(Date().timeIntervalSince(start))
+            guard let self, self.isRecording, !self.isPaused else { return }
+            self.elapsedSeconds = Int(self.currentElapsed)
         }
     }
 
+    private var currentElapsed: TimeInterval {
+        accumulatedSeconds + (segmentStart.map { Date().timeIntervalSince($0) } ?? 0)
+    }
+
+    /// 暂停：停表、不记点；继续后距离不跨暂停段累加（lastLocation 清空）。
+    func pause() {
+        guard isRecording, !isPaused else { return }
+        accumulatedSeconds = currentElapsed
+        segmentStart = nil
+        isPaused = true
+        elapsedSeconds = Int(accumulatedSeconds)
+        currentSpeedKmh = 0
+        lastLocation = nil
+    }
+
+    func resume() {
+        guard isRecording, isPaused else { return }
+        segmentStart = Date()
+        isPaused = false
+        lastLocation = nil
+    }
+
+    /// 计圈：记下当前总时间/总距离与圈起点下标，界面列表与导出分段都用它。
+    func lap() {
+        guard isRecording else { return }
+        let elapsed = Int(currentElapsed)
+        let previous = laps.last
+        laps.append(BikeLap(
+            index: laps.count + 1,
+            elapsedSeconds: elapsed,
+            distanceKm: distanceKm,
+            lapSeconds: elapsed - (previous?.elapsedSeconds ?? 0),
+            lapDistanceKm: distanceKm - (previous?.distanceKm ?? 0),
+            pointIndex: max(0, points.count - 1)))
+    }
+
     func stop() {
+        if isRecording {
+            accumulatedSeconds = currentElapsed
+            elapsedSeconds = Int(accumulatedSeconds)
+        }
         isRecording = false
+        isPaused = false
+        segmentStart = nil
         locationManager.stopUpdatingLocation()
         timer?.invalidate()
         timer = nil
         currentSpeedKmh = 0
-        if let start = startDate {
-            elapsedSeconds = Int(Date().timeIntervalSince(start))
-        }
     }
 
     // MARK: CLLocationManagerDelegate
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard isRecording else { return }
+        guard isRecording, !isPaused else { return }
         for location in locations {
             guard location.horizontalAccuracy >= 0, location.horizontalAccuracy < 100 else { continue }
             if let last = lastLocation {
@@ -542,6 +654,8 @@ final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
           <trk><name>临时码表记录</name><trkseg>
         """
         let formatter = ISO8601DateFormatter()
+        // 计圈分段：每圈结束点之后关一段、开新段（无圈时就是一整段）。
+        let lapBreaks = Set(laps.map(\.pointIndex))
         for (index, point) in points.enumerated() {
             xml += "\n    <trkpt lat=\"\(point.coordinate.latitude)\" lon=\"\(point.coordinate.longitude)\">"
             if point.verticalAccuracy >= 0 {
@@ -557,6 +671,9 @@ final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
                 xml += "</gpxtpx:TrackPointExtension></extensions>"
             }
             xml += "</trkpt>"
+            if lapBreaks.contains(index), index < points.count - 1 {
+                xml += "\n  </trkseg><trkseg>"
+            }
         }
         xml += "\n  </trkseg></trk>\n</gpx>\n"
         guard let data = xml.data(using: .utf8) else { throw RecorderError.noPoints }
@@ -571,11 +688,42 @@ final class BikeRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         return url
     }
 
-    /// 导出 FIT：复用已有的 GPX→FIT 转换器 GpxParser.gpxToFit（有心率/功率就写进去，没有也不报错）。
+    /// 导出 FIT：无圈时复用 GPX→FIT 转换器 GpxParser.gpxToFit；有圈时走
+    /// FitBuilder 把圈分段写进 FIT lap（lapStarts = 每圈起点下标），
+    /// 计时用不含暂停的 elapsedSeconds。有心率/功率就写进去，没有也不报错。
     /// 运动类型跟本次录制选的类型走，不写死骑行。
     func exportFIT() throws -> URL {
-        let gpxData = try buildGPXData()
-        let fitData = try GpxParser.gpxToFit(gpxData, sport: sport)
+        let fitData: Data
+        if laps.isEmpty {
+            let gpxData = try buildGPXData()
+            fitData = try GpxParser.gpxToFit(gpxData, sport: sport)
+        } else {
+            guard !points.isEmpty else { throw RecorderError.noPoints }
+            let trackPoints = points.enumerated().map { index, point in
+                TrackPoint(
+                    lat: point.coordinate.latitude,
+                    lon: point.coordinate.longitude,
+                    ele: point.verticalAccuracy >= 0 ? point.altitude : 0,
+                    timestamp: point.timestamp.timeIntervalSince1970,
+                    heartRate: index < pointHeartRates.count ? pointHeartRates[index] : 0,
+                    power: index < pointPowers.count ? pointPowers[index] : 0)
+            }
+            var options = FitBuildOptions()
+            options.timerSeconds = Int64(elapsedSeconds)
+            // 圈起点：0 + 每圈结束点的下一点（落在点列内、严格递增才保留）。
+            var lapStarts = [0]
+            for lap in laps {
+                let start = lap.pointIndex + 1
+                if start > (lapStarts.last ?? 0), start < trackPoints.count {
+                    lapStarts.append(start)
+                }
+            }
+            options.lapStarts = lapStarts
+            let subSport: FitSport.SubSport = sport == .running ? .street
+                : sport == .hiking ? .trail : .road
+            fitData = FitBuilder.build(points: trackPoints, sport: sport,
+                                       subSport: subSport, options: options)
+        }
         let url = try activitiesDirectory()
             .appendingPathComponent("bikecomputer_\(Int(Date().timeIntervalSince1970)).fit")
         try fitData.write(to: url)

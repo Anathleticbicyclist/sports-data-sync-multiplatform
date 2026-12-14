@@ -45,6 +45,8 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
     /// 默认关与安卓一致：安卓 PrefsManager.isGcj02Convert 默认 false（PrefsManager.kt:516），
     /// MainActivity:1266 只在开关开时才转。
     var coordinateConvertEnabled = false
+    /// 七牛 durl 直链坐标转换开关（安卓 isGcj02Qiniu，默认关；手动开才转 durl 分支）。
+    var qiniuCoordinateConvertEnabled = false
 
     /// 当前 access token（登录后由 login 写入钥匙串；App 层也可直接注入已保存的 token）。
     func setToken(_ token: String, refreshToken: String? = nil) {
@@ -224,6 +226,9 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
         // ① durl 七牛直链（老记录，WGS84，无需转换）
         if !durl.isEmpty {
             if let bytes = try? await downloadFile(urlString: durl), isFit(bytes) {
+                if qiniuCoordinateConvertEnabled {
+                    return FitParser.convertGcj02ToWgs84InFit(bytes) ?? bytes
+                }
                 return bytes
             }
             // durl 不可用（新记录常 404），回退 fit_content

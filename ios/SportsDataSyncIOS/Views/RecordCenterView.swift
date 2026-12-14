@@ -1,6 +1,7 @@
 // 待真机验证
-// 记录中心：本地已下载活动列表、按平台/日期筛选、查看详情（距离/时长/爬升/均速）、
-// 删除、重新上传。对应安卓 ui/RecordCenterFragment.kt。
+// 记录中心：本地已下载活动列表、按平台/日期/运动类型筛选、按时间/距离排序、
+// 查看详情（距离/时长/爬升/均速）、删除（含全选批量删除）、重新上传。
+// 对应安卓 ui/RecordCenterFragment.kt。
 //
 // 数据来源：SyncEngine 保存到本地的活动（Documents/Activities + 索引）。
 // 爬升与均速：FIT/GPX 解析后才有；解析器（Core/FitParser.swift、GpxParser.swift）
@@ -12,11 +13,22 @@ struct RecordCenterView: View {
     @EnvironmentObject private var engine: SyncEngine
     @State private var selectedPlatform: String? = nil
     @State private var selectedDate: DateFilter = .all
+    @State private var selectedSport: String? = nil
+    @State private var sortOrder: SortOrder = .time
     @State private var searchText = ""
     @State private var detailActivity: DownloadedActivity?
     @State private var reuploadActivity: DownloadedActivity?
     @State private var showDeleteConfirm = false
     @State private var pendingDelete: DownloadedActivity?
+    // 批量删除：选择模式 + 已选 id 集合。
+    @State private var isSelecting = false
+    @State private var selectedIds: Set<String> = []
+    @State private var showBatchDeleteConfirm = false
+
+    enum SortOrder: String, CaseIterable {
+        case time = "按时间"
+        case distance = "按距离"
+    }
 
     enum DateFilter: String, CaseIterable {
         case all = "全部"
@@ -26,8 +38,9 @@ struct RecordCenterView: View {
     }
 
     private var filtered: [DownloadedActivity] {
-        engine.downloadedActivities.filter { activity in
+        let list = engine.downloadedActivities.filter { activity in
             if let selectedPlatform, activity.platformRawValue != selectedPlatform { return false }
+            if let selectedSport, activity.sportType != selectedSport { return false }
             switch selectedDate {
             case .today:
                 guard Calendar.current.isDateInToday(activity.startDate) else { return false }
@@ -42,6 +55,17 @@ struct RecordCenterView: View {
                !activity.title.localizedCaseInsensitiveContains(searchText) { return false }
             return true
         }
+        switch sortOrder {
+        case .time:
+            return list.sorted { $0.startTimeMs > $1.startTimeMs }
+        case .distance:
+            return list.sorted { $0.distanceKm > $1.distanceKm }
+        }
+    }
+
+    private var sportTypes: [String] {
+        Array(Set(engine.downloadedActivities.map(\.sportType)))
+            .filter { !$0.isEmpty }.sorted()
     }
 
     private var platforms: [String] {
@@ -58,9 +82,27 @@ struct RecordCenterView: View {
                     description: Text("在同步页同步一次，下载的活动就会出现在这里。"))
             } else {
                 List(filtered) { activity in
-                    activityRow(activity)
-                        .contentShape(Rectangle())
-                        .onTapGesture { detailActivity = activity }
+                    HStack(spacing: 10) {
+                        if isSelecting {
+                            Image(systemName: selectedIds.contains(activity.id)
+                                  ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selectedIds.contains(activity.id)
+                                                 ? Color.brandBlue : Color.gray)
+                        }
+                        activityRow(activity)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if isSelecting {
+                            if selectedIds.contains(activity.id) {
+                                selectedIds.remove(activity.id)
+                            } else {
+                                selectedIds.insert(activity.id)
+                            }
+                        } else {
+                            detailActivity = activity
+                        }
+                    }
                         .swipeActions(edge: .trailing) {
                             Button("删除", role: .destructive) {
                                 pendingDelete = activity
@@ -78,12 +120,37 @@ struct RecordCenterView: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle("记录中心")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(isSelecting ? "取消选择" : "选择") {
+                    isSelecting.toggle()
+                    if !isSelecting { selectedIds = [] }
+                }
+                .disabled(engine.downloadedActivities.isEmpty)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isSelecting { batchDeleteBar }
+        }
         .searchable(text: $searchText, prompt: "搜索活动标题")
         .sheet(item: $detailActivity) { activity in
             ActivityDetailSheet(activity: activity, engine: engine)
         }
         .sheet(item: $reuploadActivity) { activity in
             ReuploadSheet(activity: activity, engine: engine)
+        }
+        .alert("批量删除本地活动？", isPresented: $showBatchDeleteConfirm) {
+            Button("删除 \(selectedIds.count) 条", role: .destructive) {
+                for activity in engine.downloadedActivities
+                where selectedIds.contains(activity.id) {
+                    engine.deleteLocal(activity: activity)
+                }
+                selectedIds = []
+                isSelecting = false
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("只删除本机保存的文件，不会删除各平台云端的数据。")
         }
         .alert("删除本地活动？", isPresented: $showDeleteConfirm) {
             Button("删除", role: .destructive) {
@@ -93,6 +160,32 @@ struct RecordCenterView: View {
         } message: {
             Text("只删除本机保存的文件，不会删除各平台云端的数据。")
         }
+    }
+
+    // MARK: 批量删除栏（选择模式时贴底）
+    private var batchDeleteBar: some View {
+        HStack(spacing: 12) {
+            Button(filtered.allSatisfy { selectedIds.contains($0.id) } && !filtered.isEmpty
+                   ? "取消全选" : "全选（当前筛选）") {
+                if filtered.allSatisfy({ selectedIds.contains($0.id) }) {
+                    selectedIds.subtract(filtered.map(\.id))
+                } else {
+                    selectedIds.formUnion(filtered.map(\.id))
+                }
+            }
+            .font(.subheadline)
+            Spacer()
+            Text("已选 \(selectedIds.count) 条")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button("删除所选", role: .destructive) {
+                showBatchDeleteConfirm = true
+            }
+            .font(.subheadline.bold())
+            .disabled(selectedIds.isEmpty)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(Color(.systemBackground))
     }
 
     // MARK: 筛选栏
@@ -122,6 +215,31 @@ struct RecordCenterView: View {
                 }
                 .padding(.horizontal)
             }
+            if !sportTypes.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        filterChip(label: "全部类型", selected: selectedSport == nil) {
+                            selectedSport = nil
+                        }
+                        ForEach(sportTypes, id: \.self) { sport in
+                            filterChip(label: sport, selected: selectedSport == sport) {
+                                selectedSport = sport
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+            }
+            HStack(spacing: 8) {
+                Text("排序").font(.subheadline).foregroundStyle(.secondary)
+                ForEach(SortOrder.allCases, id: \.rawValue) { order in
+                    filterChip(label: order.rawValue, selected: sortOrder == order) {
+                        sortOrder = order
+                    }
+                }
+                Spacer()
+            }
+            .padding(.horizontal)
             Text("共 \(filtered.count) 条本地活动")
                 .font(.caption).foregroundStyle(.secondary)
                 .padding(.horizontal)

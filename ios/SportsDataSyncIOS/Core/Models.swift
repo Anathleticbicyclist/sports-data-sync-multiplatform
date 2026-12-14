@@ -61,6 +61,10 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
     case bryton
     case cycity
     case thinkRider
+    /// 本地文件夹（用户选的文件夹，双向：列文件下载、写文件上传）。
+    case localFolder
+    /// 两步路（2bulu.com，Cookie 登录态，仅下载本地缓存的 KML 轨迹）。
+    case twoBulu
 
     public var id: String { rawValue }
 
@@ -91,18 +95,20 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
         case .bryton: return "百锐腾"
         case .cycity: return "CyCity"
         case .thinkRider: return "智骑ThinkRider"
+        case .localFolder: return "本地文件夹"
+        case .twoBulu: return "两步路"
         }
     }
 
     /// 能不能从这个平台下载（当数据源）。
     /// 以安卓代码 + 安卓 README 的平台表为准（2026-11-25 已核对）：
     /// 不能下载的是 Outbase、Strava（只当上传目标）、捷安特（只上传，安卓 GiantApi.kt
-    /// 只有登录/校验/上传，没有列表和下载）、Intervals.icu（只上传，安卓
-    /// IntervalsIcuApi.kt 只有校验 Key 和上传 FIT，没有列表/下载；课表下载端点安卓全仓库
-    /// 也没有，不编造）。其余都能下载。
+    /// 只有登录/校验/上传，没有列表和下载）。Intervals.icu 可下载（活动列表 + 文件，
+    /// 课表另走 WorkoutSync）；本地文件夹、两步路可下载（两步路读本地缓存，见 TwoBuluAPI）。
+    /// 其余都能下载。
     public var supportsDownload: Bool {
         switch self {
-        case .outbase, .strava, .giant, .intervalsIcu:
+        case .outbase, .strava, .giant:
             return false
         default:
             return true
@@ -111,12 +117,12 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
 
     /// 能不能往这个平台上传（当同步目标）。
     /// 以安卓代码 + 安卓 README 的平台表为准（2026-11-25 已核对）：
-    /// Komoot、松拓是双向（安卓 KomootApi.kt 有 upload、SuuntoApi.kt 有 upload 三步上传，
-    /// README 表也是 ✅/✅）；只下载不上传的是 MyWhoosh、Zwift、咕咚、Zepp、百锐腾
-    /// （上传还在开发中）。Keep 上传是半自动引导，见 isSemiAutoUpload。
+    /// Komoot、松拓、百锐腾、本地文件夹是双向；只下载不上传的是 MyWhoosh、Zwift、
+    /// 咕咚、Zepp、两步路（安卓 TwoBuluApi.uploadFile 未实现，只记日志返回 false）。
+    /// Keep 上传是半自动引导，见 isSemiAutoUpload。
     public var supportsUpload: Bool {
         switch self {
-        case .myWhoosh, .zwift, .codoon, .zepp, .bryton:
+        case .myWhoosh, .zwift, .codoon, .zepp, .twoBulu:
             return false
         default:
             return true
@@ -141,6 +147,14 @@ public enum DataSource: String, CaseIterable, Identifiable, Codable {
         case .cycity:
             // CyCity：手机号 + 密码纯 API 登录（域名 cycity.cc，对照安卓出包源码 smali 的
             // CyCityApi，不是两步路 TwoBulu——TwoBulu 是 2bulu.com 的另一个平台）。
+            return .account
+        case .localFolder:
+            // 占位：本地文件夹没有账号，实际是选文件夹（LocalFolderAPI.saveFolder），
+            // 登录页须对它特判摆“选择文件夹”，不要摆账号密码表单。
+            return .account
+        case .twoBulu:
+            // 两步路靠 Cookie 登录态：login(username:password:) 把 password 当 Cookie 存，
+            // 登录页须提示粘贴 Cookie（或网页登录后导入），不是真账号密码。
             return .account
         default:
             // 账号登录：iGPSPORT（国内/国际）、行者、迈金、黑鸟、捷安特、佳明（国内/国际）、

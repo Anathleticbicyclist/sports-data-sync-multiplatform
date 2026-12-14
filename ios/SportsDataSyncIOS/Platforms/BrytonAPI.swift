@@ -19,10 +19,16 @@
 //   移动端不可用时回退网页端：GET https://active.brytonsport.com/api/activity/{id}/fit
 //   （同款头，FIT 须 ≥14 字节且过魔数校验，SPA HTML 会被拦下）；
 // 下载 GPX（最后回退）：GET https://active.brytonsport.com/api/activity/{id}/gpx（200 且 >100 字节才算成功）。
-// 上传：安卓 BrytonApi.kt 有 POST https://active.brytonsport.com/api/activity/upload（multipart file 字段），
-//       但 UploadSupport 里 BRYTON 是“开发中”、不可上传；
-//       真正验证过的上传是 WebView 方式（BrytonWebUploader：/activities 页右上角 + → 文件选择 →
-//       轮询 userActivities collection 确认落库）。本组只做下载，uploadActivity 抛 unsupported。
+// 上传：POST https://active.brytonsport.com/api/activity/upload（multipart file 字段，
+//       Cookie+UA，成功 200 且响应含 "code":0 / "code":200 / success；安卓 9.6.8 反编译
+//       BrytonApi.java uploadActivity 实证）。注意安卓另有 WebView 上传方式
+//       （BrytonWebUploader），纯 HTTP 这条待真机验证。
+// 课表推送：POST https://active.brytonsport.com/workout/upload/{userId}
+//       （multipart name/provider=bryton/file，安卓 uploadWorkout 实证）。
+//       注意拼法：本文件 base 已含 /api 后缀（https://active.brytonsport.com/api），
+//       课表端点在站点根下、不带 /api，所以用 siteBase 拼，不能写 base + "/workout/..."；
+//       活动上传与 users/me 则在 /api 下，用 base 拼。userId 先从 cookie 数字值取
+//       （userid/user_id 键），取不到再 GET {base}/users/me 取 _id/id。
 // MOBILE_API_KEY：用途已核实（正式版仓库 sync-igpsport-magene-onelap-xingzhe-data-to-outbase
 //   的 BrytonApi.kt:32 定义，:179-205 的 downloadFitMobile 使用）：
 //   移动端 REST（m3.brytonactive.com/api/activity?id=…）的 x-api-key 请求头，
@@ -33,11 +39,14 @@
 
 import Foundation
 
-/// 百锐腾：下载方向；登录靠 WebView 注入 cookie，上传靠 WebView（均不在本文件内实现）。
+/// 百锐腾：登录靠 WebView 注入 cookie；列表/下载/活动上传/课表推送走 REST（见文件头）。
 struct BrytonAPI: PlatformAPI {
     let source: DataSource = .bryton
 
     static let loginURL = "https://active.brytonsport.com"
+    /// 站点根（课表端点 /workout/upload/ 在这下面，不带 /api）。
+    private static let siteBase = "https://active.brytonsport.com"
+    /// API 根（已含 /api 后缀；活动列表/上传、users/me 用这个拼）。
     private static let base = "https://active.brytonsport.com/api"
     private static let mobileBase = "https://m3.brytonactive.com"
     private static let perPage = 20
@@ -214,13 +223,110 @@ struct BrytonAPI: PlatformAPI {
         data.count >= 14 && data[8] == UInt8(ascii: ".") && data[9] == UInt8(ascii: "F")
     }
 
-    /// 本组只做下载方向，上传暂不接。
-    /// 安卓 BrytonApi.kt 虽有 POST /api/activity/upload（multipart file 字段，200 + code 0/200/success 即成功），
-    /// 但 UploadSupport 里 BRYTON 是“开发中”不可上传；真正验证过的上传是 WebView 方式
-    ///（BrytonWebUploader：/activities 页右上角 + → 文件选择 → 轮询 userActivities collection 确认落库），
-    /// 纯 HTTP 上传未经验证——不要假装能传，待真机验证后再接。
+    /// 活动上传：POST {base}/activity/upload（base 已含 /api，即
+    /// https://active.brytonsport.com/api/activity/upload），multipart file 字段，
+    /// Cookie + UA（安卓同款 "Mozilla/5.0"）；成功 = HTTP 200 且响应含
+    /// "code":0 / "code":200 / success（安卓 uploadActivity 原样口径）。
+    /// 待真机验证：安卓另有 WebView 上传通道，纯 HTTP 这条未在真机验过。
     func uploadActivity(data: Data, fileName: String, activity: ActivityRecord) async throws {
-        throw PlatformError.unsupported("百锐腾在 iOS 版只作下载数据源，上传需走网页端文件上传，暂不支持（等真机验证后再接）")
+        let cookie = try requireCookie()
+        let boundary = "Boundary-\(UUID().uuidString)"
+        var body = Data()
+        body.appendMultipartFile(
+            field: "file", fileName: fileName,
+            mimeType: "application/octet-stream", fileData: data, boundary: boundary)
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+        let (respData, http) = try await request(
+            url: URL(string: "\(Self.base)/activity/upload")!,
+            method: "POST",
+            headers: ["Cookie": cookie, "User-Agent": "Mozilla/5.0"],
+            body: body,
+            contentType: "multipart/form-data; boundary=\(boundary)",
+            timeout: 300)
+        let text = String(data: respData, encoding: .utf8) ?? ""
+        if (301...308).contains(http.statusCode) {
+            throw PlatformError.authFailed("百锐腾上传被重定向（可能未登录），请重新登录")
+        }
+        if (401...403).contains(http.statusCode) {
+            throw PlatformError.authFailed("百锐腾登录已过期，请重新登录")
+        }
+        guard http.statusCode == 200,
+              text.contains("\"code\":0") || text.contains("\"code\":200")
+                || text.contains("success") else {
+            throw PlatformError.network(
+                "百锐腾上传失败 HTTP \(http.statusCode)：\(text.prefix(200))")
+        }
+    }
+
+    /// 课表推送：POST {siteBase}/workout/upload/{userId}（站点根下，不带 /api），
+    /// multipart name/provider=bryton/file，Cookie + UA；HTTP 200 即成功（安卓同款）。
+    /// name 与文件名同为清洗后的课表名（取前 20 字符，非字母数字换下划线 + .fit）。
+    func uploadWorkout(name: String, fitData: Data) async throws {
+        let cookie = try requireCookie()
+        guard let userId = await resolveUserId(cookie: cookie), !userId.isEmpty else {
+            throw PlatformError.network("百锐腾课表推送失败：取不到 userId（cookie 与 users/me 都没有）")
+        }
+        let fileName = String(name.prefix(20)).map { ch -> Character in
+            (ch.isASCII && (ch.isLetter || ch.isNumber)) ? ch : "_"
+        }
+        let safeName = String(fileName) + ".fit"
+        let boundary = "Boundary-\(UUID().uuidString)"
+        var body = Data()
+        body.appendMultipartField(name: "name", value: safeName, boundary: boundary)
+        body.appendMultipartField(name: "provider", value: "bryton", boundary: boundary)
+        body.appendMultipartFile(
+            field: "file", fileName: safeName,
+            mimeType: "application/octet-stream", fileData: fitData, boundary: boundary)
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+        let encodedUserId = userId.addingPercentEncoding(
+            withAllowedCharacters: .urlPathAllowed) ?? userId
+        let (respData, http) = try await request(
+            url: URL(string: "\(Self.siteBase)/workout/upload/\(encodedUserId)")!,
+            method: "POST",
+            headers: ["Cookie": cookie, "User-Agent": "Mozilla/5.0"],
+            body: body,
+            contentType: "multipart/form-data; boundary=\(boundary)",
+            timeout: 300)
+        guard http.statusCode == 200 else {
+            let text = String(data: respData, encoding: .utf8) ?? ""
+            if (401...403).contains(http.statusCode) {
+                throw PlatformError.authFailed("百锐腾登录已过期，请重新登录")
+            }
+            throw PlatformError.network(
+                "百锐腾课表推送失败 HTTP \(http.statusCode)：\(text.prefix(200))")
+        }
+    }
+
+    /// userId：先从 cookie 取 userid/user_id 键的纯数字值（安卓 uploadWorkout 同款），
+    /// 取不到再 GET {base}/users/me 取 _id/id。
+    private func resolveUserId(cookie: String) async -> String? {
+        for pair in cookie.split(separator: ";") {
+            let kv = pair.split(separator: "=", maxSplits: 1)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+            guard kv.count == 2 else { continue }
+            let key = kv[0].lowercased()
+            let value = kv[1]
+            if (key == "userid" || key == "user_id"),
+               !value.isEmpty, value.allSatisfy({ $0.isNumber }) {
+                return value
+            }
+        }
+        guard let (data, http) = try? await request(
+            url: URL(string: "\(Self.base)/users/me")!,
+            headers: ["Cookie": cookie]),
+              http.statusCode == 200,
+              let json = jsonObject(data) else { return nil }
+        for key in ["_id", "id"] {
+            if let s = json[key] as? String, !s.isEmpty { return s }
+            if let n = json[key] as? NSNumber { return n.stringValue }
+        }
+        if let nested = json["data"] as? [String: Any] {
+            for key in ["_id", "id"] {
+                if let s = nested[key] as? String, !s.isEmpty { return s }
+                if let n = nested[key] as? NSNumber { return n.stringValue }
+            }
+        }
+        return nil
     }
 
     // MARK: - 登录态

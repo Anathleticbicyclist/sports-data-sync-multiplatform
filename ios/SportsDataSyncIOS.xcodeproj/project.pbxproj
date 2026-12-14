@@ -40,6 +40,10 @@
 		1F4D30DBB74E9C1DF7DD321C /* CyCityAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72F61C21630522A4BE5E818C /* CyCityAPI.swift */; };
 		AA9750010000000000000001 /* ThinkRiderAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9750020000000000000002 /* ThinkRiderAPI.swift */; };
 		F2A186CAE45D5A4B1B54E860 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0045444D2DDD54588684C5B /* SyncEngine.swift */; };
+		AA9810010000000000000001 /* FitDeviceFaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9810020000000000000002 /* FitDeviceFaker.swift */; };
+		AA9810030000000000000003 /* TwoBuluAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9810040000000000000004 /* TwoBuluAPI.swift */; };
+		AA9810050000000000000005 /* LocalFolderAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9810060000000000000006 /* LocalFolderAPI.swift */; };
+		AA9750030000000000000003 /* WorkoutSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9750040000000000000004 /* WorkoutSync.swift */; };
 		BF11CE42A653BCABE49CDD95 /* BackgroundSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9217B76021C06E0F018DAB85 /* BackgroundSync.swift */; };
 		1D58B7F6C47C4DBFEC95A552 /* TrialLicense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B66CEC9CA398858BF80722 /* TrialLicense.swift */; };
 		5A1B2C3D4E5F60718293A4B61 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1B2C3D4E5F60718293A4B62 /* UpdateChecker.swift */; };
@@ -88,6 +92,10 @@
 		72F61C21630522A4BE5E818C /* CyCityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CyCityAPI.swift; sourceTree = "<group>"; };
 		AA9750020000000000000002 /* ThinkRiderAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkRiderAPI.swift; sourceTree = "<group>"; };
 		A0045444D2DDD54588684C5B /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		AA9810020000000000000002 /* FitDeviceFaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitDeviceFaker.swift; sourceTree = "<group>"; };
+		AA9810040000000000000004 /* TwoBuluAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoBuluAPI.swift; sourceTree = "<group>"; };
+		AA9810060000000000000006 /* LocalFolderAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFolderAPI.swift; sourceTree = "<group>"; };
+		AA9750040000000000000004 /* WorkoutSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSync.swift; sourceTree = "<group>"; };
 		9217B76021C06E0F018DAB85 /* BackgroundSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundSync.swift; sourceTree = "<group>"; };
 		27B66CEC9CA398858BF80722 /* TrialLicense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialLicense.swift; sourceTree = "<group>"; };
 		5A1B2C3D4E5F60718293A4B62 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
@@ -150,6 +158,7 @@
 				625D4A59B43C623DD175E773 /* FitBuilder.swift */,
 				4B38FB9E0AB945B6F216DCF0 /* GpxParser.swift */,
 				C51216315E16C2AD903CEB2B /* GpxBuilder.swift */,
+				AA9810020000000000000002 /* FitDeviceFaker.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -178,6 +187,8 @@
 				1114C585DC7C86427F7D00E7 /* BrytonAPI.swift */,
 				72F61C21630522A4BE5E818C /* CyCityAPI.swift */,
 				AA9750020000000000000002 /* ThinkRiderAPI.swift */,
+				AA9810040000000000000004 /* TwoBuluAPI.swift */,
+				AA9810060000000000000006 /* LocalFolderAPI.swift */,
 			);
 			path = Platforms;
 			sourceTree = "<group>";
@@ -186,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				A0045444D2DDD54588684C5B /* SyncEngine.swift */,
+				AA9750040000000000000004 /* WorkoutSync.swift */,
 				9217B76021C06E0F018DAB85 /* BackgroundSync.swift */,
 				27B66CEC9CA398858BF80722 /* TrialLicense.swift */,
 				5A1B2C3D4E5F60718293A4B62 /* UpdateChecker.swift */,
@@ -318,6 +330,10 @@
 				1F4D30DBB74E9C1DF7DD321C /* CyCityAPI.swift in Sources */,
 				AA9750010000000000000001 /* ThinkRiderAPI.swift in Sources */,
 				F2A186CAE45D5A4B1B54E860 /* SyncEngine.swift in Sources */,
+				AA9810010000000000000001 /* FitDeviceFaker.swift in Sources */,
+				AA9810030000000000000003 /* TwoBuluAPI.swift in Sources */,
+				AA9810050000000000000005 /* LocalFolderAPI.swift in Sources */,
+				AA9750030000000000000003 /* WorkoutSync.swift in Sources */,
 				BF11CE42A653BCABE49CDD95 /* BackgroundSync.swift in Sources */,
 				1D58B7F6C47C4DBFEC95A552 /* TrialLicense.swift in Sources */,
 				5A1B2C3D4E5F60718293A4B61 /* UpdateChecker.swift in Sources */,

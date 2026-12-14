@@ -15,6 +15,7 @@
 // 不要用安卓 WorkManager：iOS 后台同步见 Services/BackgroundSync.swift。
 
 import Combine
+import Compression
 import Foundation
 
 // MARK: - 平台注册表（21 个平台全部已接线；实例无状态，登录态在钥匙串里）
@@ -54,6 +55,8 @@ enum PlatformRegistry {
         case .bryton: return BrytonAPI()
         case .cycity: return CyCityAPI()
         case .thinkRider: return ThinkRiderAPI()
+        case .localFolder: return LocalFolderAPI()
+        case .twoBulu: return TwoBuluAPI()
         }
     }
 }
@@ -79,6 +82,30 @@ struct TaskOptions: Codable {
     var zeppCoordinateConvert: Bool = false
     /// 自动同步（后台跑本任务）。默认关。
     var autoSync: Bool = false
+    /// 多来源：非空时逐个来源跑（目标排除来源自身）；空 = 只用 task.source（旧任务兼容）。
+    var sources: [DataSource] = []
+    /// 只推课表：不跑活动同步，只调 WorkoutSync（Intervals.icu 课表 → 智骑/迈金）。
+    var workoutOnly: Bool = false
+    /// 课表目标。workoutOnly 时为空则用 task.targets 与课表目标的交集；
+    /// 非 workoutOnly 时非空且来源含 Intervals.icu 才附带推课表。
+    var workoutTargets: [DataSource] = []
+    /// 课表历史天数（往前推多少天的课表）。默认 0。
+    var workoutHistoryDays: Int = 0
+    /// 课表未来天数（往后推多少天的课表）。默认 7。
+    var workoutFutureDays: Int = 7
+    /// iGPSPORT 手动时区偏移：只看符号，负 = 减 8 小时、0 = 不移、正 = 加 8 小时
+    /// （Views 组存 -8/0/8，引擎按符号归一，-1/0/1 同样可用）。手动优先：开时只移
+    /// activity.local_timestamp（FIT）或 GPX 时间，不叠加行者 GPX 自动补偿。默认 0 关。
+    var igpTimezoneShift: Int = 0
+    /// 佳明设备伪装：上传佳明目标前把 FIT 改成佳明设备（FitDeviceFaker）。默认关。
+    /// 体验码门禁在 Views 组做，引擎只按开关执行。
+    var garminFake: Bool = false
+    /// 佳明健康同步：来源与目标各含佳明（不同区）时逐日搬 wellness FIT。默认关。
+    var garminWellness: Bool = false
+    /// 佳明健康同步天数（从今天往前）。默认 7。
+    var garminWellnessDays: Int = 7
+    /// 迈金七牛直链坐标转换（安卓 isGcj02Qiniu）：只转 durl 分支，默认关。
+    var qiniuCoordinateConvert: Bool = false
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -89,6 +116,17 @@ struct TaskOptions: Codable {
         codoonCoordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .codoonCoordinateConvert) ?? false
         zeppCoordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .zeppCoordinateConvert) ?? false
         autoSync = try c.decodeIfPresent(Bool.self, forKey: .autoSync) ?? false
+        // 以下为后加字段，旧数据没有这些键，decodeIfPresent 兜底默认值。
+        sources = try c.decodeIfPresent([DataSource].self, forKey: .sources) ?? []
+        workoutOnly = try c.decodeIfPresent(Bool.self, forKey: .workoutOnly) ?? false
+        workoutTargets = try c.decodeIfPresent([DataSource].self, forKey: .workoutTargets) ?? []
+        workoutHistoryDays = try c.decodeIfPresent(Int.self, forKey: .workoutHistoryDays) ?? 0
+        workoutFutureDays = try c.decodeIfPresent(Int.self, forKey: .workoutFutureDays) ?? 7
+        igpTimezoneShift = try c.decodeIfPresent(Int.self, forKey: .igpTimezoneShift) ?? 0
+        garminFake = try c.decodeIfPresent(Bool.self, forKey: .garminFake) ?? false
+        garminWellness = try c.decodeIfPresent(Bool.self, forKey: .garminWellness) ?? false
+        garminWellnessDays = try c.decodeIfPresent(Int.self, forKey: .garminWellnessDays) ?? 7
+        qiniuCoordinateConvert = try c.decodeIfPresent(Bool.self, forKey: .qiniuCoordinateConvert) ?? false
     }
 }
 
@@ -399,6 +437,84 @@ final class SyncEngine: ObservableObject {
     }
 
     // MARK: 执行
+
+    /// 能收课表的目标（与 WorkoutSync.supportedTargets 一致）：
+    /// iGPSPORT 国内/国际、百锐腾、迈金、智骑。
+    private static let workoutCapableTargets: [DataSource] = [
+        .igpsport, .igpsportIntl, .bryton, .magene, .thinkRider,
+    ]
+
+    /// 课表目标：workoutTargets 非空用它；为空用 task.targets 与课表目标的交集。
+    private func resolvedWorkoutTargets(task: SyncTask, opts: TaskOptions) -> [DataSource] {
+        if !opts.workoutTargets.isEmpty { return opts.workoutTargets }
+        return task.targets.filter { Self.workoutCapableTargets.contains($0) }
+    }
+
+    /// 推一次课表（WorkoutSync 由课表组实现，引擎按约定接口调用并汇总结果）。
+    @discardableResult
+    private func runWorkoutSync(task: SyncTask, opts: TaskOptions,
+                                targets: [DataSource]) async -> WorkoutSyncResult {
+        log("📋 开始推送课表 → \(targets.map(\.displayName).joined(separator: "、"))（历史 \(opts.workoutHistoryDays) 天，未来 \(opts.workoutFutureDays) 天）")
+        let result = await WorkoutSync.sync(
+            targets: targets,
+            historyDays: opts.workoutHistoryDays,
+            futureDays: opts.workoutFutureDays,
+            force: opts.force,
+            log: { [weak self] message in self?.log(message) })
+        log("📋 课表推送结束：共 \(result.listed) 节，上传 \(result.uploaded) · 跳过 \(result.skipped) · 失败 \(result.failed) · 无步骤 \(result.noSteps)",
+            level: result.failed == 0 ? .success : .info)
+        return result
+    }
+
+    /// 上传前按目标适配数据：
+    /// - 目标 iGPSPORT（国内/国际）且手动时区偏移开（igpTimezoneShift != 0）：
+    ///   FIT 只移 activity.local_timestamp ±28800（FitUtcShift），GPX 用
+    ///   fixGpxTime 反向参数移 ±8 小时。手动优先，不叠加行者 GPX 自动补偿。
+    /// - 手动关时走原自动补偿（行者 GPX → iGPSPORT 加 8 小时，adaptGpxForTarget）。
+    /// - 目标佳明且 garminFake 开：FIT 先伪装成佳明设备（骑行 Edge 830，
+    ///   跑步/徒步 Forerunner 945）；GPX 不伪装（佳明上传 GPX 时无设备字段可改）。
+    private func adaptUploadData(_ data: Data, source: DataSource, target: DataSource,
+                                 record: ActivityRecord, opts: TaskOptions) -> Data {
+        var result = data
+        if (target == .igpsport || target == .igpsportIntl), opts.igpTimezoneShift != 0 {
+            let shift = opts.igpTimezoneShift > 0 ? 1 : -1
+            result = FitParser.isFit(data)
+                ? FitUtcShift.shift(data, bySeconds: shift * FitUtcShift.shift8h)
+                : GpxParser.fixGpxTime(data, offsetHours: -shift * 8)
+        } else {
+            result = adaptGpxForTarget(data, source: source, target: target)
+        }
+        if (target == .garminIntl || target == .garminCN), opts.garminFake,
+           FitParser.isFit(result) {
+            let sport = record.sportType.lowercased()
+            let isCycling = !sport.contains("run") && !sport.contains("跑")
+                && !sport.contains("hik") && !sport.contains("徒步") && !sport.contains("登山")
+            result = FitDeviceFaker.fake(result, isCycling: isCycling)
+        }
+        return result
+    }
+
+    /// 记任务上次运行结果并落盘（活动同步与只推课表共用）。
+    private func recordTaskRun(task: SyncTask, ok: Int, skipped: Int, failed: Int, detail: String) async {
+        await MainActor.run {
+            self.totalOk += ok
+            self.totalSkip += skipped
+            self.totalFail += failed
+            var last = self.lastRuns[task.id] ?? TaskLastRun()
+            last.time = Date()
+            last.ok = ok
+            last.skip = skipped
+            last.fail = failed
+            last.detail = detail
+            self.lastRuns[task.id] = last
+            self.saveLastRuns()
+            var updated = task
+            updated.lastRun = Date()
+            TaskStore.update(updated)
+            self.tasks = TaskStore.tasks
+        }
+    }
+
     private func execute(task: SyncTask, managesRunningState: Bool = true) async {
         defer {
             Task { @MainActor in
@@ -416,19 +532,73 @@ final class SyncEngine: ObservableObject {
             }
         }
         let opts = options(for: task)
-        let targets = task.targets.filter { $0 != task.source }
-        guard !targets.isEmpty else {
+        // 多来源：sources 非空逐个跑（去重保序），空则只跑 task.source（旧任务）。
+        var sources: [DataSource] = []
+        for source in (opts.sources.isEmpty ? [task.source] : opts.sources)
+        where !sources.contains(source) {
+            sources.append(source)
+        }
+        // 只推课表：不跑活动同步，推完结束。
+        if opts.workoutOnly {
+            let workoutTargets = resolvedWorkoutTargets(task: task, opts: opts)
+            guard !workoutTargets.isEmpty else {
+                log("任务「\(task.name)」只推课表，但没有课表目标（智骑/迈金）", level: .fail)
+                return
+            }
+            let result = await runWorkoutSync(task: task, opts: opts, targets: workoutTargets)
+            await recordTaskRun(
+                task: task, ok: result.uploaded, skipped: result.skipped, failed: result.failed,
+                detail: "只推课表→\(workoutTargets.map(\.displayName).joined(separator: "、")) 上传 \(result.uploaded) · 跳过 \(result.skipped) · 失败 \(result.failed)")
+            log("🏁 任务「\(task.name)」完成（只推课表）", level: result.failed == 0 ? .success : .info)
+            return
+        }
+        var ok = 0, skipped = 0, failed = 0
+        var ranAnySource = false
+        for source in sources {
+            if stopped || Task.isCancelled { break }
+            let targets = task.targets.filter { $0 != source }
+            guard !targets.isEmpty else {
+                log("⏭️ 跳过来源 \(source.displayName)：排除自身后没有同步目标", level: .skip)
+                continue
+            }
+            ranAnySource = true
+            let result = await executeSingleSource(
+                task: task, source: source, targets: targets, opts: opts)
+            ok += result.0
+            skipped += result.1
+            failed += result.2
+        }
+        guard ranAnySource else {
             log("任务「\(task.name)」没有同步目标", level: .fail)
             return
         }
-        guard var sourcePlatform = platformProvider(task.source) else {
-            log("\(task.source.displayName) 待接入，无法同步", level: .fail)
-            return
+        // 附带推课表：来源含 Intervals.icu 且配了课表目标时，活动同步后顺带推。
+        if sources.contains(.intervalsIcu), !opts.workoutTargets.isEmpty,
+           !stopped, !Task.isCancelled {
+            await runWorkoutSync(task: task, opts: opts, targets: opts.workoutTargets)
+        }
+        // 佳明健康：开关开且来源/目标含佳明时逐日搬 wellness（内部再判配对）。
+        if opts.garminWellness, !stopped, !Task.isCancelled {
+            await runGarminWellness(task: task, sources: sources, opts: opts)
+        }
+        let detail = "\(sources.map(\.displayName).joined(separator: "、"))→\(task.targets.map(\.displayName).joined(separator: "、")) 成功 \(ok) · 跳过 \(skipped) · 失败 \(failed)"
+        await recordTaskRun(task: task, ok: ok, skipped: skipped, failed: failed, detail: detail)
+        log("🏁 任务「\(task.name)」完成：成功 \(ok) · 跳过 \(skipped) · 失败 \(failed)",
+            level: failed == 0 ? .success : .info)
+    }
+
+    /// 单个来源跑一遍：拉列表 → 逐条下载 → 逐目标上传，返回 (成功, 跳过, 失败)。
+    /// 多来源任务由 execute 逐个来源调用本方法，目标已排除来源自身。
+    private func executeSingleSource(task: SyncTask, source: DataSource,
+                                     targets: [DataSource], opts: TaskOptions) async -> (Int, Int, Int) {
+        guard var sourcePlatform = platformProvider(source) else {
+            log("\(source.displayName) 待接入，无法同步", level: .fail)
+            return (0, 0, 1)
         }
         // 坐标转换开关真正生效：下载前按来源和任务开关设置平台属性（只设一次，不重复转换）。
         // Keep 无开关，始终转换，不走这里。
         if var convertible = sourcePlatform as? any CoordinateConvertible {
-            switch task.source {
+            switch source {
             case .magene: convertible.coordinateConvertEnabled = opts.coordinateConvert
             case .codoon: convertible.coordinateConvertEnabled = opts.codoonCoordinateConvert
             case .zepp: convertible.coordinateConvertEnabled = opts.zeppCoordinateConvert
@@ -436,14 +606,18 @@ final class SyncEngine: ObservableObject {
             }
             sourcePlatform = convertible
         }
+        if source == .magene, var magene = sourcePlatform as? MageneAPI {
+            magene.qiniuCoordinateConvertEnabled = opts.qiniuCoordinateConvert
+            sourcePlatform = magene
+        }
         do {
             guard await sourcePlatform.isLoggedIn() else {
-                log("请先登录\(task.source.displayName)", level: .fail)
-                return
+                log("请先登录\(source.displayName)", level: .fail)
+                return (0, 0, 1)
             }
             await MainActor.run {
                 self.log("━━━━━━━━━━━━━━━━━━━━━━")
-                self.log("🚀 开始同步：\(task.source.displayName) → \(targets.map(\.displayName).joined(separator: "、"))（跳过\(task.skipCount)，同步\(task.syncCount)条）")
+                self.log("🚀 开始同步：\(source.displayName) → \(targets.map(\.displayName).joined(separator: "、"))（跳过\(task.skipCount)，同步\(task.syncCount)条）")
             }
             let records = try await sourcePlatform.fetchActivities(limit: task.syncCount, skip: task.skipCount)
             var ok = 0, skipped = 0, failed = 0
@@ -460,7 +634,7 @@ final class SyncEngine: ObservableObject {
                     let data = try await sourcePlatform.downloadActivity(record)
                     // Keep 轨迹解密失败时给用户可见提示（否则只会静默滑向单点兜底）：
                     // KeepAPI 只置位、不记密钥/IV；fallback 链路本身不受影响。
-                    if task.source == .keep && KeepAPI.lastGeoDecryptFailed {
+                    if source == .keep && KeepAPI.lastGeoDecryptFailed {
                         await MainActor.run {
                             self.log("⚠️ Keep 轨迹解密失败，已用备用方式：「\(record.title)」的轨迹可能只有一个点（里程与时长不受影响）", level: .info)
                         }
@@ -504,8 +678,10 @@ final class SyncEngine: ObservableObject {
                         // 失败重试一次。
                         var uploaded = false
                         var lastError: Error?
-                        // 行者 GPX → iGPSPORT 时区补偿（见 adaptGpxForTarget）：重试共用同一份已适配的数据。
-                        let uploadData = adaptGpxForTarget(data, source: task.source, target: target)
+                        // 上传前适配（iGP 手动时区 / 行者 GPX 自动补偿 / 佳明伪装，
+                        // 见 adaptUploadData）：重试共用同一份已适配的数据。
+                        let uploadData = adaptUploadData(data, source: source, target: target,
+                                                         record: record, opts: opts)
                         for _ in 0..<2 {
                             do {
                                 try await targetPlatform.uploadActivity(
@@ -535,28 +711,162 @@ final class SyncEngine: ObservableObject {
                     await MainActor.run { self.log("❌ 下载失败：\(record.title)（\(error.localizedDescription)）", level: .fail) }
                 }
             }
-            let detail = "\(task.source.displayName)→\(targets.map(\.displayName).joined(separator: "、")) 成功 \(ok) · 跳过 \(skipped) · 失败 \(failed)"
-            await MainActor.run {
-                self.totalOk += ok
-                self.totalSkip += skipped
-                self.totalFail += failed
-                var last = self.lastRuns[task.id] ?? TaskLastRun()
-                last.time = Date()
-                last.ok = ok
-                last.skip = skipped
-                last.fail = failed
-                last.detail = detail
-                self.lastRuns[task.id] = last
-                self.saveLastRuns()
-                var updated = task
-                updated.lastRun = Date()
-                TaskStore.update(updated)
-                self.tasks = TaskStore.tasks
-                self.log("🏁 任务「\(task.name)」完成：成功 \(ok) · 跳过 \(skipped) · 失败 \(failed)", level: failed == 0 ? .success : .info)
-            }
+            return (ok, skipped, failed)
         } catch {
-            await MainActor.run { self.log("❌ 拉取活动列表失败：\(error.localizedDescription)", level: .fail) }
+            await MainActor.run { self.log("❌ 拉取\(source.displayName)活动列表失败：\(error.localizedDescription)", level: .fail) }
+            return (0, 0, 1)
         }
+    }
+
+
+    // MARK: 佳明健康同步（GarminWellnessSync.kt）
+
+    /// 佳明健康接口的下载/上传闭包（GarminIntlAPI / GarminCNAPI 的
+    /// downloadWellnessZip / uploadWellnessFit，签名：下载 (yyyy-MM-dd) -> Data?，
+    /// 上传 (Data, fileName) -> String?，nil=成功、含“重复”=已存在、其他=失败文案）。
+    private func garminWellnessAPI(for source: DataSource)
+        -> (download: (String) async -> Data?,
+            upload: (Data, String) async -> String?)? {
+        switch source {
+        case .garminIntl:
+            let api = GarminIntlAPI()
+            return (download: { await api.downloadWellnessZip(date: $0) },
+                    upload: { await api.uploadWellnessFit(data: $0, fileName: $1) })
+        case .garminCN:
+            let api = GarminCNAPI()
+            return (download: { await api.downloadWellnessZip(date: $0) },
+                    upload: { await api.uploadWellnessFit(data: $0, fileName: $1) })
+        default:
+            return nil
+        }
+    }
+
+    /// 佳明健康逐日搬运：来源佳明逐日 downloadWellnessZip，解出全部 FIT，
+    /// 逐个 uploadWellnessFit 到目标佳明（不同区）。来源/目标配不出佳明对时跳过并记日志。
+    /// 汇总只记日志，不并入活动同步的成功/失败计数（口径不同，混在一起看不懂）。
+    private func runGarminWellness(task: SyncTask, sources: [DataSource], opts: TaskOptions) async {
+        let garminSources = sources.filter { $0 == .garminIntl || $0 == .garminCN }
+        let garminTargets = task.targets.filter { $0 == .garminIntl || $0 == .garminCN }
+        let pairs = garminSources.flatMap { source in
+            garminTargets.filter { $0 != source }.map { (source: source, target: $0) }
+        }
+        guard !pairs.isEmpty else {
+            log("⏭️ 佳明健康同步跳过：需来源和目标各含一个佳明且不同区（佳明中国 ↔ 佳明国际）", level: .skip)
+            return
+        }
+        let days = min(max(opts.garminWellnessDays, 1), 90)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        for pair in pairs {
+            guard let sourceAPI = garminWellnessAPI(for: pair.source),
+                  let targetAPI = garminWellnessAPI(for: pair.target) else { continue }
+            log("❤️ 佳明健康同步：\(pair.source.displayName) → \(pair.target.displayName)（近 \(days) 天）")
+            var ok = 0, duplicate = 0, failed = 0, noDataDays = 0
+            for offset in 0..<days {
+                if stopped || Task.isCancelled { break }
+                guard let date = Calendar.current.date(
+                    byAdding: .day, value: -offset, to: Date()) else { continue }
+                let dateString = formatter.string(from: date)
+                guard let zip = await sourceAPI.download(dateString), !zip.isEmpty else {
+                    noDataDays += 1
+                    continue
+                }
+                let fits = Self.unzipAllFit(zip)
+                guard !fits.isEmpty else {
+                    failed += 1
+                    log("❌ 佳明健康 \(dateString)：下载包里没解出 FIT 文件", level: .fail)
+                    continue
+                }
+                for fit in fits {
+                    if stopped || Task.isCancelled { break }
+                    let result = await targetAPI.upload(fit.data, fit.name)
+                    if let result {
+                        if result.contains("重复") {
+                            duplicate += 1
+                        } else {
+                            failed += 1
+                            log("❌ 佳明健康 \(dateString) \(fit.name)：\(result)", level: .fail)
+                        }
+                    } else {
+                        ok += 1
+                    }
+                    // 上传间隔，免得佳明限流（安卓 UPLOAD_INTERVAL_MS 同意）。
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                }
+            }
+            log("❤️ 佳明健康同步完成：\(pair.source.displayName) → \(pair.target.displayName) 成功 \(ok) · 重复 \(duplicate) · 失败 \(failed) · 无数据 \(noDataDays) 天",
+                level: failed == 0 ? .success : .info)
+        }
+    }
+
+    /// 解 zip 里全部 .fit（wellness 包一天可含多个 FIT，GarminAPI 的
+    /// garminUnzipFirstFit 只取第一个且是 private，引擎这里自备一份全量版；
+    /// 裸 FIT 直接当一个文件返回）。deflate 解压与 GarminAPI 同法：
+    /// 补 zlib 头 + Adler 占位走 Compression，待真机验证。
+    private static func unzipAllFit(_ zipBytes: Data) -> [(name: String, data: Data)] {
+        if FitParser.isFit(zipBytes) {
+            return [(name: "wellness.fit", data: zipBytes)]
+        }
+        let bytes = [UInt8](zipBytes)
+        func u16(_ o: Int) -> Int { Int(bytes[o]) | (Int(bytes[o + 1]) << 8) }
+        func u32(_ o: Int) -> Int {
+            Int(bytes[o]) | (Int(bytes[o + 1]) << 8)
+                | (Int(bytes[o + 2]) << 16) | (Int(bytes[o + 3]) << 24)
+        }
+        var result: [(name: String, data: Data)] = []
+        var offset = 0
+        while offset + 30 <= bytes.count {
+            guard bytes[offset] == 0x50, bytes[offset + 1] == 0x4B,
+                  bytes[offset + 2] == 0x03, bytes[offset + 3] == 0x04 else { break }
+            let method = u16(offset + 8)
+            let compSize = u32(offset + 18)
+            let nameLen = u16(offset + 26)
+            let extraLen = u16(offset + 28)
+            let nameStart = offset + 30
+            let nameEnd = nameStart + nameLen
+            guard nameEnd <= bytes.count else { break }
+            let name = String(bytes: bytes[nameStart..<nameEnd], encoding: .utf8) ?? ""
+            let dataStart = nameEnd + extraLen
+            let dataEnd = dataStart + compSize
+            guard dataEnd <= bytes.count else { break }
+            if name.lowercased().hasSuffix(".fit") {
+                let comp = Data(bytes[dataStart..<dataEnd])
+                let data: Data?
+                switch method {
+                case 0: data = comp
+                case 8: data = inflateRawDeflate(comp)
+                default: data = nil
+                }
+                if let data, !data.isEmpty {
+                    result.append((name: (name as NSString).lastPathComponent, data: data))
+                }
+            }
+            offset = dataEnd
+        }
+        return result
+    }
+
+    private static func inflateRawDeflate(_ raw: Data) -> Data? {
+        var wrapped = Data([0x78, 0x9C])
+        wrapped.append(raw)
+        wrapped.append(Data([0, 0, 0, 0]))
+        var dstSize = max(raw.count * 4, 4096)
+        for _ in 0..<8 {
+            var dst = Data(count: dstSize)
+            let decoded = wrapped.withUnsafeBytes { src in
+                dst.withUnsafeMutableBytes { d in
+                    compression_decode_buffer(
+                        d.baseAddress!.assumingMemoryBound(to: UInt8.self), dstSize,
+                        src.baseAddress!.assumingMemoryBound(to: UInt8.self), wrapped.count,
+                        nil, COMPRESSION_ZLIB)
+                }
+            }
+            if decoded > 0, decoded < dstSize { return dst.prefix(decoded) }
+            if decoded == dstSize { dstSize *= 2; continue }
+            return nil
+        }
+        return nil
     }
 
     // MARK: 增量记忆
