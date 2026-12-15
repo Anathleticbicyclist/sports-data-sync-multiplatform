@@ -1,11 +1,11 @@
 // 待真机验证
 // ThinkRiderAPI.swift — 智骑 ThinkRider（安卓 9.7.5 ThinkRiderApi.kt 移植）
 // 登录 POST test.powerfun.com/NoAuth/v1/Login?Phone=&Pwd= → data.Token(JWT)/Id/NickName
-// 列表 GET /ApiNew/Map/MyRoutes?pageIndex=&pageSize=（Bearer）→ data[] Id/Name/CreateTime/Distance(km)
-// 下载 GET file.thinkrider.com/server/release/Content/MapFile/Route/{id}/origin.fit
+// 列表 GET /MapRecord/v1/GetList?pageIndex=&pageSize=&keyword=&type=routes（训练记录，官网同款）
+// 下载 GET newdev2.powerfun.com/mapRecord/GetFitFile?id={Id}（官网导出按钮同款）
 // 上传 PreImport 预检 → Import4Web 导入（multipart file+title+remark）；
 // 上传前 file_id.type 改写 enum(1B)=4（安卓实测铁律，u32 宽度智骑读不出）。
-// 一期范围同安卓：来源仅「我的路线」，训练记录列表 API 安卓亦未定位，不假装全量。
+// 来源拉训练记录（实际骑的），不是「我的路线/我的上传」——拉路线等于把上传的又下载回来。
 import Foundation
 
 struct ThinkRiderAPI: PlatformAPI {
@@ -36,32 +36,44 @@ struct ThinkRiderAPI: PlatformAPI {
         let token = try requireToken()
         let pageSize = max(limit, 1)
         let page = skip / pageSize
-        let url = URL(string: "\(Self.apiBase)/ApiNew/Map/MyRoutes?pageIndex=\(page)&pageSize=\(pageSize)")!
+        let url = URL(string: "\(Self.apiBase)/MapRecord/v1/GetList?pageIndex=\(page)&pageSize=\(pageSize)&keyword=&type=routes")!
         let (data, http) = try await request(url: url, headers: auth(token))
-        guard http.statusCode == 200 else { throw PlatformError.network("智骑列表 HTTP \(http.statusCode)") }
-        guard let json = jsonObject(data), let arr = json["data"] as? [[String: Any]] else {
-            throw PlatformError.parse("智骑列表解析失败")
-        }
+        guard http.statusCode == 200 else { throw PlatformError.network("智骑训练记录列表 HTTP \(http.statusCode)") }
+        guard let json = jsonObject(data) else { throw PlatformError.parse("智骑训练记录列表解析失败") }
+        let arr = (json["data"] as? [[String: Any]])
+            ?? ((json["data"] as? [String: Any])?["list"] as? [[String: Any]]) ?? []
         return arr.compactMap { o in
             let id = int64Field(o, "Id"); guard id > 0 else { return nil }
-            let name = (o["Name"] as? String) ?? ""
+            let name = (o["RouteName"] as? String) ?? (o["Name"] as? String) ?? ""
             return ActivityRecord(
                 id: "\(id)", source: .thinkRider,
-                title: name.isEmpty ? "智骑路线\(id)" : name,
+                title: name.isEmpty ? "智骑训练\(id)" : name,
                 startDate: parseIso((o["CreateTime"] as? String) ?? ""),
-                distanceMeters: doubleField(o, "Distance") * 1000, // 安卓实测单位 km
-                durationSeconds: 0, elevationGainMeters: 0, sportType: "cycling",
+                distanceMeters: doubleField(o, "TotalDistance") * 1000,
+                durationSeconds: Self.parseDuration(o["TrainingTime"]),
+                elevationGainMeters: doubleField(o, "ElevationPath"),
+                sportType: "cycling",
                 remoteId: "\(id)", fileName: "thinkrider_\(id).fit")
         }
+    }
+
+    // TrainingTime 可能是秒数或 "HH:mm:ss"
+    static func parseDuration(_ v: Any?) -> Double {
+        if let n = v as? NSNumber { return n.doubleValue }
+        guard let s = v as? String else { return 0 }
+        if let d = Double(s) { return d }
+        let parts = s.split(separator: ":").compactMap { Double($0) }
+        guard !parts.isEmpty else { return 0 }
+        return parts.reduce(0) { $0 * 60 + $1 }
     }
 
     func downloadActivity(_ activity: ActivityRecord) async throws -> Data {
         let token = try requireToken()
         let rid = activity.remoteId.isEmpty ? activity.id : activity.remoteId
-        let url = URL(string: "\(Self.fileBase)/server/release/Content/MapFile/Route/\(rid)/origin.fit")!
+        let url = URL(string: "https://newdev2.powerfun.com/mapRecord/GetFitFile?id=\(rid)")!
         let (data, http) = try await request(url: url, headers: auth(token))
         guard http.statusCode == 200, !data.isEmpty else {
-            throw PlatformError.network("智骑下载失败（HTTP \(http.statusCode)）")
+            throw PlatformError.network("智骑训练记录下载失败（HTTP \(http.statusCode)）")
         }
         return data
     }
