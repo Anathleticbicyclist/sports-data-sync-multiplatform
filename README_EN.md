@@ -9,7 +9,7 @@ English | [中文](README.md)
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v9.7.5-brightgreen)]()
+[![Version](https://img.shields.io/badge/Version-v9.8.1-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
 An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
@@ -26,13 +26,13 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 |------|---------|
 | App name | JiChi XingZhe MaiJin OB (Dev Experience Edition) |
 | Package name | `com.jichi.ob.dev` |
-| Current version | v9.7.5 |
+| Current version | v9.8.1 |
 | Minimum system | Android 8.0 (API 26) |
 | Target system | Android 16 (API 36) |
 | Language | Kotlin |
 | Stable edition download | [Download the stable edition](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase) (for daily use, the stable edition is recommended — it is more stable) |
-| Dev edition download | [v9.7.5 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.5/jichi-ob-dev-9.7.5.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
-| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.5/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.0 unsigned IPA; side-load after self-signing — see notes below) |
+| Dev edition download | [v9.8.1 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.1/jichi-ob-dev-9.8.1.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
+| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.1/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.1 unsigned IPA; side-load after self-signing — see notes below) |
 | Source layout | `smali_source` (a historical snapshot of the v9.7.4 build tree — outdated since 9.7.5, see `smali_source/README.md`) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
 | User manual | [v9.5.5 Complete User Manual (PDF, 81 pages)](docs/manual-v9.5.5.pdf) |
 | Contact us | [Join the Outbase club](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f) (report issues, test new features, and chat with the maintainer) |
@@ -41,10 +41,10 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 
 ### 🍎 iOS edition (unsigned IPA)
 
-- Version: iOS 9.8.0, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
-- Fixes in this build: failed Magene → Outbase upload, missing iGPSPORT login token, and Wahoo login failure.
+- Version: iOS 9.8.1, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
+- Feature and UI parity with the Android build: 20+ platforms for workout-data transfer, ThinkRider training-record download plus Intervals.icu workout-plan delivery to ThinkRider and Magene (Onelap), and a trial-code email request entry on the About page. This build may still contain bugs — feedback by email is welcome.
 - Installation: the IPA is unsigned. Side-load it with AltStore or Sideloadly after self-signing; a free Apple ID certificate expires after 7 days and must be re-signed.
-- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.7.5/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.7.5 Release assets.
+- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.1/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.8.1 Release assets.
 
 ---
 
@@ -69,7 +69,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Login | Brand banner at the top; one-tap login check (a check button plus an auto-check login status switch); a dedicated Outbase section; logged-in platforms (8) shown as cards with upload/download counts, which can be re-logged-in; four tabs at the bottom |
 | Data sync settings | Data source (single choice), sync targets (multiple choices allowed, Keep marked as semi-automatic import); a note showing how many hidden sources/targets there are; sliders for sync count and skip count; three Magene coordinate GCJ-02 → WGS-84 switches (Qiniu Cloud — recommended off, fit_content — recommended on, local folder conversion) |
 | Sync | Sync task cards (multiple sources × multiple targets, runnable, with automatic incremental sync), create task; statistics card (success / skipped / failed); background auto-sync (check interval 15 minutes, WorkManager resumes across reboots); start sync, stop / test / copy / clear memory; run log (latest 3 entries shown in the foreground, with full log, pause scrolling and clear options) |
-| About | Version info and check for updates; Record Center, track merge & transparent stickers, heatmap, temporary bike computer, lab entry; what's new in this update (v9.7.5); open-source, free, and tip/support info |
+| About | Version info and check for updates; Record Center, track merge & transparent stickers, heatmap, temporary bike computer, lab entry; what's new in this update (v9.8.1); open-source, free, and tip/support info |
 
 > **Full UI redesign since v7.7.7**: a flat, fresh and modern design style (following modern mobile design language), with the main colour unified as sky blue `#2B8CFF` and a consistent style across all four pages; the platform brand-colour dots are a design highlight (on the settings page, the dot lights up in the corresponding brand colour when selected).
 
@@ -451,6 +451,10 @@ Welcome to the developer club — chat, test and give feedback with the maintain
 
 ---
 ## 📋 Changelog
+
+### v9.8.1
+- Bug fixes and usability improvements.
+- Version 9.8.1 (versionCode 98001)
 
 ### v9.7.5
 - Added the ThinkRider platform: training-record download (FIT export) and direct upload
