@@ -80,7 +80,7 @@
 
     check-cast v2, Ljava/lang/CharSequence;
 
-    const-string/jumbo v3, "muse-am4w@muse.ai"
+    const-string/jumbo v3, "wibox.svip@gmail.com"
 
     check-cast v3, Ljava/lang/CharSequence;
 
@@ -90,7 +90,7 @@
 
     invoke-virtual {v1, v2}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
 
-    const-string/jumbo v1, "\u90ae\u7bb1\u5df2\u590d\u5236\uff1amuse-am4w@muse.ai"
+    const-string/jumbo v1, "\u90ae\u7bb1\u5df2\u590d\u5236\uff1awibox.svip@gmail.com"
 
     check-cast v1, Ljava/lang/CharSequence;
 
@@ -118,7 +118,7 @@
 
     const-string v2, "android.intent.action.SENDTO"
 
-    const-string/jumbo v3, "mailto:muse-am4w@muse.ai"
+    const-string/jumbo v3, "mailto:wibox.svip@gmail.com"
 
     invoke-static {v3}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
@@ -184,7 +184,7 @@
 
     if-nez v2, :cond_has_mail
 
-    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 muse-am4w@muse.ai"
+    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 wibox.svip@gmail.com"
 
     check-cast v1, Ljava/lang/CharSequence;
 
@@ -204,7 +204,7 @@
     goto :goto_mail_end
 
     :catch_0
-    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 muse-am4w@muse.ai"
+    const-string/jumbo v1, "\u672a\u627e\u5230\u90ae\u4ef6\u5ba2\u6237\u7aef\uff0c\u8bf7\u624b\u52a8\u53d1\u9001\u81f3 wibox.svip@gmail.com"
 
     check-cast v1, Ljava/lang/CharSequence;
 

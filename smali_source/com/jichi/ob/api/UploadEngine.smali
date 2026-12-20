@@ -546,9 +546,32 @@
 
     move-result v3
 
-    if-eqz v3, :cond_0
+    if-eqz v3, :cond_tr
 
     invoke-static {v0, v1, v2}, Lcom/jichi/ob/util/MageneIgpTz;->apply(Landroid/content/Context;[BLcom/jichi/ob/model/ActivityRecord;)[B
+
+    move-result-object v1
+
+    return-object v1
+
+    :cond_tr
+    invoke-virtual {v2}, Lcom/jichi/ob/model/ActivityRecord;->getSource()Lcom/jichi/ob/model/DataSource;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Lcom/jichi/ob/model/DataSource;->name()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "THINKRIDER"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_0
+
+    invoke-static {v0, v1, v2}, Lcom/jichi/ob/util/ThinkRiderIgpTz;->apply(Landroid/content/Context;[BLcom/jichi/ob/model/ActivityRecord;)[B
 
     move-result-object v1
 

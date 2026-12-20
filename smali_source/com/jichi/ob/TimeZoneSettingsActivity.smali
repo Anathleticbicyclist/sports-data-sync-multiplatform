@@ -170,7 +170,7 @@
 
     invoke-virtual {v1, p1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/16 v2, 0xb
+    const/16 v2, 0xc
 
     new-array v3, v2, [Ljava/lang/String;
 
@@ -235,6 +235,12 @@
     const/16 v4, 0xa
 
     const-string/jumbo v5, "\u6587\u4ef6\u5939\u540c\u6b65"
+
+    aput-object v5, v3, v4
+
+    const/16 v4, 0xb
+
+    const-string/jumbo v5, "智骑 ThinkRider"
 
     aput-object v5, v3, v4
 
@@ -304,10 +310,61 @@
 
     aput-object v6, v4, v5
 
+    const/16 v5, 0xb
+
+    const-string v6, "THINKRIDER"
+
+    aput-object v6, v4, v5
+
+    # THINKRIDER 未设置时默认 +8（同日/历史两档都补）
+    const-string v5, "THINKRIDER_same_day"
+
+    iget-object v6, p0, Lcom/jichi/ob/TimeZoneSettingsActivity;->prefs:Landroid/content/SharedPreferences;
+
+    invoke-interface {v6, v5}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
+
+    move-result v7
+
+    if-nez v7, :tr_init_a
+
+    invoke-interface {v6}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v7
+
+    const/4 v8, 0x1
+
+    invoke-interface {v7, v5, v8}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v7
+
+    invoke-interface {v7}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :tr_init_a
+    const-string v5, "THINKRIDER_history"
+
+    invoke-interface {v6, v5}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
+
+    move-result v7
+
+    if-nez v7, :tr_init_b
+
+    invoke-interface {v6}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v7
+
+    const/4 v8, 0x1
+
+    invoke-interface {v7, v5, v8}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v7
+
+    invoke-interface {v7}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :tr_init_b
     const/4 v5, 0x0
 
     :goto_0
-    const/16 v6, 0xb
+    const/16 v6, 0xc
 
     if-ge v5, v6, :cond_4
 
