@@ -293,3 +293,103 @@ public enum FitUtcShift {
     }
 
 }
+
+// MARK: - 智骑→iGPSPORT local_timestamp 补写（安卓 9.8.2 同口径）
+
+/// 智骑 FIT 缺 activity.local_timestamp 时 iGPSPORT 显示早 8 小时。
+/// 缺字段则新建：定义区加 field 5（uint32），数据区写 timestamp+28800，
+/// 更新 data_size 与 CRC。已有 field 5、结构走不通、压缩头 activity 时原样返回。
+public enum FitLocalTimestamp {
+    public static func ensure(_ data: Data) -> Data {
+        guard data.count >= 16 else { return data }
+        let headerSize = Int(data[0])
+        guard headerSize >= 12, headerSize <= data.count - 2 else { return data }
+        let dataEnd = data.count - 2
+        struct Def { var global: UInt16; var bigEndian: Bool; var fields: [(num: Int, size: Int, off: Int)]; var total: Int; var tsSize: Int; var fieldCountPos: Int; var fieldsEndPos: Int; var hasDev: Bool }
+        var defs: [Int: Def] = [:]
+        var inserts: [(pos: Int, bytes: [UInt8])] = []
+        var countBumps: [Int] = []
+        var pos = headerSize
+        while pos < dataEnd {
+            let header = data[pos]
+            if header & 0x80 != 0 {
+                let lt = Int((header >> 5) & 0x03)
+                guard let def = defs[lt] else { return data }
+                if def.global == 34 { return data }
+                pos += 1 + (def.total - def.tsSize)
+                guard pos <= dataEnd else { return data }
+                continue
+            }
+            let lt = Int(header & 0x0F)
+            if header & 0x40 != 0 {
+                var p = pos + 1
+                guard p + 5 <= dataEnd else { return data }
+                p += 1
+                let arch = data[p]; p += 1
+                guard arch == 0 || arch == 1 else { return data }
+                let be = arch != 0
+                let global = be ? (UInt16(data[p]) << 8) | UInt16(data[p + 1])
+                                : UInt16(data[p]) | (UInt16(data[p + 1]) << 8)
+                p += 2
+                let countPos = p
+                let fc = Int(data[p]); p += 1
+                var fields: [(num: Int, size: Int, off: Int)] = []
+                var total = 0, tsSize = 0
+                for _ in 0..<fc {
+                    guard p + 3 <= dataEnd else { return data }
+                    let num = Int(data[p]), size = Int(data[p + 1])
+                    fields.append((num, size, total)); total += size
+                    if num == 253 { tsSize = size }
+                    p += 3
+                }
+                let fieldsEnd = p
+                var hasDev = false
+                if header & 0x20 != 0 {
+                    hasDev = true
+                    guard p + 1 <= dataEnd else { return data }
+                    let dc = Int(data[p]); p += 1
+                    for _ in 0..<dc {
+                        guard p + 3 <= dataEnd else { return data }
+                        total += Int(data[p + 1]); p += 3
+                    }
+                }
+                defs[lt] = Def(global: global, bigEndian: be, fields: fields, total: total,
+                               tsSize: tsSize, fieldCountPos: countPos, fieldsEndPos: fieldsEnd, hasDev: hasDev)
+                pos = p
+                continue
+            }
+            guard let def = defs[lt] else { return data }
+            let start = pos + 1
+            guard start + def.total <= dataEnd else { return data }
+            if def.global == 34 {
+                if def.fields.contains(where: { $0.num == 5 }) { return data }
+                guard !def.hasDev,
+                      let ts = def.fields.first(where: { $0.num == 253 }), ts.size == 4 else { return data }
+                let tsVal = readU32(data, at: start + ts.off, bigEndian: def.bigEndian)
+                let local = tsVal &+ 28800
+                var vb = [UInt8](repeating: 0, count: 4)
+                for i in 0..<4 {
+                    vb[i] = UInt8((local >> UInt32(def.bigEndian ? (3 - i) * 8 : i * 8)) & 0xFF)
+                }
+                if !countBumps.contains(def.fieldCountPos) {
+                    countBumps.append(def.fieldCountPos)
+                    inserts.append((def.fieldsEndPos, [5, 4, 0x86]))
+                }
+                inserts.append((start + def.total, vb))
+            }
+            pos = start + def.total
+        }
+        guard pos == dataEnd, !inserts.isEmpty else { return data }
+        var bytes = data
+        for c in countBumps { bytes[c] = bytes[c] &+ 1 }
+        for ins in inserts.sorted(by: { $0.pos > $1.pos }) {
+            bytes.insert(contentsOf: ins.bytes, at: ins.pos)
+        }
+        let added = inserts.reduce(0) { $0 + $1.bytes.count }
+        let oldSize = readU32(bytes, at: 4, bigEndian: false)
+        writeU32(&bytes, at: 4, value: oldSize &+ UInt32(added), bigEndian: false)
+        let crcPos = bytes.count - 2
+        writeU16(&bytes, at: crcPos, value: FitCRC.crc16(bytes, range: 0..<crcPos), bigEndian: false)
+        return bytes
+    }
+}

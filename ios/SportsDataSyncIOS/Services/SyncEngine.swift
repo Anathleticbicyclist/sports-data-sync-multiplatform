@@ -483,6 +483,12 @@ final class SyncEngine: ObservableObject {
                 : GpxParser.fixGpxTime(data, offsetHours: -shift * 8)
         } else {
             result = adaptGpxForTarget(data, source: source, target: target)
+            // 智骑→iGPSPORT：缺 local_timestamp 补写 +8h（9.8.2，与安卓同口径），
+            // 手动时区开时走上面分支，不叠加。
+            if source == .thinkRider, target == .igpsport || target == .igpsportIntl,
+               FitParser.isFit(result) {
+                result = FitLocalTimestamp.ensure(result)
+            }
         }
         if (target == .garminIntl || target == .garminCN), opts.garminFake,
            FitParser.isFit(result) {

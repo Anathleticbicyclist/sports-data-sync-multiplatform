@@ -43,7 +43,7 @@ final class UpdateCheckerStore: ObservableObject {
 
     /// 当前版本（读 Info.plist，读不到 fallback 到 9.8.0）。
     static var currentVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "9.8.1"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "9.8.2"
     }
 
     /// 版本号比较：支持 "7.7.10" > "7.7.9"；返回 1 / 0 / -1。

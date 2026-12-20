@@ -1,6 +1,6 @@
 // 待真机验证
-// 关于页：版本 9.8.1、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
-// 本次更新（v9.8.1）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
+// 关于页：版本 9.8.2、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
+// 本次更新（v9.8.2）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
 // 体验许可证入口、邮件申请临时体验码卡片。
 // 对应安卓 ui/AboutFragment.kt + fragment_about.xml，文案按安卓原文。
 //
@@ -74,7 +74,7 @@ struct AboutView: View {
                 Text("让运动数据自由流动")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.textSecondary)
-                Text("开发体验版 v9.8.1")
+                Text("开发体验版 v9.8.2")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
@@ -215,7 +215,7 @@ struct AboutView: View {
     private var updateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("📋 本次更新 (v9.8.1)")
+                Text("📋 本次更新 (v9.8.2)")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
@@ -223,14 +223,9 @@ struct AboutView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
-Text("📦 v9.8.1 同步安卓 9.7.5 并补齐：智骑ThinkRider 接入（登录/拉取/下载/上传双向）；ICU 课表推送到 iGPSPORT/百锐腾/迈金/智骑（迈金、智骑待真机验证），支持纯课表模式与附带课表")
-            Text("📦 任务多来源 × 多目标；iGPSPORT 时区修正（不调整/+8/-8）；佳明伪装上传（需体验码）与佳明健康数据同步")
-            Text("📦 新增本地文件夹、两步路（网页登录取 Cookie）；百锐腾可上传；Intervals.icu 可下载")
-            Text("📦 轨迹合并：标题可编辑、搜索筛选、合并结果选目标直接上传、贴纸带轨迹线；记录中心：运动类型筛选、时间/距离排序、全选批量删除")
-            Text("📦 热力图：平台/日期筛选、导出 PNG 轨迹线图分享；临时码表：暂停/继续、计圈（导出 FIT/GPX 带圈）")
-            Text("📦 iGPSPORT 只保留网页登录（去掉账号密码死路）；以上新增项待真机逐项验证")
-            Text("📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）")
-            Text("📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制")
+            Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
+            Text("📦 v9.8.1 修复一些bug，优化使用体验。")
+            Text("📦 v9.7.5 新增智骑ThinkRider平台接入，新增ICU课表推送智骑&迈金（顽鹿）")
         }
         .font(.system(size: 14))
         .foregroundStyle(Color.textPrimary)
@@ -292,7 +287,7 @@ Text("📦 v9.8.1 同步安卓 9.7.5 并补齐：智骑ThinkRider 接入（登�
             Text("还没有体验码？请将本机设备码、昵称、抖音号和一句话申请发送至：")
                 .font(.system(size: 14))
                 .foregroundStyle(Color.textPrimary)
-            Text("muse-am4w@muse.ai")
+            Text("wibox.svip@gmail.com")
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.brandBlue)
             Text("每周三 17:00 集中处理发放，仅发放临时体验码，请勿重复发送。")
@@ -300,7 +295,7 @@ Text("📦 v9.8.1 同步安卓 9.7.5 并补齐：智骑ThinkRider 接入（登�
                 .foregroundStyle(Color.textPrimary)
             HStack(spacing: 12) {
                 Button("复制邮箱") {
-                    UIPasteboard.general.string = "muse-am4w@muse.ai"
+                    UIPasteboard.general.string = "wibox.svip@gmail.com"
                 }
                 Button("打开邮件申请") {
                     openTrialEmail()
@@ -321,7 +316,7 @@ Text("📦 v9.8.1 同步安卓 9.7.5 并补齐：智骑ThinkRider 接入（登�
         let body = "设备码：\(license.deviceId)\n昵称：\n抖音号：\n一句话申请："
         var components = URLComponents()
         components.scheme = "mailto"
-        components.path = "muse-am4w@muse.ai"
+        components.path = "wibox.svip@gmail.com"
         components.queryItems = [
             URLQueryItem(name: "subject", value: subject),
             URLQueryItem(name: "body", value: body),
@@ -426,15 +421,10 @@ private struct ChangelogSheet: View {
 var body: some View {
 NavigationStack {
 List {
-Section("本次更新 (v9.8.1)") {
-Text("📦 v9.8.1 同步安卓 9.7.5 并补齐：智骑ThinkRider 接入（登录/拉取/下载/上传双向）；ICU 课表推送到 iGPSPORT/百锐腾/迈金/智骑（迈金、智骑待真机验证），支持纯课表模式与附带课表")
-Text("📦 任务多来源 × 多目标；iGPSPORT 时区修正（不调整/+8/-8）；佳明伪装上传（需体验码）与佳明健康数据同步")
-Text("📦 新增本地文件夹、两步路（网页登录取 Cookie）；百锐腾可上传；Intervals.icu 可下载")
-Text("📦 轨迹合并：标题可编辑、搜索筛选、合并结果选目标直接上传、贴纸带轨迹线；记录中心：运动类型筛选、时间/距离排序、全选批量删除")
-Text("📦 热力图：平台/日期筛选、导出 PNG 轨迹线图分享；临时码表：暂停/继续、计圈（导出 FIT/GPX 带圈）")
-Text("📦 iGPSPORT 只保留网页登录（去掉账号密码死路）；以上新增项待真机逐项验证")
-Text("📦 v9.6.8 修复严重自动登录闪退 Bug（平台失效、无网、连不通平台会循环闪退导致无法启动）")
-Text("📦 v9.6.7 新增 Strava 同步；迈金坐标转换支持骑行台；优化自动重登；高驰上传去除 20KB 限制")
+Section("本次更新 (v9.8.2)") {
+            Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
+            Text("📦 v9.8.1 修复一些bug，优化使用体验。")
+            Text("📦 v9.7.5 新增智骑ThinkRider平台接入，新增ICU课表推送智骑&迈金（顽鹿）")
 }
 Section("已知待验证") {
 Text("• 各平台登录与上传需真机逐个验证")
