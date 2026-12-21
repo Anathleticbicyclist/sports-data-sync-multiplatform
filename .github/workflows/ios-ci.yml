@@ -102,11 +102,11 @@ jobs:
           name: SportsDataSyncIOS-unsigned-ipa
           path: ios/build/*.ipa
 
-      - name: 挂到 v9.8.2 Release
-        if: github.event_name == 'workflow_dispatch'
+      - name: 挂到 v9.8.3 Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v9.8.2
+          tag_name: v9.8.3
           files: ios/build/*.ipa
           append_body: true
-          body: 'iOS 9.8.2 同步更新：修复智骑上传iGPSPORT时间早8小时；体验码申请邮箱更换。未签名 IPA，需自签安装。若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。'
+          body: 'iOS版 v9.8.3：修复佳明国际账号登录失败（登录预热+账号冷却硬拦截）；未签名 IPA，需自签安装。若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。'
