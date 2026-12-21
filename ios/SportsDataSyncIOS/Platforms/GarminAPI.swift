@@ -258,12 +258,33 @@ private enum GarminCooldownStore {
         return remain > 0 ? remain / 60000 : 0
     }
 
+    // 账号×区域冷却（9.8.3 对齐安卓 B）：key 只含区域+email，不分通道。
+    static func accountKey(source: DataSource, email: String) -> String {
+        let tag = source == .garminCN ? "cn" : "com"
+        return "\(prefix)_garmin_\(tag)_account_cooldown_\(garminJavaHash(email))"
+    }
+    static func writeAccountCooldown(source: DataSource, email: String) {
+        let until = Int64(Date().timeIntervalSince1970 * 1000) + cooldownMs
+        UserDefaults.standard.set(until, forKey: accountKey(source: source, email: email))
+    }
+    /// 账号冷却剩余分钟；旧版全通道冷却迁移：任一通道/oauth1 在冷却也算账号冷却（取最大剩余）。
+    static func accountRemainMinutes(source: DataSource, email: String, channels: [(String, String)]) -> Int64 {
+        let until = UserDefaults.standard.object(forKey: accountKey(source: source, email: email)) as? Int64 ?? 0
+        var remain = until - Int64(Date().timeIntervalSince1970 * 1000)
+        remain = max(remain, remainMinutes(source: source, email: email, clientId: "oauth1") * 60000)
+        for (cid, _) in channels {
+            remain = max(remain, remainMinutes(source: source, email: email, clientId: cid) * 60000)
+        }
+        return remain > 0 ? remain / 60000 : 0
+    }
+
     /// 登录成功后清掉该账号的冷却（覆盖安装残留的旧冷却会误拦“24 小时后登录”，服务端并无硬限）。
     static func clearCooldown(source: DataSource, email: String, channels: [(String, String)]) {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "\(prefix)_\(key(source: source, email: nil, clientId: nil))")
         defaults.removeObject(forKey: "\(prefix)_\(key(source: source, email: email, clientId: nil))")
         defaults.removeObject(forKey: "\(prefix)_\(key(source: source, email: email, clientId: "oauth1"))")
+        defaults.removeObject(forKey: accountKey(source: source, email: email))
         for (clientId, _) in channels {
             defaults.removeObject(forKey: "\(prefix)_\(key(source: source, email: email, clientId: clientId))")
         }
@@ -376,6 +397,13 @@ private final class GarminEngine {
     /// 致命错误（密码错/两步验证/429）出现即停，不再换通道。
     func login(username: String, password: String) async throws {
         lastAuthError = nil
+        // 9.8.3 B 硬拦截（只国际区）：账号冷却中直接停，不试任何通道、不给“仍然继续”。
+        if !isCN {
+            let remain = GarminCooldownStore.accountRemainMinutes(source: source, email: username, channels: ssoChannels)
+            if remain > 0 {
+                throw PlatformError.authFailed("风控限流：该账号登录冷却中，约 \(remain) 分钟后再试")
+            }
+        }
         if isCN {
             if let cred = await loginMobile(email: username, password: password) {
                 saveCredential(cred)
@@ -418,17 +446,33 @@ private final class GarminEngine {
             guard let url = URL(string: "\(ssoLoginURL)?\(query)") else { continue }
             let payload: [String: Any] = ["username": email, "password": password, "rememberMe": true, "captchaToken": ""]
             guard let body = try? JSONSerialization.data(withJSONObject: payload) else { continue }
-            let headers = [
+            var headers = [
                 "User-Agent": Self.iosLoginUA,
                 "Accept": "application/json, text/plain, */*",
                 "Origin": ssoOrigin,
             ]
+            if !isCN {
+                // 9.8.3 A 预热（只国际区）：先 GET sign-in 页收 cookie（共享 cookie 存=同会话），
+                // 停顿 2-5 秒再 POST。直连 POST 未预热会被 Garmin 回 429。
+                let signin = "\(ssoSignin)?clientId=\(garminOAuthEncode(ch.clientId))&service=\(garminOAuthEncode(ch.serviceUrl))"
+                if let signinURL = URL(string: signin) {
+                    _ = try? await rawRequest(url: signinURL, method: "GET", headers: [
+                        "User-Agent": Self.iosLoginUA,
+                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                        "Accept-Language": "en-US,en;q=0.9",
+                    ])
+                    try? await Task.sleep(nanoseconds: UInt64.random(in: 2_000_000_000...5_000_000_000))
+                    headers["Referer"] = signin
+                    headers["Accept-Language"] = "en-US,en;q=0.9"
+                }
+            }
             do {
                 let (data, resp) = try await rawRequest(url: url, method: "POST", headers: headers, body: body, contentType: "application/json")
                 let text = String(data: data, encoding: .utf8) ?? ""
-                if resp.statusCode == 429 {
-                    // v8.3.4：429 是账号级信号，第一通道即停，不再试后续通道
+                if resp.statusCode == 429 || (!isCN && (resp.statusCode == 427 || Self.isRateLimitedBody(text))) {
+                    // 429/427/JSON 内 429 都是账号级信号，第一通道即停；国际区写账号冷却。
                     GarminCooldownStore.writeCooldown(source: source, email: email, clientId: ch.clientId)
+                    if !isCN { GarminCooldownStore.writeAccountCooldown(source: source, email: email) }
                     lastAuthError = "风控限流"
                     return nil
                 }
@@ -455,6 +499,13 @@ private final class GarminEngine {
             }
         }
         return nil
+    }
+
+    /// JSON/正文内 429 风控信号（9.8.3 A：427 与 JSON 内 429 同判）。
+    private static func isRateLimitedBody(_ text: String) -> Bool {
+        let t = text.lowercased()
+        return t.contains("\"429\"") || t.contains("too many requests")
+            || t.contains("rate limit") || t.contains("rate_limit") || t.contains("ratelimit")
     }
 
     /// 从登录失败响应里识别账号级致命错误（MFA / 密码错），返回中文原因；不是致命错误返回 nil。
@@ -508,8 +559,9 @@ private final class GarminEngine {
                 }
                 ticket = ticket ?? garminFirstMatch(pattern: #"[?&]ticket=([^&]+)"#, in: postBody)
                 guard let ticket else {
-                    if postResp.statusCode == 429 {
+                    if postResp.statusCode == 429 || (!isCN && (postResp.statusCode == 427 || Self.isRateLimitedBody(postBody))) {
                         GarminCooldownStore.writeCooldown(source: source, email: email, clientId: "oauth1")
+                        if !isCN { GarminCooldownStore.writeAccountCooldown(source: source, email: email) }
                         lastAuthError = "风控限流"
                         return nil
                     }
