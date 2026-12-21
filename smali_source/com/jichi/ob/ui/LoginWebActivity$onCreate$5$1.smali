@@ -1189,6 +1189,57 @@
 
     .line 392
     :goto_4
+    const-string v13, "\u98ce\u63a7\u9650\u6d41"
+
+    invoke-virtual {v2, v13}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v13
+
+    if-eqz v13, :risk_nonrisk
+
+    const/4 v14, 0x0
+
+    sget-object v4, Lcom/jichi/ob/api/GarminApi;->Companion:Lcom/jichi/ob/api/GarminApi$Companion;
+
+    move-object/from16 v6, p8
+
+    invoke-virtual {v4, v6, v3}, Lcom/jichi/ob/api/GarminApi$Companion;->cooldownRemainAnyMinutes(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;)J
+
+    move-result-wide v12
+
+    const-wide/16 v15, 0x0
+
+    cmp-long v15, v12, v15
+
+    if-lez v15, :risk_after
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    const-string/jumbo v6, "\u767b\u5f55\u5931\u8d25\uff0c\u8be5\u8d26\u53f7\u6240\u6709\u4f73\u660e\u767b\u5f55\u901a\u9053\u5747\u89e6\u53d1\u98ce\u63a7\u9650\u6d41\uff0c\u8bf7\u7ea6 "
+
+    invoke-direct {v4, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, v12, v13}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string/jumbo v6, "\u5206\u949f\u540e\u91cd\u8bd5\uff08\u51b7\u5374\u671f\u5185\u53cd\u590d\u5c1d\u8bd5\u4f1a\u5ef6\u957f\u5c01\u7981\uff09"
+
+    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :risk_after
+
+    :risk_nonrisk
+    const/4 v14, 0x1
+
+    :risk_after
+
     new-instance v4, Ljava/lang/StringBuilder;
 
     const-string/jumbo v6, "\u274c \u767b\u5f55\u5931\u8d25\uff1a"
@@ -1268,7 +1319,7 @@
 
     invoke-direct/range {v0 .. v8}, Lcom/jichi/ob/ui/LoginWebActivity$onCreate$5$1$$ExternalSyntheticLambda2;-><init>(Lcom/google/android/material/button/MaterialButton;ZLjava/lang/String;Lcom/jichi/ob/api/GarminApi;Ljava/lang/String;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/ui/LoginWebActivity;Landroid/widget/TextView;)V
 
-    const/4 v1, 0x1
+    move v1, v14
 
     move-object/from16 p3, p2
 

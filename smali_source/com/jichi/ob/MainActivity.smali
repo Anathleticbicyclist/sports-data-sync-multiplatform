@@ -409,6 +409,8 @@
 
 .field private keepApi:Lcom/jichi/ob/api/KeepApi;
 
+.field private thinkRiderApi:Lcom/jichi/ob/api/ThinkRiderApi;
+
 .field private komootApi:Lcom/jichi/ob/api/KomootApi;
 
 .field private labLoginFragment:Lcom/jichi/ob/ui/LabLoginFragment;
@@ -1068,7 +1070,7 @@
     sput-object v0, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
 
     .line 97
-    const-string/jumbo v0, "v9.8.2"
+    const-string/jumbo v0, "v9.8.3"
 
     sput-object v0, Lcom/jichi/ob/MainActivity;->APP_VERSION:Ljava/lang/String;
 
@@ -1222,25 +1224,17 @@
 .end method
 
 .method public static final synthetic access$downloadActivity(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 0
-
-    .line 92
+    .locals 1
     invoke-direct/range {p0 .. p5}, Lcom/jichi/ob/MainActivity;->downloadActivity(Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-
-    move-result-object p0
-
-    return-object p0
+    move-result-object v0
+    return-object v0
 .end method
 
 .method public static final synthetic access$fetchActivities(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
-    .locals 0
-
-    .line 92
+    .locals 1
     invoke-direct {p0, p1, p2, p3, p4}, Lcom/jichi/ob/MainActivity;->fetchActivities(Lcom/jichi/ob/model/DataSource;IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
-
-    move-result-object p0
-
-    return-object p0
+    move-result-object v0
+    return-object v0
 .end method
 
 .method public static final synthetic access$fetchUsernameAfterLogin(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;)V
@@ -1385,6 +1379,14 @@
 
     .line 92
     iget-object p0, p0, Lcom/jichi/ob/MainActivity;->intervalsIcuApi:Lcom/jichi/ob/api/IntervalsIcuApi;
+
+    return-object p0
+.end method
+
+.method public static final synthetic access$getThinkRiderApi$p(Lcom/jichi/ob/MainActivity;)Lcom/jichi/ob/api/ThinkRiderApi;
+    .locals 0
+
+    iget-object p0, p0, Lcom/jichi/ob/MainActivity;->thinkRiderApi:Lcom/jichi/ob/api/ThinkRiderApi;
 
     return-object p0
 .end method
@@ -2236,7 +2238,9 @@
 
     move-result p1
 
-    sparse-switch p1, :sswitch_data_0
+        if-eqz p1, :tr_guard_tr
+
+sparse-switch p1, :sswitch_data_0
 
     goto :goto_0
 
@@ -2334,6 +2338,13 @@
         0x49291423 -> :sswitch_1
         0x5c6f15bf -> :sswitch_0
     .end sparse-switch
+
+    :tr_guard_tr
+
+    const-string v0, "thinkrider"
+
+    return-object v0
+
 .end method
 
 .method private static final clearSyncMemory$lambda$131(Lcom/jichi/ob/MainActivity;)V
@@ -2406,6 +2417,57 @@
         }
     .end annotation
 
+    move-object/from16 v5, p1
+
+    sget-object v6, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    if-ne v5, v6, :tr_go
+
+    move-object/from16 v6, p0
+
+    iget-object v7, v6, Lcom/jichi/ob/MainActivity;->thinkRiderApi:Lcom/jichi/ob/api/ThinkRiderApi;
+
+    iget-object v8, v6, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    if-nez v8, :tr_pnull
+
+    const-string v9, "prefs"
+
+    invoke-static {v9}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    const/4 v8, 0x0
+
+    :tr_pnull
+    invoke-virtual {v8, v5}, Lcom/jichi/ob/util/PrefsManager;->getCredential(Lcom/jichi/ob/model/DataSource;)Ljava/lang/String;
+
+    move-result-object v8
+
+    if-eqz v8, :tr_tnull
+
+    move-object/from16 v5, p3
+
+    invoke-virtual {v5}, Lcom/jichi/ob/model/ActivityRecord;->getId()Ljava/lang/String;
+
+    move-result-object v5
+
+    move-object/from16 v9, p5
+
+    invoke-virtual {v7, v8, v5, v9}, Lcom/jichi/ob/api/ThinkRiderApi;->downloadFit(Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    return-object v5
+
+    :tr_tnull
+    new-instance v5, Ljava/lang/RuntimeException;
+
+    const-string v6, "ThinkRider 凭证缺失，请重新登录智骑"
+
+    invoke-direct {v5, v6}, Ljava/lang/RuntimeException;-><init>(Ljava/lang/String;)V
+
+    throw v5
+
+    :tr_go
     move-object/from16 v1, p0
 
     move-object/from16 v0, p1
@@ -5366,9 +5428,9 @@
     const/4 p4, 0x1
 
     :cond_1
-    move-object v0, p0
+    move-object/from16 v0, p0
 
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     move-object v3, p3
 
@@ -5399,6 +5461,53 @@
         }
     .end annotation
 
+    move-object/from16 v5, p1
+
+    sget-object v6, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    if-ne v5, v6, :tr_go
+
+    move-object/from16 v6, p0
+
+    iget-object v7, v6, Lcom/jichi/ob/MainActivity;->thinkRiderApi:Lcom/jichi/ob/api/ThinkRiderApi;
+
+    iget-object v8, v6, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    if-nez v8, :tr_pnull
+
+    const-string v9, "prefs"
+
+    invoke-static {v9}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    const/4 v8, 0x0
+
+    :tr_pnull
+    invoke-virtual {v8, v5}, Lcom/jichi/ob/util/PrefsManager;->getCredential(Lcom/jichi/ob/model/DataSource;)Ljava/lang/String;
+
+    move-result-object v9
+
+    if-eqz v9, :tr_tnull
+
+    move/from16 v5, p2
+
+    move/from16 v6, p3
+
+    move-object/from16 v8, p4
+
+    invoke-virtual {v7, v9, v5, v6, v8}, Lcom/jichi/ob/api/ThinkRiderApi;->getActivities(Ljava/lang/String;IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+
+    move-result-object v5
+
+    return-object v5
+
+    :tr_tnull
+    invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
+
+    move-result-object v5
+
+    return-object v5
+
+    :tr_go
     move-object/from16 v1, p0
 
     move-object/from16 v0, p1
@@ -8078,7 +8187,7 @@
 
     .line 1898
     :cond_2
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroidx/lifecycle/LifecycleOwner;
 
@@ -9529,7 +9638,7 @@
     goto :goto_0
 
     :cond_0
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_0
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -9555,7 +9664,7 @@
     goto :goto_1
 
     :cond_2
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_1
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -9581,7 +9690,7 @@
     goto :goto_2
 
     :cond_4
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_2
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -9607,7 +9716,7 @@
     goto :goto_3
 
     :cond_6
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_3
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -12070,7 +12179,7 @@
 
     move-result-object p3
 
-    move-object v2, p3
+    move-object/from16 v2, p3
 
     check-cast v2, Lkotlin/coroutines/CoroutineContext;
 
@@ -12439,7 +12548,7 @@
     .line 753
     new-instance p1, Landroidx/appcompat/app/AlertDialog$Builder;
 
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroid/content/Context;
 
@@ -16143,7 +16252,7 @@
     goto :goto_0
 
     :cond_1
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     :goto_0
     invoke-virtual {v0}, Lcom/jichi/ob/ui/RecordCenterFragment;->refresh()V
@@ -16392,7 +16501,9 @@
 
     const-string/jumbo v4, "\u4f73\u660e"
 
-    packed-switch v0, :pswitch_data_0
+        if-eqz v0, :tr_guard_tr
+
+packed-switch v0, :pswitch_data_0
 
     new-instance p1, Ljava/lang/IllegalStateException;
 
@@ -17395,7 +17506,7 @@
     move-result-object v0
 
     .line 1672
-    move-object v2, p3
+    move-object/from16 v2, p3
 
     check-cast v2, Ljava/lang/CharSequence;
 
@@ -19170,6 +19281,11 @@
         :pswitch_11
         :pswitch_10
     .end packed-switch
+
+    :tr_guard_tr
+
+    return-object p2
+
 .end method
 
 .method private static final refreshLoginCardsIfAny$lambda$3(Lcom/jichi/ob/MainActivity;)V
@@ -19232,7 +19348,7 @@
     goto :goto_0
 
     :cond_1
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     :goto_0
     invoke-virtual {v0}, Lcom/jichi/ob/ui/SyncSettingsFragment;->refreshTaskState()V
@@ -19475,7 +19591,7 @@
     goto :goto_0
 
     :cond_0
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_0
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -19501,7 +19617,7 @@
     goto :goto_1
 
     :cond_2
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_1
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -19527,7 +19643,7 @@
     goto :goto_2
 
     :cond_4
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_2
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -19553,7 +19669,7 @@
     goto :goto_3
 
     :cond_6
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     :goto_3
     check-cast v1, Landroidx/fragment/app/Fragment;
@@ -25750,6 +25866,38 @@
 # virtual methods
 .method public final checkAllLogins$app_devRelease(Lkotlin/jvm/functions/Function3;)V
     .locals 7
+
+    # ===== v9.7.5 智骑登录检查（独立编译生成桥 ThinkRiderCheck；不手改协程状态机）=====
+    iget-object v0, p0, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    if-nez v0, :tr_pp
+
+    const-string v1, "prefs"
+
+    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    const/4 v0, 0x0
+
+    :tr_pp
+    sget-object v1, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    invoke-virtual {v0, v1}, Lcom/jichi/ob/util/PrefsManager;->getCredential(Lcom/jichi/ob/model/DataSource;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :tr_done
+
+    invoke-static {v1}, Lcom/jichi/ob/api/ThinkRiderCheck;->checkBlocking(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-nez v1, :tr_done
+
+    sget-object v2, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    invoke-virtual {v0, v2, v1}, Lcom/jichi/ob/util/PrefsManager;->saveUsername(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;)V
+
+    :tr_done
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -25771,7 +25919,7 @@
     invoke-direct {p0, v0}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
 
     .line 1524
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroidx/lifecycle/LifecycleOwner;
 
@@ -26624,7 +26772,7 @@
     if-nez v0, :cond_0
 
     .line 3884
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroid/content/Context;
 
@@ -27035,6 +27183,13 @@
     invoke-direct {v8}, Lcom/jichi/ob/api/KeepApi;-><init>()V
 
     iput-object v8, v1, Lcom/jichi/ob/MainActivity;->keepApi:Lcom/jichi/ob/api/KeepApi;
+
+    .line 3571
+    new-instance v8, Lcom/jichi/ob/api/ThinkRiderApi;
+
+    invoke-direct {v8}, Lcom/jichi/ob/api/ThinkRiderApi;-><init>()V
+
+    iput-object v8, v1, Lcom/jichi/ob/MainActivity;->thinkRiderApi:Lcom/jichi/ob/api/ThinkRiderApi;
 
     .line 358
     new-instance v8, Lcom/jichi/ob/api/CodoonApi;
@@ -29712,6 +29867,16 @@
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 509
+    sget-object v0, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    if-ne p1, v0, :tr_not_pl
+
+    invoke-virtual {p0}, Lcom/jichi/ob/MainActivity;->openThinkriderLogin$app_devRelease()V
+
+    return-void
+
+    :tr_not_pl
+
     sget-object v0, Lcom/jichi/ob/MainActivity$WhenMappings;->$EnumSwitchMapping$0:[I
 
     invoke-virtual {p1}, Lcom/jichi/ob/model/DataSource;->ordinal()I
@@ -29722,6 +29887,15 @@
 
     packed-switch p1, :pswitch_data_0
 
+    const/16 v0, 0x1d
+
+    if-ne p1, v0, :cond_tr_def
+
+    invoke-virtual {p0}, Lcom/jichi/ob/MainActivity;->openThinkriderLogin$app_devRelease()V
+
+    return-void
+
+    :cond_tr_def
     new-instance p1, Lkotlin/NoWhenBranchMatchedException;
 
     invoke-direct {p1}, Lkotlin/NoWhenBranchMatchedException;-><init>()V
@@ -31187,7 +31361,7 @@
     .locals 7
 
     .line 2003
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroidx/lifecycle/LifecycleOwner;
 
@@ -31234,7 +31408,7 @@
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 1986
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroidx/lifecycle/LifecycleOwner;
 
@@ -31442,7 +31616,7 @@
     .line 3843
     :cond_2
     :goto_0
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroid/content/Context;
 
@@ -32543,7 +32717,7 @@
 
     check-cast v2, Ljava/util/List;
 
-    const/4 v3, 0x3
+    const/4 v3, 0x5
 
     .line 3946
     new-array v4, v3, [Ljava/lang/String;
@@ -32563,6 +32737,18 @@
     const-string/jumbo v5, "\u767e\u9510\u987f"
 
     const/4 v6, 0x2
+
+    aput-object v5, v4, v6
+
+    const-string/jumbo v5, "\u667a\u9a91"
+
+    const/4 v6, 0x3
+
+    aput-object v5, v4, v6
+
+    const-string/jumbo v5, "\u8fc8\u91d1"
+
+    const/4 v6, 0x4
 
     aput-object v5, v4, v6
 
@@ -32670,6 +32856,8 @@
 
     :array_0
     .array-data 1
+        0x0t
+        0x0t
         0x0t
         0x0t
         0x0t
@@ -33721,7 +33909,7 @@
     .locals 3
 
     .line 3052
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroid/content/Context;
 
@@ -33820,7 +34008,7 @@
 
     .line 3378
     :cond_0
-    move-object v0, p0
+    move-object/from16 v0, p0
 
     check-cast v0, Landroid/content/Context;
 
@@ -34170,6 +34358,305 @@
     const/4 v5, 0x0
 
     invoke-static/range {v3 .. v8}, Lkotlinx/coroutines/BuildersKt;->launch$default(Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineStart;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
+
+    return-void
+.end method
+
+.method public final openThinkriderLogin$app_devRelease()V
+    .locals 7
+
+    .line 1121
+    new-instance v0, Landroid/widget/LinearLayout;
+
+    move-object v1, p0
+
+    check-cast v1, Landroid/content/Context;
+
+    invoke-direct {v0, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    const/4 v2, 0x1
+
+    .line 1122
+    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    const/16 v2, 0x30
+
+    const/16 v3, 0x18
+
+    .line 1123
+    invoke-virtual {v0, v2, v3, v2, v3}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+
+    .line 1125
+    new-instance v2, Landroid/widget/EditText;
+
+    invoke-direct {v2, v1}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+
+    .line 1126
+    const-string v3, "ThinkRider \u624b\u673a\u53f7"
+
+    check-cast v3, Ljava/lang/CharSequence;
+
+    invoke-virtual {v2, v3}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
+
+    const/4 v3, 0x3
+
+    .line 1127
+    invoke-virtual {v2, v3}, Landroid/widget/EditText;->setInputType(I)V
+
+    .line 1128
+    iget-object v3, p0, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    const/4 v4, 0x0
+
+    if-nez v3, :cond_0
+
+    const-string v3, "prefs"
+
+    invoke-static {v3}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    move-object v3, v4
+
+    :cond_0
+    invoke-virtual {v3}, Lcom/jichi/ob/util/PrefsManager;->getThinkriderAccount()Ljava/lang/String;
+
+    move-result-object v3
+
+    if-nez v3, :cond_1
+
+    const-string v3, ""
+
+    :cond_1
+    check-cast v3, Ljava/lang/CharSequence;
+
+    invoke-virtual {v2, v3}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
+
+    .line 1130
+    new-instance v3, Landroid/widget/EditText;
+
+    invoke-direct {v3, v1}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
+
+    .line 1131
+    const-string v5, "ThinkRider \u5bc6\u7801"
+
+    check-cast v5, Ljava/lang/CharSequence;
+
+    invoke-virtual {v3, v5}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
+
+    const/16 v5, 0x81
+
+    .line 1132
+    invoke-virtual {v3, v5}, Landroid/widget/EditText;->setInputType(I)V
+
+    .line 1133
+    invoke-static {}, Landroid/text/method/PasswordTransformationMethod;->getInstance()Landroid/text/method/PasswordTransformationMethod;
+
+    move-result-object v5
+
+    check-cast v5, Landroid/text/method/TransformationMethod;
+
+    invoke-virtual {v3, v5}, Landroid/widget/EditText;->setTransformationMethod(Landroid/text/method/TransformationMethod;)V
+
+    .line 1135
+    move-object v5, v2
+
+    check-cast v5, Landroid/view/View;
+
+    invoke-virtual {v0, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1136
+    move-object v5, v3
+
+    check-cast v5, Landroid/view/View;
+
+    invoke-virtual {v0, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1138
+    new-instance v5, Landroidx/appcompat/app/AlertDialog$Builder;
+
+    invoke-direct {v5, v1}, Landroidx/appcompat/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    .line 1139
+    const-string/jumbo v6, "\u767b\u5f55 ThinkRider"
+
+    check-cast v6, Ljava/lang/CharSequence;
+
+    invoke-virtual {v5, v6}, Landroidx/appcompat/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroidx/appcompat/app/AlertDialog$Builder;
+
+    move-result-object v5
+
+    .line 1140
+    const-string/jumbo v6, "手机号密码登录智骑（ThinkRider）；支持智骑路线下载与运动记录双向同步：可从智骑拉取记录上传到行者、黑鸟、Outbase 等平台，也可将其他平台记录上传到智骑"
+
+    check-cast v6, Ljava/lang/CharSequence;
+
+    invoke-virtual {v5, v6}, Landroidx/appcompat/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroidx/appcompat/app/AlertDialog$Builder;
+
+    move-result-object v5
+
+    .line 1141
+    new-instance v6, Landroid/widget/ScrollView;
+
+    invoke-direct {v6, v1}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
+
+    check-cast v0, Landroid/view/View;
+
+    invoke-virtual {v6, v0}, Landroid/widget/ScrollView;->addView(Landroid/view/View;)V
+
+    check-cast v6, Landroid/view/View;
+
+    invoke-virtual {v5, v6}, Landroidx/appcompat/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroidx/appcompat/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    .line 1142
+    const-string/jumbo v1, "\u767b\u5f55"
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    new-instance v5, Lcom/jichi/ob/MainActivity$$ExternalSyntheticLambda13Tr;
+
+    invoke-direct {v5, v2, v3, p0}, Lcom/jichi/ob/MainActivity$$ExternalSyntheticLambda13Tr;-><init>(Landroid/widget/EditText;Landroid/widget/EditText;Lcom/jichi/ob/MainActivity;)V
+
+    invoke-virtual {v0, v1, v5}, Landroidx/appcompat/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroidx/appcompat/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    .line 1167
+    const-string/jumbo v1, "\u53d6\u6d88"
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-virtual {v0, v1, v4}, Landroidx/appcompat/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroidx/appcompat/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    .line 1168
+    invoke-virtual {v0}, Landroidx/appcompat/app/AlertDialog$Builder;->show()Landroidx/appcompat/app/AlertDialog;
+
+    return-void
+.end method
+
+.method static final openThinkriderLogin$lambda$tr(Landroid/widget/EditText;Landroid/widget/EditText;Lcom/jichi/ob/MainActivity;Landroid/content/DialogInterface;I)V
+    .locals 6
+
+    .line 1143
+    invoke-virtual {p0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/lang/CharSequence;
+
+    invoke-static {p0}, Lkotlin/text/StringsKt;->trim(Ljava/lang/CharSequence;)Ljava/lang/CharSequence;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 1144
+    invoke-virtual {p1}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 1145
+    move-object p3, p0
+
+    check-cast p3, Ljava/lang/CharSequence;
+
+    invoke-interface {p3}, Ljava/lang/CharSequence;->length()I
+
+    move-result p3
+
+    if-nez p3, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    move-object p3, p1
+
+    check-cast p3, Ljava/lang/CharSequence;
+
+    invoke-interface {p3}, Ljava/lang/CharSequence;->length()I
+
+    move-result p3
+
+    if-nez p3, :cond_1
+
+    .line 1146
+    :goto_0
+    const-string/jumbo p0, "\u26a0\ufe0f \u8bf7\u8f93\u5165 ThinkRider \u624b\u673a\u53f7\u548c\u5bc6\u7801"
+
+    invoke-direct {p2, p0}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
+
+    return-void
+
+    .line 1149
+    :cond_1
+    iget-object p3, p2, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
+
+    const/4 p4, 0x0
+
+    if-nez p3, :cond_2
+
+    const-string p3, "prefs"
+
+    invoke-static {p3}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    move-object p3, p4
+
+    :cond_2
+    invoke-virtual {p3, p0}, Lcom/jichi/ob/util/PrefsManager;->saveThinkriderAccount(Ljava/lang/String;)V
+
+    .line 1150
+    const-string/jumbo p3, "\ud83d\udd10 \u667a\u9a91\u76f4\u63a5\u767b\u5f55\u4e2d..."
+
+    invoke-direct {p2, p3}, Lcom/jichi/ob/MainActivity;->appendLog(Ljava/lang/String;)V
+
+    .line 1151
+    move-object p3, p2
+
+    check-cast p3, Landroidx/lifecycle/LifecycleOwner;
+
+    invoke-static {p3}, Landroidx/lifecycle/LifecycleOwnerKt;->getLifecycleScope(Landroidx/lifecycle/LifecycleOwner;)Landroidx/lifecycle/LifecycleCoroutineScope;
+
+    move-result-object p3
+
+    move-object v0, p3
+
+    check-cast v0, Lkotlinx/coroutines/CoroutineScope;
+
+    invoke-static {}, Lkotlinx/coroutines/Dispatchers;->getIO()Lkotlinx/coroutines/CoroutineDispatcher;
+
+    move-result-object p3
+
+    move-object v1, p3
+
+    check-cast v1, Lkotlin/coroutines/CoroutineContext;
+
+    new-instance p3, Lcom/jichi/ob/MainActivity$openThinkriderLogin$2$1;
+
+    invoke-direct {p3, p2, p0, p1, p4}, Lcom/jichi/ob/MainActivity$openThinkriderLogin$2$1;-><init>(Lcom/jichi/ob/MainActivity;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)V
+
+    move-object v3, p3
+
+    check-cast v3, Lkotlin/jvm/functions/Function2;
+
+    const/4 v4, 0x2
+
+    const/4 v5, 0x0
+
+    const/4 v2, 0x0
+
+    invoke-static/range {v0 .. v5}, Lkotlinx/coroutines/BuildersKt;->launch$default(Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineStart;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
 
     return-void
 .end method

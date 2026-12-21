@@ -161,170 +161,99 @@
 .end method
 
 .method private final cooldownKey(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-    .locals 5
+    .locals 4
 
-    .line 122
-    move-object v0, p2
-
-    check-cast v0, Ljava/lang/CharSequence;
-
-    const-string v1, "_cooldown_"
-
-    const-string v2, "garmin_"
-
-    const-string v3, "cn"
-
-    const-string v4, "com"
-
-    if-eqz v0, :cond_3
-
-    invoke-static {v0}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    goto :goto_1
-
-    :cond_0
-    move-object v0, p3
-
-    check-cast v0, Ljava/lang/CharSequence;
-
-    if-eqz v0, :cond_3
-
-    invoke-static {v0}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_1
-
-    goto :goto_1
-
-    .line 123
-    :cond_1
     sget-object v0, Lcom/jichi/ob/model/DataSource;->GARMIN_CN:Lcom/jichi/ob/model/DataSource;
 
-    if-ne p1, v0, :cond_2
+    const-string v1, "cn"
 
-    goto :goto_0
+    const-string v2, "com"
 
-    :cond_2
-    move-object v3, v4
+    if-ne p1, v0, :tag_com
 
-    .line 124
-    :goto_0
-    invoke-virtual {p3}, Ljava/lang/String;->hashCode()I
+    move-object v3, v1
 
-    move-result p1
+    goto :tag_done
 
-    invoke-virtual {p2}, Ljava/lang/String;->hashCode()I
+    :tag_com
+    move-object v3, v2
 
-    move-result p2
-
-    new-instance p3, Ljava/lang/StringBuilder;
-
-    invoke-direct {p3, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {p3, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p3
-
-    invoke-virtual {p3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p3
-
-    invoke-virtual {p3, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    const-string p3, "_"
-
-    invoke-virtual {p1, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    return-object p1
-
-    .line 125
-    :cond_3
-    :goto_1
-    move-object p2, p3
-
-    check-cast p2, Ljava/lang/CharSequence;
-
-    if-eqz p2, :cond_6
+    :tag_done
+    if-eqz p2, :region_key
 
     invoke-static {p2}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
 
-    move-result p2
+    move-result v0
 
-    if-eqz p2, :cond_4
+    if-eqz v0, :email_key
 
-    goto :goto_3
+    :region_key
+    new-instance v0, Ljava/lang/StringBuilder;
 
-    .line 126
-    :cond_4
-    sget-object p2, Lcom/jichi/ob/model/DataSource;->GARMIN_CN:Lcom/jichi/ob/model/DataSource;
+    const-string v1, "garmin_"
 
-    if-ne p1, p2, :cond_5
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    goto :goto_2
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_5
-    move-object v3, v4
+    move-result-object v0
 
-    .line 127
-    :goto_2
-    invoke-virtual {p3}, Ljava/lang/String;->hashCode()I
+    const-string v1, "_v2"
 
-    move-result p1
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    new-instance p2, Ljava/lang/StringBuilder;
+    move-result-object v0
 
-    invoke-direct {p2, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v1, "_cooldown_"
 
-    invoke-virtual {p2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object p2
+    move-result-object v0
 
-    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, "all"
 
-    move-result-object p2
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object p1
+    move-result-object v0
 
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    return-object v0
 
-    move-result-object p1
+    :email_key
+    invoke-virtual {p2}, Ljava/lang/String;->hashCode()I
 
-    return-object p1
+    move-result v0
 
-    .line 129
-    :cond_6
-    :goto_3
-    sget-object p2, Lcom/jichi/ob/model/DataSource;->GARMIN_CN:Lcom/jichi/ob/model/DataSource;
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    if-ne p1, p2, :cond_7
+    const-string v2, "garmin_"
 
-    const-string p1, "garmin_cn_cooldown_until"
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    return-object p1
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    :cond_7
-    const-string p1, "garmin_com_cooldown_until"
+    move-result-object v1
 
-    return-object p1
+    const-string v2, "_v2"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, "_cooldown_"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    return-object v1
 .end method
 
 .method public static synthetic cooldownRemainMinutes$default(Lcom/jichi/ob/api/GarminApi$Companion;Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)J
@@ -393,7 +322,7 @@
 .end method
 
 .method private final readCooldown(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)J
-    .locals 5
+    .locals 6
 
     .line 132
     invoke-static {}, Lcom/jichi/ob/api/GarminApi;->access$getAppContext$cp()Landroid/content/Context;
@@ -408,23 +337,44 @@
 
     .line 133
     :cond_0
-    const-string v3, "garmin_cooldown"
+    const-string v2, "garmin_cooldown"
 
-    const/4 v4, 0x0
+    const/4 v3, 0x0
 
-    invoke-virtual {v0, v3, v4}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    invoke-virtual {v0, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
     invoke-direct {p0, p1, p2, p3}, Lcom/jichi/ob/api/GarminApi$Companion;->cooldownKey(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object p1
+    move-result-object v1
 
-    invoke-interface {v0, p1, v1, v2}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
+    const-wide/16 v2, 0x0
 
-    move-result-wide p1
+    invoke-interface {v0, v1, v2, v3}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
-    return-wide p1
+    move-result-wide v2
+
+    const/4 v4, 0x0
+
+    invoke-direct {p0, p1, v4, p3}, Lcom/jichi/ob/api/GarminApi$Companion;->cooldownKey(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-wide/16 v4, 0x0
+
+    invoke-interface {v0, v1, v4, v5}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
+
+    move-result-wide v4
+
+    cmp-long v1, v2, v4
+
+    if-lez v1, :all_win
+
+    return-wide v2
+
+    :all_win
+    return-wide v4
 .end method
 
 .method private final writeCooldown(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;Ljava/lang/String;)V
@@ -1429,6 +1379,8 @@
     move-result-object p1
 
     invoke-static {p1}, Lcom/jichi/ob/api/GarminApi;->access$setAppContext$cp(Landroid/content/Context;)V
+
+    invoke-static {p1}, Lcom/jichi/ob/api/GarminMobilePreheat;->migrateLegacyCooldown(Landroid/content/Context;)V
 
     return-void
 .end method
