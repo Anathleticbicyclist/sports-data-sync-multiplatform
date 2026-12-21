@@ -1264,6 +1264,26 @@
 
     :cond_3
     const/16 v17, 0x0
+    # --- cooldown gate P0-1 (bridge) ---
+    iget-object v11, v1, Lcom/jichi/ob/api/GarminApi$loginOAuth1$2;->$email:Ljava/lang/String;
+
+    iget-boolean v0, v1, Lcom/jichi/ob/api/GarminApi$loginOAuth1$2;->$isCN:Z
+
+    invoke-static {}, Lcom/jichi/ob/api/GarminApi;->access$getAppContext$cp()Landroid/content/Context;
+
+    move-result-object v15
+
+    invoke-static {v15, v11, v0}, Lcom/jichi/ob/api/GarminMobilePreheat;->isOAuth1Blocked(Landroid/content/Context;Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :oauth1_go
+
+    const/4 v0, 0x0
+
+    return-object v0
+
+    :oauth1_go
 
     invoke-static/range {p1 .. p1}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
 
@@ -2207,9 +2227,11 @@
 
     const-string v3, "Invalid Credentials"
 
-    const/16 v4, 0x1ad
+    invoke-static {v0, v13}, Lcom/jichi/ob/api/GarminMobilePreheat;->isRateLimited(ILjava/lang/String;)Z
 
-    if-ne v0, v4, :cond_18
+    move-result v4
+
+    if-eqz v4, :cond_18
 
     :try_start_17
     const-string v0, "429 \u98ce\u63a7\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5"
@@ -2374,9 +2396,11 @@
 
     move-result v0
 
-    const/16 v4, 0x1ad
+    invoke-static {v0, v13}, Lcom/jichi/ob/api/GarminMobilePreheat;->isRateLimited(ILjava/lang/String;)Z
 
-    if-ne v0, v4, :cond_1d
+    move-result v4
+
+    if-eqz v4, :cond_1d
 
     .line 449
     sget-object v0, Lcom/jichi/ob/api/GarminApi;->Companion:Lcom/jichi/ob/api/GarminApi$Companion;

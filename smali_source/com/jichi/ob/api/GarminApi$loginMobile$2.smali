@@ -863,6 +863,18 @@
 
     move-result-object v5
 
+    invoke-virtual/range {p1 .. p1}, Lcom/jichi/ob/api/GarminApi$Companion$SsoChannel;->getClientId()Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-virtual/range {p1 .. p1}, Lcom/jichi/ob/api/GarminApi$Companion$SsoChannel;->getServiceUrl()Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-static {v2, v5, v8, v10, v13}, Lcom/jichi/ob/api/GarminMobilePreheat;->attachPreheat(Lokhttp3/Request;Lokhttp3/OkHttpClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lokhttp3/Request;
+
+    move-result-object v2
+
     invoke-virtual {v5, v2}, Lokhttp3/OkHttpClient;->newCall(Lokhttp3/Request;)Lokhttp3/Call;
 
     move-result-object v5
@@ -961,9 +973,11 @@
 
     move-result v0
 
-    const/16 v2, 0x1ad
+    invoke-static {v0, v7}, Lcom/jichi/ob/api/GarminMobilePreheat;->isRateLimited(ILjava/lang/String;)Z
 
-    if-ne v0, v2, :cond_c
+    move-result v16
+
+    if-eqz v16, :cond_c
 
     .line 307
     sget-object v0, Lcom/jichi/ob/api/GarminApi;->Companion:Lcom/jichi/ob/api/GarminApi$Companion;
