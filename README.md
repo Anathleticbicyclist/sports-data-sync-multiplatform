@@ -35,7 +35,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 稳定版下载 | [点击下载稳定版](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase)（日常使用建议稳定版，更加稳定） |
 | 体验版下载 | [v9.8.4 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/jichi-ob-dev-9.8.4.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
 | iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.1 未签名 IPA，需自签安装，见下方说明） |
-| 用户手册 | [v9.5.5 完整使用手册 (PDF, 81页)](docs/manual-v9.5.5.pdf) |
+| 用户手册 | [v9.8.4 完整使用手册 (PDF)](docs/manual-v9.8.4.pdf) |
 | 联系我们 | [加入Outbase俱乐部](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f)（反馈问题、测试新功能、与主理人交流） |
 
 > 若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。
