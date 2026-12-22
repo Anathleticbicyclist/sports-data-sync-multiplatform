@@ -66,6 +66,8 @@
 # instance fields
 .field final synthetic $routeId:Ljava/lang/String;
 
+.field detailBody:Ljava/lang/String;
+
 .field final synthetic $token:Ljava/lang/String;
 
 .field label:I
@@ -236,6 +238,12 @@
 
     iget-object v10, v1, Lcom/jichi/ob/api/CodoonApi$downloadGpx$2;->$routeId:Ljava/lang/String;
 
+    # v9.8.4: 解码 extra 组合编码取 route_id 段（CodoonExtraCodec 桥类）
+
+    invoke-static {v10}, Lcom/jichi/ob/api/CodoonExtraCodec;->routeId(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v10
+
     invoke-static {v9, v10}, Lkotlin/TuplesKt;->to(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
 
     move-result-object v9
@@ -269,6 +277,10 @@
     invoke-virtual {v4}, Lcom/jichi/ob/api/CodoonApi$PostResp;->component2()Ljava/lang/String;
 
     move-result-object v4
+
+    # v9.8.4室内FIT: 保存详情响应原文，供室内空轨迹分支生成带统计+心率序列的FIT
+
+    iput-object v4, v1, Lcom/jichi/ob/api/CodoonApi$downloadGpx$2;->detailBody:Ljava/lang/String;
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
 
@@ -683,6 +695,37 @@
 
     .line 351
     :cond_a
+    # v9.8.4: 空轨迹拦截——点数为0按室内/详情为空抛错，不生成空GPX（CodoonExtraCodec 桥类）
+    # v9.8.4室内FIT: 点数为0且室内标记→用详情生成带统计+心率序列的FIT（无GPS不编造、不产空GPX），其余走 requireNotEmpty
+
+    iget-object v0, v1, Lcom/jichi/ob/api/CodoonApi$downloadGpx$2;->$routeId:Ljava/lang/String;
+
+    invoke-interface {v4}, Ljava/util/List;->size()I
+
+    move-result v2
+
+    if-nez v2, :do_require
+
+    invoke-static {v0}, Lcom/jichi/ob/api/CodoonExtraCodec;->isRoom(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-eqz v2, :do_require_zero
+
+    iget-object v2, v1, Lcom/jichi/ob/api/CodoonApi$downloadGpx$2;->detailBody:Ljava/lang/String;
+
+    invoke-static {v2, v0}, Lcom/jichi/ob/api/CodoonIndoorFit;->buildIndoorFit(Ljava/lang/String;Ljava/lang/String;)[B
+
+    move-result-object v0
+
+    return-object v0
+
+    :do_require_zero
+    const/4 v2, 0x0
+
+    :do_require
+    invoke-static {v2, v0}, Lcom/jichi/ob/api/CodoonExtraCodec;->requireNotEmpty(ILjava/lang/String;)V
+
     iget-object v0, v1, Lcom/jichi/ob/api/CodoonApi$downloadGpx$2;->this$0:Lcom/jichi/ob/api/CodoonApi;
 
     invoke-static {v0, v4, v7, v8, v3}, Lcom/jichi/ob/api/CodoonApi;->access$buildGpx(Lcom/jichi/ob/api/CodoonApi;Ljava/util/List;JLjava/lang/String;)[B

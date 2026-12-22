@@ -476,9 +476,9 @@
 
     move-result-object v3
 
-    const-string v4, "room"
+    # v9.8.4: 室内标记兼容新旧编码 "room"/"…|room"（CodoonExtraCodec 桥类）
 
-    invoke-static {v3, v4}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+    invoke-static {v3}, Lcom/jichi/ob/api/CodoonExtraCodec;->isRoom(Ljava/lang/String;)Z
 
     move-result v3
 

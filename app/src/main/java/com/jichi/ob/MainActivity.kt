@@ -1341,7 +1341,7 @@ class MainActivity : AppCompatActivity() {
                 thinkRiderApi.downloadFit(cred, record.id)
             }
             DataSource.CODOON -> {
-                // v7.9.5: 咕咚下载轨迹→GPX（extra=route_id）
+                // v7.9.5: 咕咚下载轨迹→GPX（extra=route_id|room 组合编码，v9.8.4 解码后按 route_id 查详情）
                 codoonApi.downloadGpx(cred, record.extra ?: record.id)
             }
             DataSource.ZEPP -> {
