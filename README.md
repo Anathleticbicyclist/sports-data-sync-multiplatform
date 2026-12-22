@@ -12,9 +12,9 @@
 [![Version](https://img.shields.io/badge/Version-v9.8.4-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider** 二十+家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
+一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider / CyCity** 二十+家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider / CyCity** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 版本更新日志已移至文末：[📋 更新日志](#-更新日志)
 
@@ -135,6 +135,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Wahoo | 账号登录 |
 | MyWhoosh | 账号+密码登录（纯API） |
 | Zwift | 账号+密码登录（纯API） |
+| CyCity | 手机号+密码登录 |
 
 > ⚠️ **佳明账号**：若开启两步验证(MFA)，需先在佳明App中关闭，当前版本不支持MFA验证码输入。**佳明对频繁登录有风控（限流/人机验证）**：请保证账号密码一次性输对，勿同时登录开发体验版与正式版；若登录失败提示风控，请勿反复尝试，过几小时或次日再登录。
 
@@ -326,10 +327,11 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 | **Suunto** | ✅ | ✅ | 松拓运动数据，OAuth2授权登录（v7.9.6，参考suunto-mcp开源方案，需apizone开发者凭证），下载FIT/上传仅FIT（GPX自动转FIT）；国际平台WGS-84坐标无需转换 |
 | **MyWhoosh** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（账号密码API登录） |
 | **Zwift** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（S3直链下载） |
+| **CyCity** | ✅ | ✅ | 手机号+密码登录，骑行记录下载 FIT、上传导入 FIT，双向互传；真机待确认，建议先传一条验证 |
 
 **支持的同步组合**：
 - 任意平台 → Outbase 上传
-- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo / 智骑 之间任意互传
+- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo / 智骑 / CyCity 之间任意互传
 - Keep / 咕咚 / Zepp / Komoot / Suunto → 任意上传目标（自动识别运动类型）
 - Intervals.icu 课表 → iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿) 推送下发（v9.7.5）
 - 国内区↔国际区互传：佳明国际↔佳明中国、高驰中国↔高驰国际
@@ -403,7 +405,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 🏢 平台鸣谢
 
-感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider 为运动用户提供的数据记录与存储服务。
+感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider、CyCity 为运动用户提供的数据记录与存储服务。
 
 - iGPSPORT迹驰 — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - 行者 — [虽千万里 吾往矣](https://www.imxingzhe.com)
@@ -420,6 +422,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 - Zepp（华米） — [AMAZFIT 华米科技](https://www.huami.com)
 - Komoot — [Adventure Awaits](https://www.komoot.com)
 - Suunto（松拓） — [探索极限](https://www.suunto.com)
+- CyCity — [官网](https://cycity.cc)
 
 > 各平台运动数据的相关权益归该数据产生用户及相应平台依法各自享有。本工具仅用于用户本人数据在其已授权账号之间的迁移与备份，不得用于商业用途、批量数据爬取或任何侵犯他人合法权益的行为。用户应对其使用本工具处理数据的合法性负责，因数据迁移产生的纠纷由用户自行承担。
 
@@ -595,9 +598,9 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 一、非官方关联声明 / Affiliation
 
-本应用（鸡翅幸哲迈进OB，下称"本软件"）是由个人开发者维护的**非商业开源项目**，与 iGPSPORT（迹驰）、迈金（Magene）、黑鸟单车、行者、捷安特（Giant）、高驰（COROS）、佳明（Garmin）、Wahoo、Outbase、OneLap、Strava、Intervals.icu 等任何平台、品牌、公司及其官方应用、官方网站**均无任何隶属、合作、授权或背书关系**。文中出现的平台名称、商标、Logo 均为其各自权利人所有，此处仅用于标识数据互通的对接对象，不构成任何关联、推荐或官方认可。本软件并非上述任一平台的官方工具，请勿将其视为官方出品。
+本应用（鸡翅幸哲迈进OB，下称"本软件"）是由个人开发者维护的**非商业开源项目**，与 iGPSPORT（迹驰）、迈金（Magene）、黑鸟单车、行者、捷安特（Giant）、高驰（COROS）、佳明（Garmin）、Wahoo、Outbase、OneLap、Strava、Intervals.icu、CyCity 等任何平台、品牌、公司及其官方应用、官方网站**均无任何隶属、合作、授权或背书关系**。文中出现的平台名称、商标、Logo 均为其各自权利人所有，此处仅用于标识数据互通的对接对象，不构成任何关联、推荐或官方认可。本软件并非上述任一平台的官方工具，请勿将其视为官方出品。
 
-This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
+This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu, CyCity or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
 
 ### 二、使用风险与责任豁免 / Use at Your Own Risk
 

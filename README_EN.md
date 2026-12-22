@@ -12,7 +12,7 @@ English | [中文](README.md)
 [![Version](https://img.shields.io/badge/Version-v9.8.4-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider / CyCity** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 The version changelog has moved to the end of this document: [📋 Changelog](#changelog)
 
@@ -131,6 +131,7 @@ Please make sure you understand the following known issues before using the app:
 | Wahoo | Account login |
 | MyWhoosh | Account + password login (pure API) |
 | Zwift | Account + password login |
+| CyCity | Phone number + password login |
 
 > ⚠️ **Garmin accounts**: if two-step verification (MFA) is enabled, disable it in the Garmin app first — the current version does not support entering MFA verification codes. **Garmin applies risk control to frequent logins (rate limiting / human verification)**: make sure you enter your account and password correctly the first time, and do not log in to the dev experience edition and the official edition at the same time; if a login failure tells you that you are under risk control, do not keep retrying — wait a few hours or until the next day before logging in again.
 
@@ -321,10 +322,11 @@ A: This was a COROS pagination bug — the activity-list API returns at most 200
 | **Suunto** | ✅ | ✅ | Suunto workout data, OAuth2 authorisation login (v7.9.6, based on the open-source suunto-mcp approach, requires an apizone developer credential); download FIT / upload FIT only (GPX is automatically converted to FIT); international platform with WGS-84 coordinates, no conversion needed |
 | **MyWhoosh** | ✅ | ❌ | Virtual cycling platform, download-only data source (account + password API login) |
 | **Zwift** | ✅ | ❌ | Virtual cycling platform, download-only data source (S3 direct-link download) |
+| **CyCity** | ✅ | ✅ | Phone number + password login; cycling records download as FIT and upload by FIT import — two-way sync; real-device verification pending, transfer one record first to verify |
 
 **Supported sync combinations**:
 - Any platform → Outbase upload
-- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo / ThinkRider
+- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo / ThinkRider / CyCity
 - Keep / Codoon / Zepp / Komoot / Suunto → any upload target (automatic activity-type detection)
 - Intervals.icu workout plans → delivered to iGPSPORT / Bryton / ThinkRider / Magene (Onelap) (v9.7.5)
 - China ↔ international region transfers: Garmin International ↔ Garmin China, COROS China ↔ COROS International
@@ -398,7 +400,7 @@ Secondary development based on this project is welcome. Here are derivative proj
 
 ### 🏢 Platform Acknowledgements
 
-Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot, Suunto and ThinkRider for the data recording and storage services they provide to sports users.
+Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot, Suunto, ThinkRider and CyCity for the data recording and storage services they provide to sports users.
 
 - iGPSPORT — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - Xingzhe — [Though it be ten thousand miles, I shall go](https://www.imxingzhe.com)
@@ -415,6 +417,7 @@ Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, 
 - Zepp (Huami) — [AMAZFIT Huami Technology](https://www.huami.com)
 - Komoot — [Adventure Awaits](https://www.komoot.com)
 - Suunto — [Explore the Limits](https://www.suunto.com)
+- CyCity — [Official website](https://cycity.cc)
 
 > The rights to each platform's workout data belong to the user who generated the data and to the respective platform, as provided by law. This tool is only for users to migrate and back up their own data between accounts they have authorised. It must not be used for commercial purposes, bulk data scraping, or any act that infringes the lawful rights of others. Users are responsible for the legality of the data they process with this tool, and any disputes arising from data migration are to be borne by the user.
 
@@ -588,7 +591,7 @@ If you cannot download the app from GitHub, follow 多吃两口 on Douyin and ge
 
 ### 1. Affiliation
 
-This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
+This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu, CyCity or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
 
 ### 2. Use at Your Own Risk
 
