@@ -421,13 +421,46 @@ Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, 
 
 > The rights to each platform's workout data belong to the user who generated the data and to the respective platform, as provided by law. This tool is only for users to migrate and back up their own data between accounts they have authorised. It must not be used for commercial purposes, bulk data scraping, or any act that infringes the lawful rights of others. Users are responsible for the legality of the data they process with this tool, and any disputes arising from data migration are to be borne by the user.
 
-### 👥 Tester Acknowledgements
+### 💛 The Story Behind This Project, and Thanks to Its Supporters
 
-Thanks to the following people (all cycling nicknames) for their help testing the software:
+This software started from something very small. In 2026, a fellow rider, 素甲粉, asked a simple question: could workout records in Xingzhe be imported into Outbase? For iGPSPORT users there was already a reasonably convenient path via Strava, but Xingzhe had no such ready-made route. The data is your own — why should looking at it on another platform be so much trouble?
 
-素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾
+To solve that one small problem, I read through a great deal of open-source code on GitHub, gradually learned how each platform behaves, and built the first version. It could do very little at the time: sync iGPSPORT and Xingzhe records to Outbase. It was first used in the Qingdao AUV cycling group, people found it handy, and new ideas followed: could this platform be gathered in too? What about that one? One by one, the routes into Outbase were added.
 
-Thanks to the Qingdao AUV Club.
+Then the need moved a step further. Some people wanted iGPSPORT records synced to Magene, and others wanted exactly the opposite, from Magene back to iGPSPORT. Since the one-way routes already worked, why not let the platforms connect with each other? That is how the dev experience edition, JiChi XingZhe MaiJin OB, came to be, doing multi-platform transfer.
+
+Transfer sounds like just a few more directions, but in practice it is far more work than one-way sync. Every platform needs its own adaptation; the same FIT file is parsed by different rules on different platforms — how time is calculated, how data is received, which fields are accepted and which are not can all surface as new problems. Often one side starts working and another stops matching; fix one issue, and a new situation appears on another platform or another account. From 6.x all the way to today's 9.8.4, this software grew slowly through round after round of feedback and fixes.
+
+Honestly, my own needs were already met back in the 6.x days. Many of the platforms added since are ones I rarely use myself. What keeps me going is seeing more and more people actually using it: records are no longer trapped on a single platform — gather them into Outbase if you like, or transfer and sync one-way between twenty-plus platforms. Workout data flowing naturally is, in itself, something to be happy about.
+
+And this road was never walked alone. Many friends supported the project with voluntary donations, sharing the cost of development and operation bit by bit; others offered their own accounts for testing, so the samples were larger and the situations more complete, and the software could run stably in more people's hands. When bugs kept appearing, people did not just complain — they patiently sent in what they saw, screenshots and logs, and stayed with me version after version. Some problems could not be fixed in one attempt and took several rounds of trying, and they were willing to wait. Without that patience and trust, this software would not be where it is today.
+
+So the thanks here are not just politeness. Thank you to everyone who raised a need, reported a bug, helped with testing, or supported the project with a donation. You turned a small tool built to solve one rider's small problem into open-source software that everyone can use.
+
+**Acknowledgements** (the following friends have each supported this project in their own way; in no particular order, sorted by pinyin):
+
+| | | |
+|---|---|---|
+| Blue | D | lesoserious |
+| N1d | Nyota | ongoing33 |
+| peng | PUMA | rockozhao |
+| 阿阳 | 阿泽阿 | 不瘦20斤不改名 |
+| 不会摇车的Rui.Rui | 曹威操 | 初夏飞雪bab |
+| 多多 | 凤倾 | 鸽子王腰果 |
+| 郭冠含 | 海参 | 洪斌大哥 |
+| 胶州一哥大沽河河长赵铁柱 | 江鹏 | 今晚打老虎 |
+| 眷V恋 | 狂踹瘸子那条好腿👊 | 兰兰大王 |
+| 老朴 | 李善青 | 罗昊 |
+| 满城风雨 | 毛毛 | 七诗君 |
+| 骑士 | 青岛AUV阿哲 | 青岛AUV俱乐部 |
+| 青山依旧张指导 | 青丝暮成雪 | 清茶 |
+| 清风过扇 | 全季以赴 | 素甲粉 |
+| 我有一个朋友 | 萧 | 小果冻儿 |
+| 心急吃不了热豆付 | 言成 | 夜壶君 |
+| 易石 | 一道杠红领巾 | 仗义多 |
+| 赵烨龙 | 泽 | 。 |
+
+And to the **many anonymous supporters** who left no name, or whose names were covered. Thank you — please keep looking out for this project on the road ahead.
 
 ### 📦 Open-Source Project Acknowledgements
 
@@ -437,10 +470,11 @@ During development, this project referenced and drew on the following open-sourc
 2. **[dwmer0308-a11y/magene-fit-strava-fix](https://github.com/dwmer0308-a11y/magene-fit-strava-fix)** — core algorithm for Magene FIT file GCJ-02 → WGS-84 coordinate conversion, ported into the app (`assets/magene_fix.js`)
 3. **[dofek/wahoolib](https://github.com/dofek/wahoolib)** — reference for the Wahoo OAuth2 authorisation-code capture solution
 4. **[running_page](https://github.com/yihong0618/running_page)** — reference for the reverse-engineered Codoon login + signing + list / detail implementation (scripts/codoon_sync.py); the v7.9.5 Codoon data source is based on this
-5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** — reference for the reverse-engineered Huami Zepp three-step login + history / detail APIs; the v7.9.5 Zepp data source is based on this
+5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** and **hacking-mifit-api** — references for the reverse-engineered Huami Zepp three-step login + history / detail APIs; the v7.9.5 Zepp data source is based on these
 6. **[Kompy](https://github.com/Tsadoq/kompy)** — reference for the Komoot email + password pure-API two-way implementation (authentication / list / download / upload); v7.9.6 Komoot two-way sync is based on this
 7. **[suunto-mcp](https://github.com/googlarz/suunto-mcp)** — reference for the Suunto official Cloud API OAuth2 authentication + list / download / three-step upload implementation; v7.9.6 Suunto two-way sync is based on this
-8. **Other dependencies**: OkHttp, Kotlin Coroutines, Material Components for Android, AndroidX
+8. **Outbase's official gpx2fit conversion library** — the GPX-to-FIT conversion implementation
+9. **Other dependencies**: OkHttp, Kotlin Coroutines, Material Components for Android, AndroidX, WorkManager
 
 ### 🏠 Developer Club
 
