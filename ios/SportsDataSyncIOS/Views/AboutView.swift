@@ -1,6 +1,6 @@
 // 待真机验证
-// 关于页：版本 9.8.3、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
-// 本次更新（v9.8.3）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
+// 关于页：版本 9.8.4、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
+// 本次更新（v9.8.4）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
 // 体验许可证入口、邮件申请临时体验码卡片。
 // 对应安卓 ui/AboutFragment.kt + fragment_about.xml，文案按安卓原文。
 //
@@ -74,7 +74,7 @@ struct AboutView: View {
                 Text("让运动数据自由流动")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.textSecondary)
-                Text("开发体验版 v9.8.3")
+                Text("开发体验版 v9.8.4")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
@@ -215,7 +215,7 @@ struct AboutView: View {
     private var updateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("📋 本次更新 (v9.8.3)")
+                Text("📋 本次更新 (v9.8.4)")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
@@ -223,10 +223,10 @@ struct AboutView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
+            Text("📦 v9.8.4 修复咕咚下载空文件，室内记录可同步。")
             Text("📦 v9.8.3 修复佳明国际账号登录失败。")
             Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
-            Text("📦 v9.8.1 修复一些bug，优化使用体验。")
-                    }
+                                }
         .font(.system(size: 14))
         .foregroundStyle(Color.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -421,11 +421,11 @@ private struct ChangelogSheet: View {
 var body: some View {
 NavigationStack {
 List {
-Section("本次更新 (v9.8.3)") {
+Section("本次更新 (v9.8.4)") {
+            Text("📦 v9.8.4 修复咕咚下载空文件，室内记录可同步。")
             Text("📦 v9.8.3 修复佳明国际账号登录失败。")
             Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
-            Text("📦 v9.8.1 修复一些bug，优化使用体验。")
-            }
+                        }
 Section("已知待验证") {
 Text("• 各平台登录与上传需真机逐个验证")
 Text("• iOS 设备 ID 与体验码发码是否对得上")

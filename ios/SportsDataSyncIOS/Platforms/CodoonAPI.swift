@@ -121,8 +121,8 @@ struct CodoonAPI: PlatformAPI, CoordinateConvertible {
         }
     }
 
-    /// 下载一条活动的 GPX 字节（按 route_id 查详情 → points 构建 GPX）。
-    /// 无轨迹点也生成合法 GPX（收不收由平台决定，安卓同款）。
+    /// 下载一条活动：户外按 route_id 查详情 → points 构建 GPX；
+    /// 室内无 GPS 点 → 生成带统计/心率的 FIT（无坐标）；字段不足明确拦截，不生成空文件。
     func downloadActivity(_ activity: ActivityRecord) async throws -> Data {
         let token = try requireToken()
         let routeId = activity.remoteId.isEmpty ? activity.id : activity.remoteId
@@ -152,13 +152,60 @@ struct CodoonAPI: PlatformAPI, CoordinateConvertible {
                 points.append(CodoonPoint(lat: latV, lon: lonV, timestampMs: ts, altitude: alt))
             }
         }
-        if !points.isEmpty && coordinateConvertEnabled {
+        if points.isEmpty {
+            return try buildIndoorFit(detail: detail, sportType: sportType, startMs: startMs, activity: activity)
+        }
+        if coordinateConvertEnabled {
             points = points.map { p in
                 let c = GeoUtils.gcj02ToWgs84(lat: p.lat, lon: p.lon)
                 return CodoonPoint(lat: c.lat, lon: c.lon, timestampMs: p.timestampMs, altitude: p.altitude)
             }
         }
         return buildGpx(points: points, sportType: sport)
+    }
+
+    /// 室内记录：用详情统计（距离/时长/热量）+ 心率序列生成无 GPS FIT。
+    /// 心率序列兼容多种字段名；无心率时按时长生成起止两点。时长与距离都缺则拦截。
+    private func buildIndoorFit(detail: [String: Any], sportType: Int, startMs: Int64,
+                                activity: ActivityRecord) throws -> Data {
+        let duration = Double(int64Field(detail, "total_time"))
+        let distance = doubleField(detail, "total_length")
+        let calories = intField(detail, "calorie", default: intField(detail, "calories", default: 0))
+        let dur = duration > 0 ? duration : activity.durationSeconds
+        let dist = distance > 0 ? distance : activity.distanceMeters
+        guard dur > 0 else {
+            throw PlatformError.parse("咕咚室内记录缺时长，无法生成有效 FIT，已拦截不上传空文件")
+        }
+        var hrs: [Int] = []
+        for key in ["heart_rate_list", "hr_list", "heartRates", "heart_rate", "hr"] {
+            if let arr = detail[key] as? [Any] {
+                hrs = arr.compactMap { ($0 as? NSNumber)?.intValue ?? Int(($0 as? String) ?? "") }
+                if !hrs.isEmpty { break }
+            }
+        }
+        if hrs.isEmpty, let pts = detail["points"] as? [[String: Any]] {
+            hrs = pts.compactMap { ($0["heart_rate"] as? NSNumber)?.intValue ?? ($0["hr"] as? NSNumber)?.intValue }
+        }
+        let start = startMs > 0 ? TimeInterval(startMs) / 1000 : activity.startDate.timeIntervalSince1970
+        let count = max(2, hrs.count)
+        let avgSpeed = dist > 0 ? dist / dur : 0
+        var track: [TrackPoint] = []
+        for i in 0..<count {
+            let frac = Double(i) / Double(count - 1)
+            track.append(TrackPoint(lat: 0, lon: 0, ele: 0,
+                                    timestamp: start + dur * frac,
+                                    heartRate: hrs.isEmpty ? 0 : hrs[min(i, hrs.count - 1)],
+                                    distanceMeters: dist * frac,
+                                    speedMetersPerSecond: avgSpeed))
+        }
+        var opts = FitBuildOptions()
+        opts.noGps = true
+        opts.overrideDistanceMeters = dist
+        opts.timerSeconds = Int64(dur)
+        if calories > 0 { opts.totalCalories = calories }
+        let fitSport: FitSport = sportType == 2 ? .cycling : (sportType == 0 ? .hiking : .running)
+        let sub: FitSport.SubSport = sportType == 2 ? .indoorCycling : .indoorRunning
+        return FitBuilder.build(points: track, sport: fitSport, subSport: sub, options: opts)
     }
 
     /// 咕咚仅下载，无上传 API。

@@ -80,6 +80,7 @@ public struct FitBuildOptions {
     public var lapAscents: [Double] = []   // 与 lapStarts 等长时按段采用，否则现算
     public var lapDescents: [Double] = []
     public var eventGroup: Int = 0
+    public var noGps: Bool = false // 室内无GPS：坐标写无效值，不编造轨迹
 
     public init() {}
 }
@@ -247,7 +248,7 @@ public enum FitBuilder {
             (22, 2, 0x84), (23, 2, 0x84), (26, 1, 0x02), (33, 1, 0x02), (124, 2, 0x84), (125, 2, 0x84)]))
         var s = Data(); s.append(0x03)
         s.append(u32(UInt64(fitTs(fitLast)))); s.append(u32(UInt64(fitTs(fit0))))
-        s.append(semicirclesData(pts[0].lat)); s.append(semicirclesData(pts[0].lon))
+        if options.noGps { s.append(u32(0x7FFFFFFF)); s.append(u32(0x7FFFFFFF)) } else { s.append(semicirclesData(pts[0].lat)); s.append(semicirclesData(pts[0].lon)) }
         s.append(UInt8(sport.rawValue)); s.append(UInt8(subSport.rawValue))
         s.append(u32(UInt64(elapsedS * 1000))); s.append(u32(UInt64(timerS * 1000))) // elapsed 与 timer 分开写
         s.append(u32(UInt64((distM * 100).rounded()))); s.append(u16(calories))
@@ -273,7 +274,7 @@ public enum FitBuilder {
             let startPt = pts[range.lowerBound]
             var l = Data(); l.append(0x04)
             l.append(u32(UInt64(fitTs(stat.endTs)))); l.append(u32(UInt64(fitTs(stat.startTs))))
-            l.append(semicirclesData(startPt.lat)); l.append(semicirclesData(startPt.lon))
+            if options.noGps { l.append(u32(0x7FFFFFFF)); l.append(u32(0x7FFFFFFF)) } else { l.append(semicirclesData(startPt.lat)); l.append(semicirclesData(startPt.lon)) }
             l.append(u32(UInt64(stat.elapsedSeconds * 1000))); l.append(u32(UInt64(stat.elapsedSeconds * 1000)))
             l.append(u32(UInt64((stat.distanceMeters * 100).rounded()))); l.append(u16(stat.calories))
             l.append(u16(Int((stat.avgSpeed * 1000).rounded()))); l.append(u16(Int((stat.maxSpeed * 1000).rounded())))
@@ -326,7 +327,7 @@ public enum FitBuilder {
             }
             var r = Data(); r.append(0x06)
             r.append(u32(UInt64(fitTs(ts))))
-            r.append(semicirclesData(p.lat)); r.append(semicirclesData(p.lon))
+            if options.noGps { r.append(u32(0x7FFFFFFF)); r.append(u32(0x7FFFFFFF)) } else { r.append(semicirclesData(p.lat)); r.append(semicirclesData(p.lon)) }
             r.append(u16(Int(((p.ele + 500.0) * 5.0).rounded()))) // 海拔编码 = (米 + 500) * 5
             r.append(UInt8(min(255, p.heartRate)))
             // 踏频写 record field 4（uint8）。见文件头注释：v9.6.9“固定第 3 个字节”在 Kotlin 树里无对应实现，待真机验证。
