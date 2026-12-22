@@ -233,7 +233,7 @@ class CodoonApi {
     // ===== 活动列表 =====
 
     /**
-     * 获取活动列表（分页，每页500）。返回记录 extra 存 route_id（详情查询用）。
+     * 获取活动列表（分页，每页500）。返回记录 extra 存组合编码「route_id|room」（v9.8.4：route_id 详情查询用，|room 为室内标记）。
      * 覆盖全部运动类型（Hike/Run/Ride），过滤无 route_id 的无效记录。
      * v8.1.1: 401 时自动用最近账号密码重登一次并重拉（修复"能登录但拉不到记录"）。
      */
@@ -282,8 +282,8 @@ class CodoonApi {
                         // v8.2.4: 补 startTimeMs（时间=0会沉底/日期检索失效）
                         val rec = ActivityRecord(logId, title, start, dist, dur, DataSource.CODOON, routeId,
                             startTimeMs = com.jichi.ob.util.ActivityCache.parseStartTimeMs(start))
-                        // v8.1.1: 室内跑（跑步机 is_in_room=1）无GPS轨迹，标记供列表提示
-                        rec.extra = if (item.optInt("is_in_room") == 1) "room" else null
+                        // v9.8.4: extra 组合编码「route_id|room」，修复 route_id 被室内标记覆盖（CodoonExtraCodec 桥类）
+                        rec.extra = com.jichi.ob.api.CodoonExtraCodec.encode(routeId, item.optInt("is_in_room"))
                         out.add(rec)
                     }
                     val hasMore = data.optBoolean("has_more", false)
@@ -302,11 +302,13 @@ class CodoonApi {
 
     /**
      * 下载活动轨迹为 GPX 字节。
-     * 按 route_id 查详情 → points 构建 GPX，运动类型写入 <name>/<type> 供上传端识别。
-     * 无轨迹点也生成合法 GPX（收不收由平台决定）。
+     * 入参为 extra 原文（route_id|room 组合编码；旧值 room/空由桥类抛明确错误，需重新拉列表恢复），
+     * 解码 route_id 查详情 → points 构建 GPX，运动类型写入 <name>/<type> 供上传端识别。
+     * v9.8.4: 轨迹点为空抛明确错误（区分室内无GPS与详情为空），不生成空 GPX、不上传。
      */
-    suspend fun downloadGpx(token: String, routeId: String): ByteArray = withContext(Dispatchers.IO) {
+    suspend fun downloadGpx(token: String, extra: String): ByteArray = withContext(Dispatchers.IO) {
         try {
+            val routeId = com.jichi.ob.api.CodoonExtraCodec.routeId(extra)
             val (code, body) = postJson(token, "/api/get_single_log", mapOf("route_id" to routeId))
             if (code == 401) throw IllegalStateException("Codoon token 过期(401)")
             if (code != 200) throw IllegalStateException("Codoon 详情HTTP $code")
@@ -343,6 +345,14 @@ class CodoonApi {
                 points.clear(); points.addAll(converted)
             }
 
+            // v9.8.4 室内FIT：室内无GPS时生成带统计+心率序列的FIT（不编造GPS、不产空GPX）；
+            // 字段不足（缺开始时间/时长/热量/心率）由桥类抛明确错误说明缺什么
+            if (points.isEmpty() && com.jichi.ob.api.CodoonExtraCodec.isRoom(extra)) {
+                return@withContext com.jichi.ob.api.CodoonIndoorFit.buildIndoorFit(body, extra)
+            }
+
+            // v9.8.4: 空轨迹拦截（室内无GPS / 详情为空分别抛错），不生成空 GPX
+            com.jichi.ob.api.CodoonExtraCodec.requireNotEmpty(points.size, extra)
             buildGpx(points, startMs, sportType)
         } catch (e: Exception) {
             Log.e(TAG, "Codoon downloadGpx error", e)

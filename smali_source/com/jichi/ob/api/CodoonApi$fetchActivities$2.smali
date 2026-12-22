@@ -611,16 +611,15 @@
 
     move-result v3
 
-    if-ne v3, v5, :cond_9
+    # v9.8.4: extra 组合编码 route_id|room，修复 route_id 被室内标记覆盖（CodoonExtraCodec 桥类）
+    # v23=route_id(String,构造后仅此处读) v24←is_in_room(int,构造期死槽) /range 连续两参
 
-    const-string v3, "room"
+    move/from16 v24, v3
 
-    goto :goto_7
+    invoke-static/range {v23 .. v24}, Lcom/jichi/ob/api/CodoonExtraCodec;->encode(Ljava/lang/String;I)Ljava/lang/String;
 
-    :cond_9
-    move-object v3, v8
+    move-result-object v3
 
-    :goto_7
     invoke-virtual {v15, v3}, Lcom/jichi/ob/model/ActivityRecord;->setExtra(Ljava/lang/String;)V
 
     .line 292
