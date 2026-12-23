@@ -32,19 +32,19 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Language | Kotlin |
 | Stable edition download | [Download the stable edition](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase) (for daily use, the stable edition is recommended — it is more stable) |
 | Dev edition download | [v9.8.4 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/jichi-ob-dev-9.8.4.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
-| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.1 unsigned IPA; side-load after self-signing — see notes below) |
+| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.4 unsigned IPA; side-load after self-signing — see notes below) |
 | Source layout | `smali_source` (a historical snapshot of the v9.7.4 build tree — outdated since 9.7.5, see `smali_source/README.md`) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
-| User manual | [v9.5.5 Complete User Manual (PDF, 81 pages)](docs/manual-v9.5.5.pdf) |
+| User manual | [v9.8.4 Complete User Manual (PDF, 75 pages, in Chinese)](docs/manual-v9.8.4.pdf) |
 | Contact us | [Join the Outbase club](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f) (report issues, test new features, and chat with the maintainer) |
 
 > If you cannot download the app from GitHub, follow 多吃两口 on Douyin and get it from the Douyin group on the homepage.
 
 ### 🍎 iOS edition (unsigned IPA)
 
-- Version: iOS 9.8.1, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
+- Version: iOS 9.8.4, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
 - Feature and UI parity with the Android build: 20+ platforms for workout-data transfer, ThinkRider training-record download plus Intervals.icu workout-plan delivery to ThinkRider and Magene (Onelap), and a trial-code email request entry on the About page. This build may still contain bugs — feedback by email is welcome.
 - Installation: the IPA is unsigned. Side-load it with AltStore or Sideloadly after self-signing; a free Apple ID certificate expires after 7 days and must be re-signed.
-- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.8.2 Release assets.
+- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.8.4 Release assets.
 
 ---
 
@@ -494,7 +494,6 @@ Welcome to the developer club — chat, test and give feedback with the maintain
 - Version 9.8.4 (versionCode 98004)
 
 ### v9.8.3
-- Fixed Garmin international account login failure.### v9.8.3
 - Fixed Garmin international account login failure.
 - Version 9.8.3 (versionCode 98003)
 
