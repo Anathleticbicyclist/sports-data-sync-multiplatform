@@ -12,7 +12,7 @@ English | [中文](README.md)
 [![Version](https://img.shields.io/badge/Version-v9.8.4-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider / CyCity** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 The version changelog has moved to the end of this document: [📋 Changelog](#changelog)
 
@@ -32,19 +32,19 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Language | Kotlin |
 | Stable edition download | [Download the stable edition](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase) (for daily use, the stable edition is recommended — it is more stable) |
 | Dev edition download | [v9.8.4 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/jichi-ob-dev-9.8.4.apk) (APK ships only as a Release asset; no installer is stored in the repo) |
-| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.1 unsigned IPA; side-load after self-signing — see notes below) |
+| iOS edition | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa) (iOS 9.8.4 unsigned IPA; side-load after self-signing — see notes below) |
 | Source layout | `smali_source` (a historical snapshot of the v9.7.4 build tree — outdated since 9.7.5, see `smali_source/README.md`) + `app/src/main/java` (decompiled Java/Kotlin reference tree — complete, but **not gradle-buildable**; see `源码说明.md`). |
-| User manual | [v9.5.5 Complete User Manual (PDF, 81 pages)](docs/manual-v9.5.5.pdf) |
+| User manual | [v9.8.4 Complete User Manual (PDF, 75 pages, in Chinese)](docs/manual-v9.8.4.pdf) |
 | Contact us | [Join the Outbase club](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f) (report issues, test new features, and chat with the maintainer) |
 
 > If you cannot download the app from GitHub, follow 多吃两口 on Douyin and get it from the Douyin group on the homepage.
 
 ### 🍎 iOS edition (unsigned IPA)
 
-- Version: iOS 9.8.1, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
+- Version: iOS 9.8.4, mirroring the four Android screens (Login / Settings / Sync / About), full-screen.
 - Feature and UI parity with the Android build: 20+ platforms for workout-data transfer, ThinkRider training-record download plus Intervals.icu workout-plan delivery to ThinkRider and Magene (Onelap), and a trial-code email request entry on the About page. This build may still contain bugs — feedback by email is welcome.
 - Installation: the IPA is unsigned. Side-load it with AltStore or Sideloadly after self-signing; a free Apple ID certificate expires after 7 days and must be re-signed.
-- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.8.2 Release assets.
+- Download: [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa), listed alongside the Android APK in the v9.8.4 Release assets.
 
 ---
 
@@ -131,6 +131,7 @@ Please make sure you understand the following known issues before using the app:
 | Wahoo | Account login |
 | MyWhoosh | Account + password login (pure API) |
 | Zwift | Account + password login |
+| CyCity | Phone number + password login |
 
 > ⚠️ **Garmin accounts**: if two-step verification (MFA) is enabled, disable it in the Garmin app first — the current version does not support entering MFA verification codes. **Garmin applies risk control to frequent logins (rate limiting / human verification)**: make sure you enter your account and password correctly the first time, and do not log in to the dev experience edition and the official edition at the same time; if a login failure tells you that you are under risk control, do not keep retrying — wait a few hours or until the next day before logging in again.
 
@@ -321,10 +322,11 @@ A: This was a COROS pagination bug — the activity-list API returns at most 200
 | **Suunto** | ✅ | ✅ | Suunto workout data, OAuth2 authorisation login (v7.9.6, based on the open-source suunto-mcp approach, requires an apizone developer credential); download FIT / upload FIT only (GPX is automatically converted to FIT); international platform with WGS-84 coordinates, no conversion needed |
 | **MyWhoosh** | ✅ | ❌ | Virtual cycling platform, download-only data source (account + password API login) |
 | **Zwift** | ✅ | ❌ | Virtual cycling platform, download-only data source (S3 direct-link download) |
+| **CyCity** | ✅ | ✅ | Phone number + password login; cycling records download as FIT and upload by FIT import — two-way sync; real-device verification pending, transfer one record first to verify |
 
 **Supported sync combinations**:
 - Any platform → Outbase upload
-- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo / ThinkRider
+- Any transfer between iGPSPORT / Xingzhe / Magene / Blackbird / Garmin (CN/COM) / COROS (CN/INT) / Wahoo / ThinkRider / CyCity
 - Keep / Codoon / Zepp / Komoot / Suunto → any upload target (automatic activity-type detection)
 - Intervals.icu workout plans → delivered to iGPSPORT / Bryton / ThinkRider / Magene (Onelap) (v9.7.5)
 - China ↔ international region transfers: Garmin International ↔ Garmin China, COROS China ↔ COROS International
@@ -398,7 +400,7 @@ Secondary development based on this project is welcome. Here are derivative proj
 
 ### 🏢 Platform Acknowledgements
 
-Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot, Suunto and ThinkRider for the data recording and storage services they provide to sports users.
+Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, COROS, Wahoo, Keep, Codoon, Zepp, Komoot, Suunto, ThinkRider and CyCity for the data recording and storage services they provide to sports users.
 
 - iGPSPORT — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - Xingzhe — [Though it be ten thousand miles, I shall go](https://www.imxingzhe.com)
@@ -415,16 +417,50 @@ Thanks to iGPSPORT, Xingzhe, Magene, Blackbird, Bryton, Giant, Outbase, Garmin, 
 - Zepp (Huami) — [AMAZFIT Huami Technology](https://www.huami.com)
 - Komoot — [Adventure Awaits](https://www.komoot.com)
 - Suunto — [Explore the Limits](https://www.suunto.com)
+- CyCity — [Official website](https://cycity.cc)
 
 > The rights to each platform's workout data belong to the user who generated the data and to the respective platform, as provided by law. This tool is only for users to migrate and back up their own data between accounts they have authorised. It must not be used for commercial purposes, bulk data scraping, or any act that infringes the lawful rights of others. Users are responsible for the legality of the data they process with this tool, and any disputes arising from data migration are to be borne by the user.
 
-### 👥 Tester Acknowledgements
+### 💛 The Story Behind This Project, and Thanks to Its Supporters
 
-Thanks to the following people (all cycling nicknames) for their help testing the software:
+This software started from something very small. In 2026, a fellow rider, 素甲粉, asked a simple question: could workout records in Xingzhe be imported into Outbase? For iGPSPORT users there was already a reasonably convenient path via Strava, but Xingzhe had no such ready-made route. The data is your own — why should looking at it on another platform be so much trouble?
 
-素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾
+To solve that one small problem, I read through a great deal of open-source code on GitHub, gradually learned how each platform behaves, and built the first version. It could do very little at the time: sync iGPSPORT and Xingzhe records to Outbase. It was first used in the Qingdao AUV cycling group, people found it handy, and new ideas followed: could this platform be gathered in too? What about that one? One by one, the routes into Outbase were added.
 
-Thanks to the Qingdao AUV Club.
+Then the need moved a step further. Some people wanted iGPSPORT records synced to Magene, and others wanted exactly the opposite, from Magene back to iGPSPORT. Since the one-way routes already worked, why not let the platforms connect with each other? That is how the dev experience edition, JiChi XingZhe MaiJin OB, came to be, doing multi-platform transfer.
+
+Transfer sounds like just a few more directions, but in practice it is far more work than one-way sync. Every platform needs its own adaptation; the same FIT file is parsed by different rules on different platforms — how time is calculated, how data is received, which fields are accepted and which are not can all surface as new problems. Often one side starts working and another stops matching; fix one issue, and a new situation appears on another platform or another account. From 6.x all the way to today's 9.8.4, this software grew slowly through round after round of feedback and fixes.
+
+Honestly, my own needs were already met back in the 6.x days. Many of the platforms added since are ones I rarely use myself. What keeps me going is seeing more and more people actually using it: records are no longer trapped on a single platform — gather them into Outbase if you like, or transfer and sync one-way between twenty-plus platforms. Workout data flowing naturally is, in itself, something to be happy about.
+
+And this road was never walked alone. Many friends supported the project with voluntary donations, sharing the cost of development and operation bit by bit; others offered their own accounts for testing, so the samples were larger and the situations more complete, and the software could run stably in more people's hands. When bugs kept appearing, people did not just complain — they patiently sent in what they saw, screenshots and logs, and stayed with me version after version. Some problems could not be fixed in one attempt and took several rounds of trying, and they were willing to wait. Without that patience and trust, this software would not be where it is today.
+
+So the thanks here are not just politeness. Thank you to everyone who raised a need, reported a bug, helped with testing, or supported the project with a donation. You turned a small tool built to solve one rider's small problem into open-source software that everyone can use.
+
+**Acknowledgements** (the following friends have each supported this project in their own way; in no particular order, sorted by pinyin):
+
+| | | |
+|---|---|---|
+| Blue | D | lesoserious |
+| N1d | Nyota | ongoing33 |
+| peng | PUMA | rockozhao |
+| 阿阳 | 阿泽阿 | 不瘦20斤不改名 |
+| 不会摇车的Rui.Rui | 曹威操 | 初夏飞雪bab |
+| 多多 | 凤倾 | 鸽子王腰果 |
+| 郭冠含 | 海参 | 洪斌大哥 |
+| 胶州一哥大沽河河长赵铁柱 | 江鹏 | 今晚打老虎 |
+| 眷V恋 | 狂踹瘸子那条好腿👊 | 兰兰大王 |
+| 老朴 | 李善青 | 罗昊 |
+| 满城风雨 | 毛毛 | 七诗君 |
+| 骑士 | 青岛AUV阿哲 | 青岛AUV俱乐部 |
+| 青山依旧张指导 | 青丝暮成雪 | 清茶 |
+| 清风过扇 | 全季以赴 | 素甲粉 |
+| 我有一个朋友 | 萧 | 小果冻儿 |
+| 心急吃不了热豆付 | 言成 | 夜壶君 |
+| 易石 | 一道杠红领巾 | 仗义多 |
+| 赵烨龙 | 泽 | 。 |
+
+And to the **many anonymous supporters** who left no name, or whose names were covered. Thank you — please keep looking out for this project on the road ahead.
 
 ### 📦 Open-Source Project Acknowledgements
 
@@ -434,10 +470,11 @@ During development, this project referenced and drew on the following open-sourc
 2. **[dwmer0308-a11y/magene-fit-strava-fix](https://github.com/dwmer0308-a11y/magene-fit-strava-fix)** — core algorithm for Magene FIT file GCJ-02 → WGS-84 coordinate conversion, ported into the app (`assets/magene_fix.js`)
 3. **[dofek/wahoolib](https://github.com/dofek/wahoolib)** — reference for the Wahoo OAuth2 authorisation-code capture solution
 4. **[running_page](https://github.com/yihong0618/running_page)** — reference for the reverse-engineered Codoon login + signing + list / detail implementation (scripts/codoon_sync.py); the v7.9.5 Codoon data source is based on this
-5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** — reference for the reverse-engineered Huami Zepp three-step login + history / detail APIs; the v7.9.5 Zepp data source is based on this
+5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** and **hacking-mifit-api** — references for the reverse-engineered Huami Zepp three-step login + history / detail APIs; the v7.9.5 Zepp data source is based on these
 6. **[Kompy](https://github.com/Tsadoq/kompy)** — reference for the Komoot email + password pure-API two-way implementation (authentication / list / download / upload); v7.9.6 Komoot two-way sync is based on this
 7. **[suunto-mcp](https://github.com/googlarz/suunto-mcp)** — reference for the Suunto official Cloud API OAuth2 authentication + list / download / three-step upload implementation; v7.9.6 Suunto two-way sync is based on this
-8. **Other dependencies**: OkHttp, Kotlin Coroutines, Material Components for Android, AndroidX
+8. **Outbase's official gpx2fit conversion library** — the GPX-to-FIT conversion implementation
+9. **Other dependencies**: OkHttp, Kotlin Coroutines, Material Components for Android, AndroidX, WorkManager
 
 ### 🏠 Developer Club
 
@@ -457,7 +494,6 @@ Welcome to the developer club — chat, test and give feedback with the maintain
 - Version 9.8.4 (versionCode 98004)
 
 ### v9.8.3
-- Fixed Garmin international account login failure.### v9.8.3
 - Fixed Garmin international account login failure.
 - Version 9.8.3 (versionCode 98003)
 
@@ -588,7 +624,7 @@ If you cannot download the app from GitHub, follow 多吃两口 on Douyin and ge
 
 ### 1. Affiliation
 
-This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
+This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu, CyCity or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
 
 ### 2. Use at Your Own Risk
 

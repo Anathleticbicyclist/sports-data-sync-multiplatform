@@ -12,9 +12,9 @@
 [![Version](https://img.shields.io/badge/Version-v9.8.4-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider** 二十+家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
+一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider / CyCity** 二十+家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider / CyCity** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
 
 > 📋 版本更新日志已移至文末：[📋 更新日志](#-更新日志)
 
@@ -34,18 +34,18 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 开发语言 | Kotlin |
 | 稳定版下载 | [点击下载稳定版](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase)（日常使用建议稳定版，更加稳定） |
 | 体验版下载 | [v9.8.4 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/jichi-ob-dev-9.8.4.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
-| iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.1 未签名 IPA，需自签安装，见下方说明） |
-| 用户手册 | [v9.5.5 完整使用手册 (PDF, 81页)](docs/manual-v9.5.5.pdf) |
+| iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.4 未签名 IPA，需自签安装，见下方说明） |
+| 用户手册 | [v9.8.4 完整使用手册 (PDF)](docs/manual-v9.8.4.pdf) |
 | 联系我们 | [加入Outbase俱乐部](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f)（反馈问题、测试新功能、与主理人交流） |
 
 > 若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。
 
 ### 🍎 iOS 版说明（未签名 IPA）
 
-- 版本：iOS 9.8.1，界面对标安卓四页（登录 / 设置 / 同步 / 关于），全屏显示。
+- 版本：iOS 9.8.4，界面对标安卓四页（登录 / 设置 / 同步 / 关于），全屏显示。
 - 功能与界面对齐安卓版，支持二十+平台运动数据互传，新增智骑 ThinkRider 训练记录拉取与 ICU 课表推送智骑&迈金（顽鹿），关于页含体验码邮件申请入口。体验功能可能有 Bug，欢迎邮件反馈。
 - 安装方式：IPA 未签名，需用 AltStore 或 Sideloadly 自签安装到 iPhone；免费 Apple ID 签名证书 7 天过期，到期后需重新自签。
-- 下载：[SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.2/SportsDataSyncIOS-unsigned.ipa)，与 Android APK 同在 v9.8.2 Release 资产中。
+- 下载：[SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa)，与 Android APK 同在 v9.8.4 Release 资产中。
 
 > 🧩 源码说明（重要）：`smali_source/` 是 v9.7.4 时期的出包源历史快照（仅作结构参考，**勿据此回编 9.8.1**；其 `res/layout/fragment_about.xml` 已按 9.8.1 补齐关于页两卡，但 smali 指令仍是 9.7.4 快照；见 [smali_source/README.md](smali_source/README.md) 防呆说明，9.8.1 出包源以 Release 全量源码包为准）；`app/src/main/java/` 是 9.7.0 APK 的 Java/Kotlin 反编译参考树，文件已补齐（118 个，含合并、新建任务、体验码、热力图、临时码表），但**不能直接 gradle 编译**——它是反编译产物，且模型层仍是 9.6.8 版本。详见 [源码说明.md](源码说明.md)。
 
@@ -135,6 +135,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | Wahoo | 账号登录 |
 | MyWhoosh | 账号+密码登录（纯API） |
 | Zwift | 账号+密码登录（纯API） |
+| CyCity | 手机号+密码登录 |
 
 > ⚠️ **佳明账号**：若开启两步验证(MFA)，需先在佳明App中关闭，当前版本不支持MFA验证码输入。**佳明对频繁登录有风控（限流/人机验证）**：请保证账号密码一次性输对，勿同时登录开发体验版与正式版；若登录失败提示风控，请勿反复尝试，过几小时或次日再登录。
 
@@ -326,10 +327,11 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 | **Suunto** | ✅ | ✅ | 松拓运动数据，OAuth2授权登录（v7.9.6，参考suunto-mcp开源方案，需apizone开发者凭证），下载FIT/上传仅FIT（GPX自动转FIT）；国际平台WGS-84坐标无需转换 |
 | **MyWhoosh** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（账号密码API登录） |
 | **Zwift** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（S3直链下载） |
+| **CyCity** | ✅ | ✅ | 手机号+密码登录，骑行记录下载 FIT、上传导入 FIT，双向互传；真机待确认，建议先传一条验证 |
 
 **支持的同步组合**：
 - 任意平台 → Outbase 上传
-- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo / 智骑 之间任意互传
+- iGPSPORT / 行者 / 迈金 / 黑鸟 / 佳明(CN/COM) / 高驰(CN/INT) / Wahoo / 智骑 / CyCity 之间任意互传
 - Keep / 咕咚 / Zepp / Komoot / Suunto → 任意上传目标（自动识别运动类型）
 - Intervals.icu 课表 → iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿) 推送下发（v9.7.5）
 - 国内区↔国际区互传：佳明国际↔佳明中国、高驰中国↔高驰国际
@@ -403,7 +405,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 🏢 平台鸣谢
 
-感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider 为运动用户提供的数据记录与存储服务。
+感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider、CyCity 为运动用户提供的数据记录与存储服务。
 
 - iGPSPORT迹驰 — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - 行者 — [虽千万里 吾往矣](https://www.imxingzhe.com)
@@ -420,16 +422,50 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 - Zepp（华米） — [AMAZFIT 华米科技](https://www.huami.com)
 - Komoot — [Adventure Awaits](https://www.komoot.com)
 - Suunto（松拓） — [探索极限](https://www.suunto.com)
+- CyCity — [官网](https://cycity.cc)
 
 > 各平台运动数据的相关权益归该数据产生用户及相应平台依法各自享有。本工具仅用于用户本人数据在其已授权账号之间的迁移与备份，不得用于商业用途、批量数据爬取或任何侵犯他人合法权益的行为。用户应对其使用本工具处理数据的合法性负责，因数据迁移产生的纠纷由用户自行承担。
 
-### 👥 测试人员鸣谢
+### 💛 项目的故事与支持者鸣谢
 
-感谢以下人员（均为骑行爱称）为软件测试提供的帮助：
+这个软件的起点，其实很小。2026 年，骑友素甲粉问起一件事：行者里的运动记录，能不能导到 Outbase？用 iGPSPORT 的人还算方便，记录可以经 Strava 同步过去；行者却没有这样一条现成的路。数据明明是自己的，换个平台看看，怎么就这么费劲？
 
-素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾
+为了解决这一件小事，我翻了不少 GitHub 上的开源代码，一点点摸清各家平台的脾气，做了第一版软件。那时它能做的事很有限，不过是把 iGPSPORT 和行者的记录同步到 Outbase。先在青岛 AUV 的骑友群里用起来，大家觉得顺手，新的想法也跟着来了：这个平台能不能也汇过去？那个平台呢？就这样，往 Outbase 汇聚的路，一条一条添了起来。
 
-鸣谢青岛AUV俱乐部
+再往后，需求又往前走了一步。有人想把 iGPSPORT 的记录同步到迈金，也有人正好相反，想从迈金同步回 iGPSPORT。既然单向的路已经走通，何不让平台之间彼此相通？于是有了开发体验版「鸡翅幸哲迈进OB」，开始做多平台互传。
+
+互传听起来只是多走几个方向，真正做起来，工作量却远比单向同步大得多。每个平台都要单独适配；同一份 FIT 文件，到了不同平台手里，解析的规矩并不一样，时间怎么算、数据怎么接收、哪些字段认、哪些不认，都可能冒出新的问题。常常是这边刚传通，那边又对不上；一个问题改好，另一个平台、另一个账号又出现新的情况。从 6.x 一路迭代到今天的 9.8.4，这个软件就是这样在一次次反馈、一次次修改里慢慢长大的。
+
+说实话，我自己的需求，在 6.x 的时候其实就已经满足了。后来接进来的许多平台，我平时甚至用不上。支撑我继续往下做的，是看到越来越多的人真的在用它：记录不再被困在某一个平台里，想汇到 Outbase 可以汇，想在二十多个平台之间互传、单向同步也有路可走。运动数据能够自然流动，这件事本身，就值得开心。
+
+而这一路，从来不是我一个人走过来的。许多朋友无偿打赏支持，把开发和运营的成本一点点分担了下来；也有朋友愿意提供自己的账号帮忙测试，让样本多一些、情况全一些，软件才能在更多人手里稳定运行。Bug 不断冒出来的时候，大家没有只是抱怨，而是耐心地把现象、截图和日志发过来，陪着我一版一版改。有些问题一次改不对，要来回试好几轮，他们也愿意等。没有这份耐心和信任，这个软件走不到今天。
+
+所以这里的感谢，不只是礼貌。谢谢每一位提过需求、报过 Bug、帮过测试、打赏支持过项目的朋友。是你们，让一个起初只为解决一位骑友小问题的小工具，慢慢变成大家都用得上的开源软件。
+
+**鸣谢名单**（以下朋友都以各自的方式支持过这个项目，排名不分先后，按拼音排序）：
+
+| | | |
+|---|---|---|
+| Blue | D | lesoserious |
+| N1d | Nyota | ongoing33 |
+| peng | PUMA | rockozhao |
+| 阿阳 | 阿泽阿 | 不瘦20斤不改名 |
+| 不会摇车的Rui.Rui | 曹威操 | 初夏飞雪bab |
+| 多多 | 凤倾 | 鸽子王腰果 |
+| 郭冠含 | 海参 | 洪斌大哥 |
+| 胶州一哥大沽河河长赵铁柱 | 江鹏 | 今晚打老虎 |
+| 眷V恋 | 狂踹瘸子那条好腿👊 | 兰兰大王 |
+| 老朴 | 李善青 | 罗昊 |
+| 满城风雨 | 毛毛 | 七诗君 |
+| 骑士 | 青岛AUV阿哲 | 青岛AUV俱乐部 |
+| 青山依旧张指导 | 青丝暮成雪 | 清茶 |
+| 清风过扇 | 全季以赴 | 素甲粉 |
+| 我有一个朋友 | 萧 | 小果冻儿 |
+| 心急吃不了热豆付 | 言成 | 夜壶君 |
+| 易石 | 一道杠红领巾 | 仗义多 |
+| 赵烨龙 | 泽 | 。 |
+
+以及没留下名字、或名字被遮住的**无名氏若干**。谢谢你们，往后的路，还请多多关照。
 
 ### 📦 开源项目鸣谢
 
@@ -439,10 +475,11 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 2. **[dwmer0308-a11y/magene-fit-strava-fix](https://github.com/dwmer0308-a11y/magene-fit-strava-fix)** — 迈金FIT文件GCJ-02→WGS84坐标转换核心算法，已移植到APP中（`assets/magene_fix.js`）
 3. **[dofek/wahoolib](https://github.com/dofek/wahoolib)** — Wahoo OAuth2授权码捕获方案参考
 4. **[running_page](https://github.com/yihong0618/running_page)** — 咕咚(Codoon)登录+签名+列表/详情逆向实现参考（scripts/codoon_sync.py），v7.9.5 咕咚数据源基于此实现
-5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** — 华米Zepp三步登录+历史/详情接口逆向实现参考，v7.9.5 Zepp数据源基于此实现
+5. **[Mi-Fit-and-Zepp-workout-exporter](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)** 与 **hacking-mifit-api** — 华米Zepp三步登录+历史/详情接口逆向实现参考，v7.9.5 Zepp数据源基于此实现
 6. **[Kompy](https://github.com/Tsadoq/kompy)** — Komoot 邮箱+密码纯API双向实现参考（认证/列表/下载/上传），v7.9.6 Komoot 双向同步基于此实现
 7. **[suunto-mcp](https://github.com/googlarz/suunto-mcp)** — 松拓官方 Cloud API OAuth2 认证+列表/下载/三步上传实现参考，v7.9.6 Suunto 双向同步基于此实现
-8. **其他依赖库**：OkHttp、Kotlin Coroutines、Material Components for Android、AndroidX
+8. **Outbase 官方 gpx2fit 转换库** — GPX 转 FIT 的转换实现
+9. **其他依赖库**：OkHttp、Kotlin Coroutines、Material Components for Android、AndroidX、WorkManager
 
 ### 🏠 开发者俱乐部
 
@@ -463,7 +500,6 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 - 版本号 9.8.4（versionCode 98004）
 
 ### v9.8.3
-- 修复佳明国际账号登录失败。### v9.8.3
 - 修复佳明国际账号登录失败。
 - 版本号 9.8.3（versionCode 98003）
 
@@ -595,9 +631,9 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 一、非官方关联声明 / Affiliation
 
-本应用（鸡翅幸哲迈进OB，下称"本软件"）是由个人开发者维护的**非商业开源项目**，与 iGPSPORT（迹驰）、迈金（Magene）、黑鸟单车、行者、捷安特（Giant）、高驰（COROS）、佳明（Garmin）、Wahoo、Outbase、OneLap、Strava、Intervals.icu 等任何平台、品牌、公司及其官方应用、官方网站**均无任何隶属、合作、授权或背书关系**。文中出现的平台名称、商标、Logo 均为其各自权利人所有，此处仅用于标识数据互通的对接对象，不构成任何关联、推荐或官方认可。本软件并非上述任一平台的官方工具，请勿将其视为官方出品。
+本应用（鸡翅幸哲迈进OB，下称"本软件"）是由个人开发者维护的**非商业开源项目**，与 iGPSPORT（迹驰）、迈金（Magene）、黑鸟单车、行者、捷安特（Giant）、高驰（COROS）、佳明（Garmin）、Wahoo、Outbase、OneLap、Strava、Intervals.icu、CyCity 等任何平台、品牌、公司及其官方应用、官方网站**均无任何隶属、合作、授权或背书关系**。文中出现的平台名称、商标、Logo 均为其各自权利人所有，此处仅用于标识数据互通的对接对象，不构成任何关联、推荐或官方认可。本软件并非上述任一平台的官方工具，请勿将其视为官方出品。
 
-This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
+This application (referred to as "the Software") is a non-commercial open-source project maintained by an individual developer, and has no affiliation, cooperation, authorization or endorsement relationship with iGPSPORT, Magene, Blackbird, Xingzhe, Giant, COROS, Garmin, Wahoo, Outbase, OneLap, Strava, Intervals.icu, CyCity or any other platform, brand, company, or their official applications or websites. All platform names, trademarks and logos appearing herein are the property of their respective owners, and are used solely to identify the connected objects for data interchange, without constituting any affiliation, recommendation or official recognition. This Software is not an official tool of any of the above platforms.
 
 ### 二、使用风险与责任豁免 / Use at Your Own Risk
 
