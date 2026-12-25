@@ -681,7 +681,7 @@ final class SyncEngine: ObservableObject {
 
     /// 佳明、Keep 永远串行（佳明限流冷却、Keep 半自动导入）。
     private static func isSerialOnly(_ source: DataSource) -> Bool {
-        source == .garminIntl || source == .garminCN || source == .keep
+        source == .garminIntl || source == .garminCN || source == .keep || source == .strava
     }
 
     private static func isAuthError(_ e: PlatformError) -> Bool {
@@ -723,6 +723,30 @@ final class SyncEngine: ObservableObject {
         }
     }
 
+    // MARK: - 9.8.6 限流冷却退避
+
+    /// 目标平台限流冷却截止时间（持久化，重启不丢）；0=无冷却。
+    private func rateCooldownUntil(_ target: DataSource) -> TimeInterval {
+        UserDefaults.standard.double(forKey: "rate_cooldown_until_\(target.rawValue)")
+    }
+
+    /// 触发限流：15→30→60 分钟封顶退避，返回本次冷却分钟数。
+    private func triggerRateCooldown(_ target: DataSource) -> Int {
+        let levelKey = "rate_cooldown_level_\(target.rawValue)"
+        let level = UserDefaults.standard.integer(forKey: levelKey)
+        let minutes = [15, 30, 60][min(level, 2)]
+        UserDefaults.standard.set(level + 1, forKey: levelKey)
+        UserDefaults.standard.set(Date().timeIntervalSince1970 + Double(minutes * 60),
+                                  forKey: "rate_cooldown_until_\(target.rawValue)")
+        return minutes
+    }
+
+    /// 上传成功清退避档位，下次限流从 15 分钟重新起。
+    private func clearRateCooldownLevel(_ target: DataSource) {
+        UserDefaults.standard.removeObject(forKey: "rate_cooldown_level_\(target.rawValue)")
+        UserDefaults.standard.removeObject(forKey: "rate_cooldown_until_\(target.rawValue)")
+    }
+
     /// 处理一条记录：增量跳过 → 下载 → 逐目标上传，返回 (成功, 跳过, 失败)。
     /// 串行与并行（最多 3 条）共用本方法；共享状态（日志/进度/已同步记忆/统计）
     /// 一律经 MainActor 修改，并行时不互相踩。
@@ -741,7 +765,7 @@ final class SyncEngine: ObservableObject {
                 return (0, 1, 0)
             }
         }
-        var ok = 0, failed = 0
+        var ok = 0, failed = 0, skippedCount = 0
         do {
             let downloadStart = Date()
             let data = try await sourcePlatform.downloadActivity(record)
@@ -761,6 +785,16 @@ final class SyncEngine: ObservableObject {
                 if opts.incremental && !opts.force {
                     let synced = await MainActor.run { self.isSynced(record: record, target: target) }
                     if synced { continue }
+                }
+                // 9.8.6 限流冷却中：本轮停该目标，不上传、不写已同步标记，冷却到期补传。
+                let cooldownUntil = rateCooldownUntil(target)
+                if cooldownUntil > Date().timeIntervalSince1970 {
+                    let remain = Int(ceil((cooldownUntil - Date().timeIntervalSince1970) / 60))
+                    skippedCount += 1
+                    await MainActor.run {
+                        self.log("⏸️ \(target.displayName)限流冷却中（约\(remain)分钟后恢复），跳过「\(record.title)」，到期自动补传", level: .skip)
+                    }
+                    continue
                 }
                 // Keep 是半自动导入：不调上传接口。真的把 FIT 文件落到本地 Activities 目录
                 //（已是 FIT 就用刚保存的文件；GPX 先转 FIT 再落盘），文件 URL 追加进
@@ -808,6 +842,8 @@ final class SyncEngine: ObservableObject {
                                                  record: record, opts: opts)
                 // 失败重试一次；遇登录失效且自愈成功时再多试一次（不算普通重试）。
                 var uploaded = false
+                var duplicateSkip = false
+                var rateLimitedStop = false
                 var lastError: Error?
                 var attempt = 0
                 var healed = false
@@ -818,9 +854,13 @@ final class SyncEngine: ObservableObject {
                             data: uploadData, fileName: uploadFileName, activity: record)
                         uploaded = true
                         break
-                    } catch {
-                        lastError = error
-                        if !healed, let pe = error as? PlatformError, Self.isAuthError(pe),
+                    } catch let pe as PlatformError {
+                        lastError = pe
+                        // duplicate：目标已有这条记录，判已同步跳过、写标记永不重试。
+                        if case .duplicate = pe { duplicateSkip = true; break }
+                        // 429 限流：停本轮该目标并冷却退避，不重试、不写标记。
+                        if case .rateLimited = pe { rateLimitedStop = true; break }
+                        if !healed, Self.isAuthError(pe),
                            await healLogin(target) {
                             healed = true
                             attempt -= 1
@@ -829,10 +869,28 @@ final class SyncEngine: ObservableObject {
                         if attempt < 2 {
                             try? await Task.sleep(nanoseconds: 1_000_000_000)
                         }
+                    } catch {
+                        lastError = error
+                        if attempt < 2 {
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        }
                     }
                 }
-                if uploaded {
+                if duplicateSkip {
+                    skippedCount += 1
+                    await MainActor.run {
+                        self.markSynced(record: record, target: target)
+                        self.log("⏭️ \(target.displayName)已有这条记录，判已同步跳过：\(record.title)", level: .skip)
+                    }
+                } else if rateLimitedStop {
+                    skippedCount += 1
+                    let minutes = triggerRateCooldown(target)
+                    await MainActor.run {
+                        self.log("⏸️ \(target.displayName)触发限流，本轮停止上传该目标，冷却\(minutes)分钟后补传：\(record.title)", level: .skip)
+                    }
+                } else if uploaded {
                     ok += 1
+                    clearRateCooldownLevel(target)
                     await MainActor.run {
                         self.markSynced(record: record, target: target)
                         self.log("✅ 已同步到\(target.displayName)：\(record.title)", level: .success)
@@ -852,7 +910,7 @@ final class SyncEngine: ObservableObject {
                 self.log(String(format: "⏱️ 「%@」下载 %.1fs · 上传 %.1fs · 共 %.1fs",
                                 record.title, downloadSec, uploadSec, totalSec))
             }
-            return (ok, 0, failed)
+            return (ok, skippedCount, failed)
         } catch {
             await MainActor.run { self.log("❌ 下载失败：\(record.title)（\(error.localizedDescription)）", level: .fail) }
             return (0, 0, 1)

@@ -1,6 +1,6 @@
 // 待真机验证
-// 关于页：版本 9.8.5、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
-// 本次更新（v9.8.5）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
+// 关于页：版本 9.8.6、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
+// 本次更新（v9.8.6）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
 // 体验许可证入口、邮件申请临时体验码卡片。
 // 对应安卓 ui/AboutFragment.kt + fragment_about.xml，文案按安卓原文。
 //
@@ -74,7 +74,7 @@ struct AboutView: View {
                 Text("让运动数据自由流动")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.textSecondary)
-                Text("开发体验版 v9.8.5")
+                Text("开发体验版 v9.8.6")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
@@ -215,7 +215,7 @@ struct AboutView: View {
     private var updateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("📋 本次更新 (v9.8.5)")
+                Text("📋 本次更新 (v9.8.6)")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
@@ -223,9 +223,9 @@ struct AboutView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
+            Text("📦 v9.8.6 修复 Strava 重复记录反复上传触发限流，重复判跳过、限流自动退避。")
             Text("📦 v9.8.5 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。")
             Text("📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。")
-            Text("📦 v9.8.3 修复佳明国际账号登录失败。")
                                 }
         .font(.system(size: 14))
         .foregroundStyle(Color.textPrimary)
@@ -421,10 +421,10 @@ private struct ChangelogSheet: View {
 var body: some View {
 NavigationStack {
 List {
-Section("本次更新 (v9.8.5)") {
+Section("本次更新 (v9.8.6)") {
+            Text("📦 v9.8.6 修复 Strava 重复记录反复上传触发限流，重复判跳过、限流自动退避。")
             Text("📦 v9.8.5 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。")
             Text("📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。")
-            Text("📦 v9.8.3 修复佳明国际账号登录失败。")
                         }
 Section("已知待验证") {
 Text("• 各平台登录与上传需真机逐个验证")

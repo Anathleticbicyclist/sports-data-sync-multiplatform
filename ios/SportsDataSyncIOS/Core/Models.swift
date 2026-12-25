@@ -253,6 +253,10 @@ public enum PlatformError: Error {
     case network(String)
     case parse(String)
     case authFailed(String)
+    /// 目标平台已有这条记录（duplicate）：判已同步跳过，写标记永不重试。
+    case duplicate(String)
+    /// 目标平台限流（429）：停本轮该目标、冷却退避，不写已同步标记。
+    case rateLimited(String)
 }
 
 extension PlatformError: LocalizedError {
@@ -268,6 +272,10 @@ extension PlatformError: LocalizedError {
             return "数据解析失败：\(message)"
         case .authFailed(let message):
             return "登录失败：\(message)"
+        case .duplicate(let message):
+            return message
+        case .rateLimited(let message):
+            return message
         }
     }
 }

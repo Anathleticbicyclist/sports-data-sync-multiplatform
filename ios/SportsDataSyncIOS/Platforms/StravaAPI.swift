@@ -195,7 +195,7 @@ private final class StravaEngine {
         req.setValue(cookie, forHTTPHeaderField: "Cookie"); req.setValue(Self.webUA, forHTTPHeaderField: "User-Agent")
         let (htmlData, resp) = try await HTTPClient.shared.requestRaw(req)
         let html = String(data: htmlData, encoding: .utf8) ?? ""
-        if resp.statusCode == 429 { throw PlatformError.network("Strava 请求过于频繁(429)，请稍后再试") }
+        if resp.statusCode == 429 { throw PlatformError.rateLimited("Strava 请求过于频繁(429)，已触发限流冷却") }
         guard resp.statusCode == 200 else { throw PlatformError.authFailed("Strava 登录已失效(HTTP \(resp.statusCode))，请重新登录") }
         var csrf = ""
         for pattern in ["<meta[^>]+name=\"csrf-token\"[^>]+content=\"([^\"]+)\"", "<meta[^>]+content=\"([^\"]+)\"[^>]+name=\"csrf-token\""] {
@@ -221,11 +221,11 @@ private final class StravaEngine {
         up.setValue("https://www.strava.com", forHTTPHeaderField: "Origin")
         let (respData, upResp) = try await HTTPClient.shared.requestRaw(up)
         let text = String(data: respData, encoding: .utf8) ?? ""
-        if upResp.statusCode == 429 { throw PlatformError.network("Strava 上传被限流(429)，请稍后再试") }
+        if upResp.statusCode == 429 { throw PlatformError.rateLimited("Strava 上传被限流(429)，已触发限流冷却") }
         guard (200...299).contains(upResp.statusCode) else {
             throw PlatformError.network("Strava 上传失败(HTTP \(upResp.statusCode))：\(text.prefix(200))")
         }
-        if text.lowercased().contains("duplicate") { return }
+        if text.lowercased().contains("duplicate") { throw PlatformError.duplicate("Strava 已有这条记录（duplicate），判已同步跳过") }
         // 轮询处理进度（拿不到 id 就按已接收处理，与安卓一致的宽容口径）。
         var uploadId = ""
         if let r = try? NSRegularExpression(pattern: "\"id(_str)?\"\\s*:\\s*\"?(\\d+)"),
@@ -241,7 +241,8 @@ private final class StravaEngine {
             pr.setValue("https://www.strava.com/upload/select", forHTTPHeaderField: "Referer")
             guard let (pData, _) = try? await HTTPClient.shared.requestRaw(pr),
                   let pText = String(data: pData, encoding: .utf8)?.lowercased() else { continue }
-            if pText.contains("duplicate") || pText.contains("\"complete\"") || pText.contains("\"completed\"") || pText.contains("\"done\"") { return }
+            if pText.contains("duplicate") { throw PlatformError.duplicate("Strava 已有这条记录（duplicate），判已同步跳过") }
+            if pText.contains("\"complete\"") || pText.contains("\"completed\"") || pText.contains("\"done\"") { return }
             if pText.contains("\"failed\"") || pText.contains("\"invalid\"") {
                 throw PlatformError.network("Strava 处理失败：\(pText.prefix(200))")
             }
@@ -314,8 +315,14 @@ private final class StravaEngine {
         req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         req.httpBody = body
         let (respData, resp) = try await HTTPClient.shared.requestRaw(req)
+        let text = String(data: respData, encoding: .utf8) ?? ""
+        if resp.statusCode == 429 {
+            throw PlatformError.rateLimited("Strava 上传被限流(429)，已触发限流冷却")
+        }
+        if text.lowercased().contains("duplicate") {
+            throw PlatformError.duplicate("Strava 已有这条记录（duplicate），判已同步跳过")
+        }
         guard (200...299).contains(resp.statusCode) else {
-            let text = String(data: respData, encoding: .utf8) ?? ""
             throw PlatformError.network("Strava 上传失败 HTTP \(resp.statusCode)：\(text.prefix(200))")
         }
     }

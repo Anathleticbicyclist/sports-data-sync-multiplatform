@@ -227,6 +227,9 @@ struct BlackbirdAPI: PlatformAPI {
         if bodyStr.contains("FIT_FILE_ERROR") || bodyStr.contains("FIT file integrity") {
             throw PlatformError.network("黑鸟拒绝该 FIT（FIT_FILE_ERROR）：黑鸟解析器较旧，无法解析含大量开发者字段的 FIT；室内无 GPS 的 FIT 必被拒。建议用 iGPSPORT/行者记录或户外含 GPS 数据")
         }
+        if bodyStr.contains("DUPLICATE") || bodyStr.lowercased().contains("duplicate") {
+            throw PlatformError.duplicate("黑鸟已有这条记录（duplicate），判已同步跳过")
+        }
         let ok = httpCode == 200 && (bodyStr.contains("\"status\":\"ok\"") || bodyStr.contains("\"code\":0")
             || bodyStr.contains("\"code\":200") || bodyStr.contains("success"))
         if ok { return }
