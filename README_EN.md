@@ -468,11 +468,11 @@ So the thanks here are not just politeness. Thank you to everyone who raised a n
 | 七诗君 | 骑士 | 青岛AUV阿哲 |
 | 青岛AUV俱乐部 | 青山依旧张指导 | 青丝暮成雪 |
 | 清茶 | 清风过扇 | 全季以赴 |
-| 素甲粉 | 我有一个朋友 | 萧 |
-| 小果冻儿 | 心急吃不了热豆付 | 言成 |
-| 夜壶君 | 易石 | 一道杠红领巾 |
-| 仗义多 | 赵烨龙 | 泽 |
-| 。 |  |  |
+| 素甲粉 | 我有一个朋友 | 羡阳 |
+| 萧 | 小果冻儿 | 心急吃不了热豆付 |
+| 言成 | 夜壶君 | 易石 |
+| 一道杠红领巾 | 仗义多 | 赵烨龙 |
+| 泽 | 。 |  |
 
 And to the **many anonymous supporters** who left no name, or whose names were covered. Thank you — please keep looking out for this project on the road ahead.
 

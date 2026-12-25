@@ -483,7 +483,7 @@
 .method public static final synthetic access$uploadToStravaWeb(Lcom/jichi/ob/api/UploadEngine;Ljava/lang/String;[B)Lcom/jichi/ob/api/UploadEngine$UploadResult;
     .locals 0
 
-    invoke-direct {p0, p1, p2}, Lcom/jichi/ob/api/UploadEngine;->uploadToStravaWeb(Ljava/lang/String;[B)Lcom/jichi/ob/api/UploadEngine$UploadResult;
+    invoke-static {p0, p1, p2}, Lcom/jichi/ob/api/StravaGuard;->wrap(Lcom/jichi/ob/api/UploadEngine;Ljava/lang/String;[B)Lcom/jichi/ob/api/UploadEngine$UploadResult;
 
     move-result-object p0
 
@@ -2084,6 +2084,10 @@
     invoke-direct/range {v4 .. v11}, Lcom/jichi/ob/api/UploadEngine$UploadResult;-><init>(ZLjava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
     :try_end_b
     .catch Ljava/lang/Exception; {:try_start_b .. :try_end_b} :catch_6
+
+    invoke-static {v4}, Lcom/jichi/ob/api/StravaGuard;->normalizeDup(Lcom/jichi/ob/api/UploadEngine$UploadResult;)Lcom/jichi/ob/api/UploadEngine$UploadResult;
+
+    move-result-object v4
 
     goto :goto_c
 

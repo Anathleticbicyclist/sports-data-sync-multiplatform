@@ -8512,7 +8512,7 @@ sparse-switch p1, :sswitch_data_0
 
     move-result-object v0
 
-    const/4 v1, 0x1
+    const/4 v1, 0x3
 
     invoke-virtual {v0, p1, v1}, Landroid/content/ContentResolver;->takePersistableUriPermission(Landroid/net/Uri;I)V
 
