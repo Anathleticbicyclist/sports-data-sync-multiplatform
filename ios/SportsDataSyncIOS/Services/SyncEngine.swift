@@ -1,4 +1,4 @@
-// 待真机验证
+// 待真机验证（9.8.5：自愈/并行/计时）
 // 同步引擎：下载 → 保存本地 → 上传到多目标。对应安卓 SyncCoordinator + UploadEngine + MainActivity.startSync/runTask。
 //
 // 共享类型以骨架组 Core/Models.swift 为准（本文件不重定义，只用它）：
