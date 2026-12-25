@@ -56,7 +56,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="开发体验版 v9.8.4"
+                    android:text="开发体验版 v9.8.5"
                     android:textColor="@color/primary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -340,10 +340,10 @@
                 app:strokeColor="#E3EEFA"
                 app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋 本次更新 (v9.8.4)" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/text_primary" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。" android:textSize="12sp" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋 本次更新 (v9.8.5)" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="📦 v9.8.5 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。" android:textSize="12sp" android:textColor="@color/text_primary" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。" android:textSize="12sp" android:textColor="@color/text_primary" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="📦 v9.8.3 修复佳明国际账号登录失败。" android:textSize="12sp" android:textColor="@color/text_primary" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。" android:textSize="12sp" android:textColor="@color/text_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -370,8 +370,8 @@
             android:padding="8dp"
             android:background="@drawable/bg_note_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="🙏 鸣谢" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:padding="2dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="感谢iGPSPORT、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰、佳明、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto为运动用户提供的数据记录与存储服务" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="感谢iGPSPORT（国内/国际）、行者、迈金、黑鸟单车、百锐腾、捷安特、高驰（中国/国际）、佳明（国际/中国）、Wahoo、Outbase、Strava、Zwift、MyWhoosh、Keep、咕咚、Zepp、Komoot、智骑ThinkRider、CyCity、Intervals.icu、两步路、Suunto、Fitbit、Polar、Withings、TrainingPeaks为运动用户提供的数据记录与存储服务" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" /><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="说明：百锐腾上传开发中（下载可用）；捷安特、Outbase 仅支持上传；MyWhoosh、Zwift、咕咚、Zepp 仅作下载来源；Keep 为下载+半自动导入；Strava 仅作上传目标，网页版上传需网页登录（代码内下载分支需自备 API 客户端凭证，App 未内置）；Suunto 的 OAuth2 代码已接入，但内置客户端凭证为空，未配置前不可用；两步路登录可校验，运动记录仅读取本地缓存、上传接口未实现，暂不能正常同步；Fitbit 仅拉取活动列表、无文件下载；Polar、Withings、TrainingPeaks 为实验室骨架，暂不可用；本地文件夹为手机本机存储，不属于平台。" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾、Blue、D、lesoserious、Nyota、peng、PUMA、阿阳、不瘦20斤不改名、不会摇车的Rui.Rui、曹威操、多多、郭冠含、江鹏、眷V恋、老朴、李善青、罗昊、满城风雨、毛毛、骑士、青丝暮成雪、清风过扇、全季以赴、言成、夜壶君、易石、一道杠红领巾、Moy1" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="鸣谢青岛AUV俱乐部" android:textColor="@color/text_secondary" android:textSize="9sp" android:padding="1dp" android:layout_marginBottom="4dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="如有问题，欢迎加入Outbase俱乐部跟主理人反馈。开发者:多吃两口" android:textColor="@color/text_secondary" android:textSize="10sp" android:padding="2dp" android:layout_marginBottom="8dp" />
         </LinearLayout>

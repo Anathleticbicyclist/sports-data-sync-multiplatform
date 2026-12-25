@@ -406,7 +406,7 @@
 
     iput v4, p0, Lcom/jichi/ob/api/CodoonApi$getActivities$2;->label:I
 
-    invoke-virtual {p1, v2}, Lcom/jichi/ob/api/CodoonApi;->reLoginIfNeeded(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static {p1, v2}, Lcom/jichi/ob/api/CodoonReloginBridge;->relogin(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 

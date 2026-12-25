@@ -877,7 +877,7 @@
 .end method
 
 .method private static final invokeSuspend$doGarminLogin$lambda$3(Ljava/lang/String;Landroid/widget/TextView;Lcom/jichi/ob/ui/LoginWebActivity;ZLjava/lang/String;Ljava/lang/String;Lcom/google/android/material/button/MaterialButton;Ljava/lang/String;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/api/GarminApi;)V
-    .locals 18
+    .locals 20
 
     move-object/from16 v0, p0
 
@@ -898,6 +898,8 @@
     if-eqz v0, :cond_1
 
     .line 359
+    invoke-static {}, Lcom/jichi/ob/api/CredentialKeeper;->noteFormLogin()V
+
     const-string/jumbo v1, "\u2705 \u767b\u5f55\u6210\u529f\uff01"
 
     check-cast v1, Ljava/lang/CharSequence;
@@ -919,12 +921,14 @@
     if-eqz p3, :cond_0
 
     .line 363
+    invoke-static {v1, v5}, Lcom/jichi/ob/api/CredentialKeeper;->logCompareGarminCn(Ljava/lang/Object;Ljava/lang/String;)V
     invoke-virtual {v1, v3, v5}, Lcom/jichi/ob/util/PrefsManager;->saveGarminCnCredentials(Ljava/lang/String;Ljava/lang/String;)V
 
     goto :goto_0
 
     .line 364
     :cond_0
+    invoke-static {v1, v5}, Lcom/jichi/ob/api/CredentialKeeper;->logCompareGarminCom(Ljava/lang/Object;Ljava/lang/String;)V
     invoke-virtual {v1, v3, v5}, Lcom/jichi/ob/util/PrefsManager;->saveGarminComCredentials(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 365

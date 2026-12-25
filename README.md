@@ -9,12 +9,12 @@
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-MIT%20%2B%20NO%20CLAUDE-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v9.8.4-brightgreen)]()
+[![Version](https://img.shields.io/badge/Version-v9.8.5-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
-一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Strava / Wahoo / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / Suunto / 百锐腾 / 智骑 ThinkRider / CyCity** 二十+家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传（百锐腾已支持下载；MyWhoosh、Zwift、咕咚、Zepp 仅作下载数据源；Intervals.icu 支持课表下载+推送到 iGPSPORT/百锐腾/智骑/迈金(顽鹿)；智骑 ThinkRider 支持训练记录下载与上传直传，v9.7.5 新增；Keep 支持下载为数据源 + 上传半自动引导导入；Strava 仅作上传目标）。
+一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 百锐腾 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Wahoo / Strava / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / 智骑 ThinkRider / CyCity / Suunto / 两步路 / Fitbit / Polar / Withings / TrainingPeaks** 等 25+ 家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传。能力边界如实标注：百锐腾支持下载（FIT/GPX）、上传开发中；捷安特、Outbase 仅支持上传；MyWhoosh、Zwift、咕咚、Zepp 仅作下载来源；Keep 下载 + 半自动导入；Strava 仅作上传目标（网页版上传，需网页登录），代码内有下载分支但需自备 Strava API 客户端凭证、App 未内置；Suunto 的 OAuth2 代码已接入但内置客户端凭证为空，需自备凭证后才可用；两步路登录可校验，记录仅读本地缓存、上传未实现，暂不能正常同步；Fitbit 仅拉取活动列表、无文件下载；Polar、Withings、TrainingPeaks 为实验室骨架，暂不可用；本地文件夹为手机本机存储目标，非平台。
 
-An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Strava / Wahoo / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / Suunto / Bryton / ThinkRider / CyCity** — 20+ platforms in total. It supports transfers between China and international regions (Bryton now supports download; MyWhoosh, Zwift, Codoon and Zepp are download-only data sources; Intervals.icu supports workout-plan download and pushing to iGPSPORT/Bryton/ThinkRider/Magene (Onelap); ThinkRider supports workout download and direct upload, new in v9.7.5; Keep supports download as a data source plus semi-automatic guided import for upload; Strava is upload-only).
+An Android workout-data migration tool that syncs workout records (FIT/GPX) across **iGPSPORT (China / International) / Xingzhe / Magene / Blackbird / Bryton / Giant / Outbase / Intervals.icu / Garmin (International / China) / COROS (China / International) / Wahoo / Strava / MyWhoosh / Zwift / Keep / Codoon / Zepp / Komoot / ThinkRider / CyCity / Suunto / 2bulu / Fitbit / Polar / Withings / TrainingPeaks** — 25+ platforms in total. It supports transfers between China and international regions. Capability boundaries are stated as they are: Bryton supports download (FIT/GPX) with upload still in development; Giant and Outbase support upload only; MyWhoosh, Zwift, Codoon and Zepp are download-only sources; Keep supports download plus semi-automatic import; Strava is an upload target only (web upload, requires web login) — a download branch exists in the code but needs your own Strava API client credentials and none are built in; Suunto's OAuth2 code is wired up but its built-in client credentials are empty, so you must supply your own before it works; 2bulu can verify a login, but records are read from the local cache only and the upload call is not implemented, so it cannot sync normally yet; Fitbit only fetches the activity list with no file download; Polar, Withings and TrainingPeaks are lab skeletons and currently unusable; the local folder is on-device storage, not a platform.
 
 > 📋 版本更新日志已移至文末：[📋 更新日志](#-更新日志)
 
@@ -28,12 +28,12 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 |------|------|
 | 应用名称 | 鸡翅幸哲迈进OB(开发体验版) |
 | 包名 | `com.jichi.ob.dev` |
-| 当前版本 | v9.8.4 |
+| 当前版本 | v9.8.5 |
 | 最低系统 | Android 8.0 (API 26) |
 | 目标系统 | Android 16 (API 36) |
 | 开发语言 | Kotlin |
 | 稳定版下载 | [点击下载稳定版](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase)（日常使用建议稳定版，更加稳定） |
-| 体验版下载 | [v9.8.4 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/jichi-ob-dev-9.8.4.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
+| 体验版下载 | [v9.8.5 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.5/jichi-ob-dev-9.8.5.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
 | iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.4 未签名 IPA，需自签安装，见下方说明） |
 | 用户手册 | [v9.8.4 完整使用手册 (PDF)](docs/manual-v9.8.4.pdf) |
 | 联系我们 | [加入Outbase俱乐部](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f)（反馈问题、测试新功能、与主理人交流） |
@@ -72,7 +72,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 登录 | 顶部品牌横幅；一键登录检测（检测按钮 + 自动检查登录态开关）；Outbase 独立专区；已登录平台(8)以卡片展示条数与上/下传统计，可重新登录；底部四 Tab |
 | 数据同步设置 | 数据来源（单选）、同步目标（可多选，Keep 标注半自动导入）；提示已隐藏的来源/目标数量；同步数量与跳过条数滑块；迈金坐标 GCJ-02→WGS-84 三开关（七牛云建议关、fit_content 建议开、文件夹本地转换） |
 | 同步 | 同步任务卡片（多来源×多目标，可运行、增量自动）、新建任务；统计卡片（上传/跳过/失败）；后台自动同步（检测间隔 15 分钟，WorkManager 跨开机恢复）；开始同步，停止/测试/复制/清记忆；运行日志（前台显示最近 3 条，可看完整日志、暂停滚动、清空） |
-| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.8.4)；开源免费与赞赏支持 |
+| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.8.5)；开源免费与赞赏支持 |
 
 > **v7.7.7 起全面 UI 重塑**：扁平化、清新、前卫的设计风格（参考现代移动端设计语言），主色统一为天蓝 `#2B8CFF`，四个页面风格继承统一；平台品牌色小圆点是设计亮点（设置页选中时圆点点亮为对应品牌色）。
 
@@ -136,6 +136,12 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | MyWhoosh | 账号+密码登录（纯API） |
 | Zwift | 账号+密码登录（纯API） |
 | CyCity | 手机号+密码登录 |
+| 两步路（户外助手） | 网页账号登录（浏览器内登录后保存 Cookie） |
+| TrainingPeaks | OAuth2 授权登录（实验室，未实现同步） |
+| Fitbit | OAuth2 授权登录（实验室，仅活动列表） |
+| Polar | OAuth2 授权登录（实验室骨架） |
+| Withings | OAuth2 授权登录（实验室骨架） |
+| 本地文件夹 | 系统文件夹授权（本机存储目标，非平台） |
 
 > ⚠️ **佳明账号**：若开启两步验证(MFA)，需先在佳明App中关闭，当前版本不支持MFA验证码输入。**佳明对频繁登录有风控（限流/人机验证）**：请保证账号密码一次性输对，勿同时登录开发体验版与正式版；若登录失败提示风控，请勿反复尝试，过几小时或次日再登录。
 
@@ -309,7 +315,7 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 | **行者** | ✅ | ✅ | 行者APP数据，官方开放API |
 | **迈金** | ✅ | ✅ | 顽鹿OTM API直传上传（v7.6.3），支持GCJ-02→WGS84坐标转换；支持接收 Intervals.icu 课表下发（v9.7.5） |
 | **智骑 ThinkRider** | ✅ | ✅ | v9.7.5 新增：训练记录下载（按记录导出 FIT）+ 上传直传，双向互传 |
-| **Intervals.icu** | ✅ | ➖ | 课表下载 + 课表推送下发到 iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿)（v9.7.5 起新增智骑、迈金） |
+| **Intervals.icu** | ✅ | ✅ | 活动/FIT 下载 + FIT 上传（双向，官方开放 API）；课表下载并推送下发到 iGPSPORT / 百锐腾 / 智骑 / 迈金(顽鹿)（v9.7.5 起新增智骑、迈金） |
 | **黑鸟单车** | ✅ | ✅ | v7.6.5起导出为标准FIT（含累计distance），各平台解析一致 |
 | **百锐腾** | ✅ | 🚧 活动上传开发中 | v8.8.0起支持FIT下载（DDP协议）；支持接收 Intervals.icu 课表推送 |
 | **捷安特** | ❌ | ✅ | 捷安特骑行，账号密码纯API直传（v7.7.4），暂不支持下载 |
@@ -318,16 +324,23 @@ A: 这是高驰分页逻辑的 bug——活动列表接口每页最多返回200�
 | **佳明中国** | ✅ | ✅ | Garmin Connect中国区，mobile SSO+DI Token（参考garth库），v7.9.0起 DI Token 直连 connectapi 取数/上传，速度与国际区一致 |
 | **高驰中国** | ✅ | ✅ | COROS中国区，OSS+fit/import上传 |
 | **高驰国际** | ✅ | ✅ | COROS国际/欧洲区，AWS S3上传 |
-| **Strava** | ❌ | ✅ | 仅作上传目标，网页授权登录 |
+| **Strava** | ❌ | ✅ | 仅作上传目标（网页版上传，需网页登录）；代码内有下载分支，但需自备 Strava API 客户端凭证，App 未内置，来源侧不提供 |
 | **Wahoo** | ✅ | ✅ | Wahoo官方API，直接登录+base64编码上传+轮询状态 |
 | **Keep** | ✅ | ⚠️ 半自动 | 手机号+密码纯API登录，跑步/骑行/徒步记录下载为GPX（v7.9.2，自动识别运动类型）；上传为半自动引导（生成FIT后在Keep App手动导入） |
 | **咕咚** | ✅ | ❌ | 咕咚运动数据，手机号+密码纯API登录（v7.9.5），Hike/Run/Ride 下载为GPX；官方无开放上传API |
 | **Zepp** | ✅ | ❌ | 华米Zepp/小米运动数据，邮箱/手机号+密码纯API登录（v7.9.5），跑步/健走/骑行等下载为GPX；官方无开放上传API |
 | **Komoot** | ✅ | ✅ | Komoot运动数据，邮箱+密码官方内部API登录（v7.9.6，参考Kompy开源方案），跑步/骑行/徒步等下载为GPX、上传支持FIT/GPX（sport自动映射）；国际平台WGS-84坐标无需转换 |
-| **Suunto** | ✅ | ✅ | 松拓运动数据，OAuth2授权登录（v7.9.6，参考suunto-mcp开源方案，需apizone开发者凭证），下载FIT/上传仅FIT（GPX自动转FIT）；国际平台WGS-84坐标无需转换 |
+| **Suunto** | ✅ | ✅ | 松拓运动数据，OAuth2授权登录（v7.9.6，参考suunto-mcp开源方案，需apizone开发者凭证），下载FIT/上传仅FIT（GPX自动转FIT）；国际平台WGS-84坐标无需转换；⚠️ 内置客户端凭证为空（未内置 CLIENT_ID/SECRET），需自备 apizone 凭证后才可用 |
 | **MyWhoosh** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（账号密码API登录） |
 | **Zwift** | ✅ | ❌ | 虚拟骑行平台，仅作下载数据源（S3直链下载） |
 | **CyCity** | ✅ | ✅ | 手机号+密码登录，骑行记录下载 FIT、上传导入 FIT，双向互传；真机待确认，建议先传一条验证 |
+| **iGPSPORT 国际** | ✅ | ✅ | iGPSPORT 国际区，官方第三方上传 API，FIT 直传，双向互传 |
+| **两步路（户外助手）** | ⚠️ 仅缓存 | ❌ | 网页账号登录可校验登录态；运动记录仅读取本地缓存、上传接口未实现（只记日志不发送），暂不能正常同步 |
+| **Fitbit** | ⚠️ 仅列表 | ❌ | 实验室 OAuth2：仅能拉取活动列表，无 FIT/GPX 文件下载，不能作为正常来源 |
+| **Polar** | ❌ | ❌ | 实验室骨架，未实现同步 |
+| **Withings** | ❌ | ❌ | 实验室骨架，未实现同步 |
+| **TrainingPeaks** | ❌ | ❌ | 实验室骨架：OAuth 授权配置在，但无同步实现，课表与记录都传不出去 |
+| **本地文件夹** | — | ✅ | 手机本机存储目标（非平台），按记录标题生成文件 |
 
 **支持的同步组合**：
 - 任意平台 → Outbase 上传
@@ -405,7 +418,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 ### 🏢 平台鸣谢
 
-感谢iGPSPORT、行者、迈金、黑鸟单车、百锐腾、捷安特、Outbase、佳明、高驰、Wahoo、Keep、咕咚、Zepp、Komoot、Suunto、智骑 ThinkRider、CyCity 为运动用户提供的数据记录与存储服务。
+感谢 iGPSPORT（国内/国际）、行者、迈金、黑鸟单车、百锐腾、捷安特、高驰（中国/国际）、佳明（国际/中国）、Wahoo、Outbase、Strava、Zwift、MyWhoosh、Keep、咕咚、Zepp、Komoot、智骑 ThinkRider、CyCity、Intervals.icu、两步路、Suunto、Fitbit、Polar、Withings、TrainingPeaks 为运动用户提供的数据记录与存储服务。
 
 - iGPSPORT迹驰 — [Innovation for Great Performance @ SPORTS](https://www.igpsport.com)
 - 行者 — [虽千万里 吾往矣](https://www.imxingzhe.com)
@@ -434,7 +447,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 再往后，需求又往前走了一步。有人想把 iGPSPORT 的记录同步到迈金，也有人正好相反，想从迈金同步回 iGPSPORT。既然单向的路已经走通，何不让平台之间彼此相通？于是有了开发体验版「鸡翅幸哲迈进OB」，开始做多平台互传。
 
-互传听起来只是多走几个方向，真正做起来，工作量却远比单向同步大得多。每个平台都要单独适配；同一份 FIT 文件，到了不同平台手里，解析的规矩并不一样，时间怎么算、数据怎么接收、哪些字段认、哪些不认，都可能冒出新的问题。常常是这边刚传通，那边又对不上；一个问题改好，另一个平台、另一个账号又出现新的情况。从 6.x 一路迭代到今天的 9.8.4，这个软件就是这样在一次次反馈、一次次修改里慢慢长大的。
+互传听起来只是多走几个方向，真正做起来，工作量却远比单向同步大得多。每个平台都要单独适配；同一份 FIT 文件，到了不同平台手里，解析的规矩并不一样，时间怎么算、数据怎么接收、哪些字段认、哪些不认，都可能冒出新的问题。常常是这边刚传通，那边又对不上；一个问题改好，另一个平台、另一个账号又出现新的情况。从 6.x 一路迭代到今天的 9.8.5，这个软件就是这样在一次次反馈、一次次修改里慢慢长大的。
 
 说实话，我自己的需求，在 6.x 的时候其实就已经满足了。后来接进来的许多平台，我平时甚至用不上。支撑我继续往下做的，是看到越来越多的人真的在用它：记录不再被困在某一个平台里，想汇到 Outbase 可以汇，想在二十多个平台之间互传、单向同步也有路可走。运动数据能够自然流动，这件事本身，就值得开心。
 
@@ -495,6 +508,10 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ---
 
 ## 📋 更新日志
+
+### v9.8.5
+- 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。
+- 版本号 9.8.5（versionCode 98005）
 
 ### v9.8.4
 - 修复咕咚轨迹下载为空，室内轨迹冲编译。

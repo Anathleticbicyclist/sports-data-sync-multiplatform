@@ -202,6 +202,8 @@
 
     move-result-object p1
 
+    invoke-static/range {v8 .. v8}, Lcom/jichi/ob/api/UploadPipeline;->gapAfter(Ljava/lang/Object;)V
+
     return-object p1
 .end method
 

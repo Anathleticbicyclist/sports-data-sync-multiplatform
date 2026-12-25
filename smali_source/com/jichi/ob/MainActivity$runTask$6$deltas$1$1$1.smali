@@ -292,7 +292,7 @@
 
     iput v2, p0, Lcom/jichi/ob/MainActivity$runTask$6$deltas$1$1$1;->label:I
 
-    invoke-static/range {v3 .. v10}, Lcom/jichi/ob/MainActivity;->access$uploadOneToTarget(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;[BLjava/io/File;Ljava/lang/String;Lcom/jichi/ob/model/DataSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static/range {v3 .. v10}, Lcom/jichi/ob/api/UploadPipeline;->consumeDelta(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 

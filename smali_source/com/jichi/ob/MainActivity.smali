@@ -1070,7 +1070,7 @@
     sput-object v0, Lcom/jichi/ob/MainActivity;->Companion:Lcom/jichi/ob/MainActivity$Companion;
 
     .line 97
-    const-string/jumbo v0, "v9.8.4"
+    const-string/jumbo v0, "v9.8.5"
 
     sput-object v0, Lcom/jichi/ob/MainActivity;->APP_VERSION:Ljava/lang/String;
 
@@ -25592,6 +25592,7 @@ packed-switch v0, :pswitch_data_0
     invoke-virtual {v7}, Lcom/jichi/ob/api/UploadEngine$UploadResult;->getMessage()Ljava/lang/String;
 
     move-result-object v2
+    invoke-static {v2}, Lcom/jichi/ob/api/UploadPipeline;->noteUploadMsg(Ljava/lang/String;)V
 
     new-instance v3, Ljava/lang/StringBuilder;
 
@@ -25866,6 +25867,8 @@ packed-switch v0, :pswitch_data_0
 # virtual methods
 .method public final checkAllLogins$app_devRelease(Lkotlin/jvm/functions/Function3;)V
     .locals 7
+
+    invoke-static {}, Lcom/jichi/ob/api/AutoHeal;->resetCheckHealed()V
 
     # ===== v9.7.5 智骑登录检查（独立编译生成桥 ThinkRiderCheck；不手改协程状态机）=====
     iget-object v0, p0, Lcom/jichi/ob/MainActivity;->prefs:Lcom/jichi/ob/util/PrefsManager;
@@ -27576,6 +27579,8 @@ packed-switch v0, :pswitch_data_0
     invoke-direct {v8, v11}, Lcom/jichi/ob/api/TwoBuluApi;-><init>(Landroid/content/Context;)V
 
     iput-object v8, v1, Lcom/jichi/ob/MainActivity;->twoBuluApi:Lcom/jichi/ob/api/TwoBuluApi;
+
+    invoke-static {v1}, Lcom/jichi/ob/api/AutoHeal;->kick(Ljava/lang/Object;)V
 
     .line 380
     new-instance v8, Lcom/jichi/ob/api/UploadEngine;

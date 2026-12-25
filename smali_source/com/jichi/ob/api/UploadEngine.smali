@@ -1286,6 +1286,30 @@
 
 .method private final uploadToBlackbird(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
     .locals 30
+    move-object/from16 v0, p3
+
+    invoke-virtual {v0}, Lcom/jichi/ob/model/ActivityRecord;->getSource()Lcom/jichi/ob/model/DataSource;
+
+    move-result-object v0
+
+    sget-object v1, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    if-ne v0, v1, :tr_nb
+
+    sget-object v0, Lcom/jichi/ob/api/ThinkRiderApi;->Companion:Lcom/jichi/ob/api/ThinkRiderApi$Companion;
+
+    move-object/from16 v1, p2
+
+    invoke-virtual {v0, v1}, Lcom/jichi/ob/api/ThinkRiderApi$Companion;->rebuildForStrictPlatforms([B)[B
+
+    move-result-object v0
+
+    if-eqz v0, :tr_nb
+
+    move-object/from16 p2, v0
+
+    :tr_nb
+
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -9370,6 +9394,8 @@
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_3
 
+    invoke-static {}, Lcom/jichi/ob/api/UploadPipeline;->cv0()V
+
     .line 580
     :try_start_2
     sget-object v9, Lcom/jichi/ob/GpxToFitConverter;->INSTANCE:Lcom/jichi/ob/GpxToFitConverter;
@@ -9621,6 +9647,8 @@
     move-object/from16 v2, p0
 
     .line 608
+    invoke-static {}, Lcom/jichi/ob/api/UploadPipeline;->cv1()V
+
     :try_start_4
     iget-object v7, v2, Lcom/jichi/ob/api/UploadEngine;->client:Lokhttp3/OkHttpClient;
 
@@ -9628,9 +9656,13 @@
 
     move-result-object v1
 
+    invoke-static {}, Lcom/jichi/ob/api/UploadPipeline;->up0()V
+
     invoke-interface {v1}, Lokhttp3/Call;->execute()Lokhttp3/Response;
 
     move-result-object v1
+
+    invoke-static {}, Lcom/jichi/ob/api/UploadPipeline;->up1()V
 
     check-cast v1, Ljava/io/Closeable;
     :try_end_4
@@ -13261,6 +13293,40 @@
 # virtual methods
 .method public final upload(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
     .locals 9
+    sget-object v0, Lcom/jichi/ob/model/DataSource;->THINKRIDER:Lcom/jichi/ob/model/DataSource;
+
+    if-ne p1, v0, :tr_not_up
+
+    iget-object v0, p0, Lcom/jichi/ob/api/UploadEngine;->outbaseBridge$delegate:Lkotlin/Lazy;
+
+    invoke-interface {v0}, Lkotlin/Lazy;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Lcom/jichi/ob/util/WebBridge;
+
+    sget-object v1, Lcom/jichi/ob/api/ThinkRiderApi;->Companion:Lcom/jichi/ob/api/ThinkRiderApi$Companion;
+
+    move-object v2, v1
+
+    move-object/from16 v3, p2
+
+    move-object/from16 v4, p3
+
+    move-object/from16 v5, p4
+
+    move-object v6, v0
+
+    move-object/from16 v7, p6
+
+    invoke-virtual/range {v2 .. v7}, Lcom/jichi/ob/api/ThinkRiderApi$Companion;->uploadFromEngine(Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Lcom/jichi/ob/util/WebBridge;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    return-object v0
+
+    :tr_not_up
+
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",

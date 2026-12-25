@@ -1385,7 +1385,7 @@
 .end method
 
 .method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-    .locals 69
+    .locals 71
 
     move-object/from16 v1, p0
 
@@ -1499,6 +1499,12 @@
     invoke-static/range {p1 .. p1}, Lkotlin/ResultKt;->throwOnFailure(Ljava/lang/Object;)V
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    iget-object v0, v1, Lcom/jichi/ob/MainActivity$runTask$6;->this$0:Lcom/jichi/ob/MainActivity;
+
+    invoke-static/range {v0 .. v0}, Lcom/jichi/ob/api/UploadPipeline;->init(Ljava/lang/Object;)V
+
+    invoke-static/range {v0 .. v0}, Lcom/jichi/ob/api/AutoHeal;->kickSync(Ljava/lang/Object;)V
 
     move-object/from16 v0, p1
 
@@ -8218,7 +8224,7 @@
     move-object/from16 v7, v57
 
     :try_start_6b
-    invoke-static/range {v6 .. v13}, Lcom/jichi/ob/MainActivity;->access$uploadOneToTarget(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;[BLjava/io/File;Ljava/lang/String;Lcom/jichi/ob/model/DataSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static/range {v6 .. v13}, Lcom/jichi/ob/api/UploadPipeline;->consumeDelta(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v6
     :try_end_6b
@@ -8987,7 +8993,7 @@
 
     iput v10, v1, Lcom/jichi/ob/MainActivity$runTask$6;->label:I
 
-    const-wide/16 v10, 0x96
+    const-wide/16 v10, 0x0
 
     invoke-static {v10, v11, v6}, Lkotlinx/coroutines/DelayKt;->delay(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 

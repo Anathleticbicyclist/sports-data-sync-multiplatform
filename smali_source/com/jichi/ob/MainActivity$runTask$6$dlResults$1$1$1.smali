@@ -656,7 +656,7 @@
     move-object/from16 v19, v7
 
     :try_start_3
-    invoke-static/range {v16 .. v21}, Lcom/jichi/ob/MainActivity;->access$downloadActivity(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static/range {v16 .. v21}, Lcom/jichi/ob/api/UploadPipeline;->timedDownload(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;ZLjava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v3
     :try_end_3
@@ -914,6 +914,22 @@
     :catch_1
     :goto_2
     :try_start_b
+    iget-object v10, v1, Lcom/jichi/ob/MainActivity$runTask$6$dlResults$1$1$1;->this$0:Lcom/jichi/ob/MainActivity;
+
+    iget-object v11, v1, Lcom/jichi/ob/MainActivity$runTask$6$dlResults$1$1$1;->$source:Lcom/jichi/ob/model/DataSource;
+
+    move-object v12, v4
+
+    iget-object v13, v1, Lcom/jichi/ob/MainActivity$runTask$6$dlResults$1$1$1;->$targets:Lkotlin/jvm/internal/Ref$ObjectRef;
+
+    iget-object v13, v13, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+
+    move-object v14, v3
+
+    move-object v15, v6
+
+    invoke-static/range {v10 .. v15}, Lcom/jichi/ob/api/UploadPipeline;->uploadRecord(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;[BLjava/io/File;)V
+
     new-instance v0, Lcom/jichi/ob/MainActivity$runTask$6$Downloaded;
 
     invoke-direct {v0, v4, v3, v6}, Lcom/jichi/ob/MainActivity$runTask$6$Downloaded;-><init>(Lcom/jichi/ob/model/ActivityRecord;[BLjava/io/File;)V

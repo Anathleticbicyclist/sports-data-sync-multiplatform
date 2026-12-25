@@ -995,6 +995,45 @@
 .method private static final invokeSuspend$lambda$5(Lcom/jichi/ob/MainActivity;Ljava/util/ArrayList;Lkotlin/jvm/internal/Ref$IntRef;Lkotlin/jvm/internal/Ref$IntRef;Lkotlin/jvm/internal/Ref$IntRef;Lkotlin/jvm/functions/Function3;)V
     .locals 4
 
+    invoke-static {p1}, Lcom/jichi/ob/api/AutoHeal;->dropHealed(Ljava/util/List;)I
+    move-result v0
+
+    invoke-static {}, Lcom/jichi/ob/api/AutoHeal;->getCheckHealed()I
+    move-result v2
+
+    sub-int/2addr v2, v0
+
+    if-gez v2, :r4_extra_clamp
+
+    const/4 v2, 0x0
+
+    :r4_extra_clamp
+    add-int/2addr v2, v0
+
+    if-eqz v2, :r4_refresh_done
+
+    iget v1, p3, Lkotlin/jvm/internal/Ref$IntRef;->element:I
+
+    add-int/2addr v1, v2
+
+    iput v1, p3, Lkotlin/jvm/internal/Ref$IntRef;->element:I
+
+    :r4_refresh_done
+    if-eqz v0, :check_heal_cnt_done
+
+    iget v1, p4, Lkotlin/jvm/internal/Ref$IntRef;->element:I
+
+    sub-int/2addr v1, v0
+
+    if-gez v1, :check_heal_clamp
+
+    const/4 v1, 0x0
+
+    :check_heal_clamp
+    iput v1, p4, Lkotlin/jvm/internal/Ref$IntRef;->element:I
+
+    :check_heal_cnt_done
+
     .line 1655
     check-cast p1, Ljava/util/List;
 
@@ -7219,6 +7258,8 @@
     move-result v14
 
     aget v13, v13, v14
+
+    if-eqz v13, :tr_guard_tr
     :try_end_78
     .catch Ljava/lang/Exception; {:try_start_78 .. :try_end_78} :catch_33
 
@@ -7627,7 +7668,7 @@
     const/4 v0, 0x0
 
     :cond_53
-    invoke-virtual {v0, v7}, Lcom/jichi/ob/util/PrefsManager;->clearCredential(Lcom/jichi/ob/model/DataSource;)V
+    invoke-static {v0, v7}, Lcom/jichi/ob/api/CredentialKeeper;->clearOnInvalid(Ljava/lang/Object;Ljava/lang/Object;)V
 
     .line 1650
     iget-object v0, v1, Lcom/jichi/ob/MainActivity$checkAllLogins$1;->this$0:Lcom/jichi/ob/MainActivity;
@@ -7661,6 +7702,7 @@
     move-result-object v0
 
     invoke-virtual {v0, v7}, Lcom/jichi/ob/util/PrefsManager;->markReloginFail(Lcom/jichi/ob/model/DataSource;)V
+    invoke-static {v0, v7}, Lcom/jichi/ob/api/AutoHeal;->tryHealFromCheck(Ljava/lang/Object;Ljava/lang/Object;)V
 
     const-string/jumbo v2, "\u672c\u6b21\u81ea\u52a8\u91cd\u767b\u5931\u8d25\uff0c\u5df2\u4fdd\u7559\u8d26\u53f7\u5bc6\u7801\u4e0etoken\uff0c\u4e0b\u6b21\u542f\u52a8\u7ee7\u7eed\u91cd\u8bd5"
 
@@ -7810,4 +7852,11 @@
         :pswitch_1d
         :pswitch_1c
     .end packed-switch
+    :tr_guard_tr
+
+    invoke-static {}, Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;
+
+    move-result-object v0
+
+    return-object v0
 .end method

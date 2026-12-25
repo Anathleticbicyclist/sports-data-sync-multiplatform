@@ -875,11 +875,16 @@
 .end method
 
 .method public static final synthetic access$setDetected$p(Lcom/jichi/ob/ui/LoginWebActivity;Z)V
-    .locals 0
+    .locals 1
 
     .line 42
     iput-boolean p1, p0, Lcom/jichi/ob/ui/LoginWebActivity;->detected:Z
 
+    if-eqz p1, :cond_web_hint_done
+
+    invoke-static {p0}, Lcom/jichi/ob/api/CredentialKeeper;->onWebLoginDetected(Ljava/lang/Object;)V
+
+    :cond_web_hint_done
     return-void
 .end method
 

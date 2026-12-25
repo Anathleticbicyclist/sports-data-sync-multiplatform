@@ -1183,7 +1183,7 @@
 .end method
 
 .method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
-    .locals 68
+    .locals 70
 
     move-object/from16 v1, p0
 
@@ -1248,6 +1248,12 @@
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_1
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    iget-object v0, v1, Lcom/jichi/ob/MainActivity$startSync$5;->this$0:Lcom/jichi/ob/MainActivity;
+
+    invoke-static/range {v0 .. v0}, Lcom/jichi/ob/api/UploadPipeline;->init(Ljava/lang/Object;)V
+
+    invoke-static/range {v0 .. v0}, Lcom/jichi/ob/api/AutoHeal;->kickSync(Ljava/lang/Object;)V
 
     goto/16 :goto_4b
 
@@ -3552,6 +3558,9 @@
 
     aget v6, v6, v7
 
+    if-eqz v6, :tr_nocb_log
+
+
     const/4 v15, 0x1
 
     if-eq v6, v15, :cond_c
@@ -3966,6 +3975,8 @@
     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v0
+
+    invoke-static {v1, v2, v5}, Lcom/jichi/ob/api/UploadPipeline;->attach(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
 
     move-object/from16 p1, v13
 
@@ -4813,7 +4824,7 @@
     move-object/from16 v27, v7
 
     :try_start_1f
-    invoke-static/range {v24 .. v31}, Lcom/jichi/ob/MainActivity;->downloadActivity$default(Lcom/jichi/ob/MainActivity;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/DataSource;Lcom/jichi/ob/model/ActivityRecord;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+    invoke-static/range {v24 .. v31}, Lcom/jichi/ob/api/UploadPipeline;->pipedDownload(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v0
     :try_end_1f
@@ -6687,7 +6698,7 @@
 
     move-object/from16 v24, p1
 
-    invoke-virtual/range {v4 .. v10}, Lcom/jichi/ob/api/UploadEngine;->upload(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static/range {v4 .. v10}, Lcom/jichi/ob/api/UploadPipeline;->pipedUpload(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;[BLjava/lang/Object;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
     move-result-object v4
 
@@ -7827,7 +7838,7 @@
 
     move-object/from16 v14, v24
 
-    invoke-virtual/range {v8 .. v14}, Lcom/jichi/ob/api/UploadEngine;->upload(Lcom/jichi/ob/model/DataSource;Ljava/lang/String;[BLcom/jichi/ob/model/ActivityRecord;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static/range {v8 .. v14}, Lcom/jichi/ob/api/UploadPipeline;->pipedUpload(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;[BLjava/lang/Object;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
     move-result-object v8
 
@@ -8617,7 +8628,7 @@
 
     iput v0, v1, Lcom/jichi/ob/MainActivity$startSync$5;->label:I
 
-    const-wide/16 v10, 0x96
+    const-wide/16 v10, 0x0
 
     invoke-static {v10, v11, v9}, Lkotlinx/coroutines/DelayKt;->delay(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 
@@ -9389,4 +9400,14 @@
         :pswitch_1
         :pswitch_0
     .end packed-switch
+
+    :tr_nocb_log
+
+    iget-object v5, v1, Lcom/jichi/ob/MainActivity$startSync$5;->this$0:Lcom/jichi/ob/MainActivity;
+
+    const-string v6, "ℹ️ [会话预校验] 目标无需会话校验，继续同步（仅行者/Outbase需校验）"
+
+    invoke-static {v5, v6}, Lcom/jichi/ob/MainActivity;->access$appendLog(Lcom/jichi/ob/MainActivity;Ljava/lang/String;)V
+
+    goto :goto_8
 .end method

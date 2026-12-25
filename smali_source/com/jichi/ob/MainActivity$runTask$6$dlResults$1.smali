@@ -412,13 +412,14 @@
 
     check-cast v5, Lkotlin/jvm/functions/Function2;
 
-    const/4 v6, 0x3
+    const/4 v6, 0x2
 
     const/4 v7, 0x0
 
     move-object v9, v3
 
-    const/4 v3, 0x0
+    invoke-static {}, Lcom/jichi/ob/api/UploadPipeline;->downloadContext()Lkotlin/coroutines/CoroutineContext;
+    move-result-object v3
 
     const/4 v4, 0x0
 
