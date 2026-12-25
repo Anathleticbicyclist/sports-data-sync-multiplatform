@@ -407,24 +407,36 @@ private final class GarminEngine {
         if isCN {
             if let cred = await loginMobile(email: username, password: password) {
                 saveCredential(cred)
+                // 9.8.5 手动登录成功写回账号密码（只写回，不新增任何自动登录尝试；
+                // 佳明自愈仍不自动重登，冷却/429 口径不变）。
+                LoginStore.saveCredentials(username: username, password: password, for: source)
                 GarminCooldownStore.clearCooldown(source: source, email: username, channels: ssoChannels)
                 return
             }
             if lastAuthError != nil { throw PlatformError.authFailed(lastAuthError!) }
             if let cred = await loginOAuth1(email: username, password: password) {
                 saveCredential(cred)
+                // 9.8.5 手动登录成功写回账号密码（只写回，不新增任何自动登录尝试；
+                // 佳明自愈仍不自动重登，冷却/429 口径不变）。
+                LoginStore.saveCredentials(username: username, password: password, for: source)
                 GarminCooldownStore.clearCooldown(source: source, email: username, channels: ssoChannels)
                 return
             }
         } else {
             if let cred = await loginOAuth1(email: username, password: password) {
                 saveCredential(cred)
+                // 9.8.5 手动登录成功写回账号密码（只写回，不新增任何自动登录尝试；
+                // 佳明自愈仍不自动重登，冷却/429 口径不变）。
+                LoginStore.saveCredentials(username: username, password: password, for: source)
                 GarminCooldownStore.clearCooldown(source: source, email: username, channels: ssoChannels)
                 return
             }
             if lastAuthError != nil { throw PlatformError.authFailed(lastAuthError!) }
             if let cred = await loginMobile(email: username, password: password) {
                 saveCredential(cred)
+                // 9.8.5 手动登录成功写回账号密码（只写回，不新增任何自动登录尝试；
+                // 佳明自愈仍不自动重登，冷却/429 口径不变）。
+                LoginStore.saveCredentials(username: username, password: password, for: source)
                 GarminCooldownStore.clearCooldown(source: source, email: username, channels: ssoChannels)
                 return
             }

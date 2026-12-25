@@ -124,6 +124,20 @@ struct CodoonAPI: PlatformAPI, CoordinateConvertible {
     /// 下载一条活动：户外按 route_id 查详情 → points 构建 GPX；
     /// 室内无 GPS 点 → 生成带统计/心率的 FIT（无坐标）；字段不足明确拦截，不生成空文件。
     func downloadActivity(_ activity: ActivityRecord) async throws -> Data {
+        do {
+            return try await downloadActivityOnce(activity)
+        } catch let e as PlatformError {
+            // 9.8.5 咕咚自愈补下载路径：401 用已存账号密码重登一次（login 成功会
+            // 写回新 token+账号密码）再重试；列表路径原本已有同款自愈。
+            if case .authFailed(let msg) = e, msg.contains("401") {
+                try await relogin()
+                return try await downloadActivityOnce(activity)
+            }
+            throw e
+        }
+    }
+
+    private func downloadActivityOnce(_ activity: ActivityRecord) async throws -> Data {
         let token = try requireToken()
         let routeId = activity.remoteId.isEmpty ? activity.id : activity.remoteId
         let (data, http) = try await postJson(token: token, path: "/api/get_single_log",

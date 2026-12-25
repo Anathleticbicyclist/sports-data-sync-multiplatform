@@ -617,6 +617,11 @@ final class SyncEngine: ObservableObject {
             sourcePlatform = magene
         }
         do {
+            if await !sourcePlatform.isLoggedIn() {
+                // 9.8.5 同步前自愈：token 没了但账号密码还在时，先自动重登一次
+                // （佳明/Keep 不在自愈名单，绝不新增自动登录尝试）。
+                _ = await healLogin(source)
+            }
             guard await sourcePlatform.isLoggedIn() else {
                 log("请先登录\(source.displayName)", level: .fail)
                 return (0, 0, 1)
@@ -625,101 +630,231 @@ final class SyncEngine: ObservableObject {
                 self.log("━━━━━━━━━━━━━━━━━━━━━━")
                 self.log("🚀 开始同步：\(source.displayName) → \(targets.map(\.displayName).joined(separator: "、"))（跳过\(task.skipCount)，同步\(task.syncCount)条）")
             }
-            let records = try await sourcePlatform.fetchActivities(limit: task.syncCount, skip: task.skipCount)
+            let records: [ActivityRecord]
+            do {
+                records = try await sourcePlatform.fetchActivities(limit: task.syncCount, skip: task.skipCount)
+            } catch let e as PlatformError where Self.isAuthError(e) {
+                // 列表拉取遇登录失效：自愈重登一次再拉（带冷却，见 healLogin）。
+                guard await healLogin(source) else { throw e }
+                records = try await sourcePlatform.fetchActivities(limit: task.syncCount, skip: task.skipCount)
+            }
+            // 9.8.5 记录级并行：来源与目标都不含佳明/Keep 时最多 3 条并行；
+            // 含佳明或 Keep 一律串行（佳明限流、Keep 半自动导出都要串行）。
+            let serialOnly = Self.isSerialOnly(source) || targets.contains(where: Self.isSerialOnly)
+            if serialOnly || records.count <= 1 {
+                var ok = 0, skipped = 0, failed = 0
+                for record in records {
+                    if stopped || Task.isCancelled { break }
+                    let r = await processRecord(record, source: source, sourcePlatform: sourcePlatform,
+                                                targets: targets, opts: opts)
+                    ok += r.0; skipped += r.1; failed += r.2
+                }
+                return (ok, skipped, failed)
+            }
             var ok = 0, skipped = 0, failed = 0
-            for record in records {
+            var index = 0
+            while index < records.count {
                 if stopped || Task.isCancelled { break }
-                await MainActor.run { self.progressText = "正在处理「\(record.title)」" }
-                // 增量：该活动已同步到全部目标就整条跳过。
-                if opts.incremental && !opts.force, targets.allSatisfy({ isSynced(record: record, target: $0) }) {
-                    skipped += 1
-                    await MainActor.run { self.log("⏭️ 跳过已同步：\(record.title)", level: .skip) }
-                    continue
-                }
-                do {
-                    let data = try await sourcePlatform.downloadActivity(record)
-                    // Keep 轨迹解密失败时给用户可见提示（否则只会静默滑向单点兜底）：
-                    // KeepAPI 只置位、不记密钥/IV；fallback 链路本身不受影响。
-                    if source == .keep && KeepAPI.lastGeoDecryptFailed {
-                        await MainActor.run {
-                            self.log("⚠️ Keep 轨迹解密失败，已用备用方式：「\(record.title)」的轨迹可能只有一个点（里程与时长不受影响）", level: .info)
+                let chunk = Array(records[index..<min(index + 3, records.count)])
+                index += chunk.count
+                let results = await withTaskGroup(of: (Int, Int, Int).self) { group in
+                    for record in chunk {
+                        group.addTask {
+                            await self.processRecord(record, source: source, sourcePlatform: sourcePlatform,
+                                                     targets: targets, opts: opts)
                         }
                     }
-                    let savedURL: URL? = await MainActor.run { self.saveLocally(record: record, data: data) }
-                    let uploadFileName = normalizedUploadFileName(record: record, data: data, savedURL: savedURL)
-                    for target in targets {
-                        if stopped || Task.isCancelled { break }
-                        if opts.incremental && !opts.force, isSynced(record: record, target: target) { continue }
-                        // Keep 是半自动导入：不调上传接口。真的把 FIT 文件落到本地 Activities 目录
-                        //（已是 FIT 就用刚保存的文件；GPX 先转 FIT 再落盘），文件 URL 追加进
-                        // keepExportURLs，等用户在 SyncView 分享后去 Keep App 内手动导入。
-                        // 没分享前不记成功、不记已同步、不计上传数。
-                        if target.isSemiAutoUpload {
-                            if let exportURL = keepExportFileURL(record: record, data: data, savedURL: savedURL) {
-                                await MainActor.run {
-                                    self.keepExportURLs.append(exportURL)
-                                    self.keepExportSyncKeys[exportURL] = self.syncKey(record: record, target: target)
-                                }
-                                await MainActor.run {
-                                    self.log("📲 Keep 半自动导入：已生成 FIT 文件，请分享后在 Keep App 内手动导入「\(record.title)」", level: .info)
-                                }
-                            } else {
-                                failed += 1
-                                await MainActor.run {
-                                    self.log("❌ Keep 导出失败：没能生成 FIT 文件「\(record.title)」", level: .fail)
-                                }
-                            }
-                            continue
-                        }
-                        guard let targetPlatform = platformProvider(target) else {
-                            failed += 1
-                            await MainActor.run { self.log("❌ \(target.displayName) 待接入：「\(record.title)」未上传", level: .fail) }
-                            continue
-                        }
-                        guard await targetPlatform.isLoggedIn() else {
-                            failed += 1
-                            await MainActor.run { self.log("❌ 请先登录\(target.displayName)", level: .fail) }
-                            continue
-                        }
-                        // 失败重试一次。
-                        var uploaded = false
-                        var lastError: Error?
-                        // 上传前适配（iGP 手动时区 / 行者 GPX 自动补偿 / 佳明伪装，
-                        // 见 adaptUploadData）：重试共用同一份已适配的数据。
-                        let uploadData = adaptUploadData(data, source: source, target: target,
-                                                         record: record, opts: opts)
-                        for _ in 0..<2 {
-                            do {
-                                try await targetPlatform.uploadActivity(
-                                    data: uploadData, fileName: uploadFileName, activity: record)
-                                uploaded = true
-                                break
-                            } catch {
-                                lastError = error
-                            }
-                        }
-                        if uploaded {
-                            markSynced(record: record, target: target)
-                            ok += 1
-                            await MainActor.run {
-                                self.log("✅ 已同步到\(target.displayName)：\(record.title)", level: .success)
-                                self.recordUpload(platformRawValue: target.rawValue)
-                            }
-                        } else {
-                            failed += 1
-                            await MainActor.run {
-                                self.log("❌ 上传到\(target.displayName)失败：\(record.title)（\(lastError?.localizedDescription ?? "未知错误")）", level: .fail)
-                            }
-                        }
-                    }
-                } catch {
-                    failed += 1
-                    await MainActor.run { self.log("❌ 下载失败：\(record.title)（\(error.localizedDescription)）", level: .fail) }
+                    var collected: [(Int, Int, Int)] = []
+                    for await r in group { collected.append(r) }
+                    return collected
                 }
+                for r in results { ok += r.0; skipped += r.1; failed += r.2 }
             }
             return (ok, skipped, failed)
         } catch {
             await MainActor.run { self.log("❌ 拉取\(source.displayName)活动列表失败：\(error.localizedDescription)", level: .fail) }
+            return (0, 0, 1)
+        }
+    }
+
+    // MARK: - 9.8.5 登录自愈 / 并行 / 计时
+
+    /// 佳明、Keep 永远串行（佳明限流冷却、Keep 半自动导入）。
+    private static func isSerialOnly(_ source: DataSource) -> Bool {
+        source == .garminIntl || source == .garminCN || source == .keep
+    }
+
+    private static func isAuthError(_ e: PlatformError) -> Bool {
+        switch e {
+        case .notLoggedIn, .authFailed(_): return true
+        default: return false
+        }
+    }
+
+    /// 可自愈平台：账号密码纯 API 登录且登录成功会写回账号密码的平台。
+    /// 佳明绝不自动重登（不增加登录尝试、不绕 9.8.3 冷却/429）；Keep 不自动重登；
+    /// 咕咚在平台内部已有 401 重登（列表+下载），引擎不再叠加；Wahoo 是 SAML 全流程
+    /// 且有 token 数量上限，不自动跑；网页 Cookie / OAuth / API Key 平台无密码可重登。
+    private static let healableSources: Set<DataSource> = [
+        .magene, .giant, .komoot, .zepp, .myWhoosh, .thinkRider, .cycity, .zwift,
+    ]
+
+    /// 同步前自愈：用已存账号密码重登一次。同一平台 10 分钟冷却（UserDefaults 记
+    /// 上次尝试时间，尝试前先记，失败也进冷却，防反复打登录接口）。
+    /// 成功返回 true；不在名单 / 无已存密码 / 冷却中 / 登录失败返回 false，不抛错。
+    private func healLogin(_ source: DataSource) async -> Bool {
+        guard Self.healableSources.contains(source),
+              let username = LoginStore.username(for: source), !username.isEmpty,
+              let password = LoginStore.password(for: source), !password.isEmpty,
+              let platform = platformProvider(source) else { return false }
+        let key = "heal_last_attempt_\(source.rawValue)"
+        let last = UserDefaults.standard.double(forKey: key)
+        guard Date().timeIntervalSince1970 - last >= 600 else { return false }
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
+        do {
+            try await platform.login(username: username, password: password)
+            await MainActor.run { self.log("🔄 \(source.displayName)登录已自动恢复") }
+            return true
+        } catch {
+            await MainActor.run {
+                self.log("⚠️ \(source.displayName)自动恢复登录失败：\(error.localizedDescription)", level: .fail)
+            }
+            return false
+        }
+    }
+
+    /// 处理一条记录：增量跳过 → 下载 → 逐目标上传，返回 (成功, 跳过, 失败)。
+    /// 串行与并行（最多 3 条）共用本方法；共享状态（日志/进度/已同步记忆/统计）
+    /// 一律经 MainActor 修改，并行时不互相踩。
+    private func processRecord(_ record: ActivityRecord, source: DataSource,
+                               sourcePlatform: any PlatformAPI,
+                               targets: [DataSource], opts: TaskOptions) async -> (Int, Int, Int) {
+        let recordStart = Date()
+        await MainActor.run { self.progressText = "正在处理「\(record.title)」" }
+        // 增量：该活动已同步到全部目标就整条跳过。
+        if opts.incremental && !opts.force {
+            let allSynced = await MainActor.run {
+                targets.allSatisfy { self.isSynced(record: record, target: $0) }
+            }
+            if allSynced {
+                await MainActor.run { self.log("⏭️ 跳过已同步：\(record.title)", level: .skip) }
+                return (0, 1, 0)
+            }
+        }
+        var ok = 0, failed = 0
+        do {
+            let downloadStart = Date()
+            let data = try await sourcePlatform.downloadActivity(record)
+            let downloadSec = Date().timeIntervalSince(downloadStart)
+            // Keep 轨迹解密失败时给用户可见提示（否则只会静默滑向单点兜底）：
+            // KeepAPI 只置位、不记密钥/IV；fallback 链路本身不受影响。
+            if source == .keep && KeepAPI.lastGeoDecryptFailed {
+                await MainActor.run {
+                    self.log("⚠️ Keep 轨迹解密失败，已用备用方式：「\(record.title)」的轨迹可能只有一个点（里程与时长不受影响）", level: .info)
+                }
+            }
+            let savedURL: URL? = await MainActor.run { self.saveLocally(record: record, data: data) }
+            let uploadFileName = normalizedUploadFileName(record: record, data: data, savedURL: savedURL)
+            let uploadStart = Date()
+            for target in targets {
+                if stopped || Task.isCancelled { break }
+                if opts.incremental && !opts.force {
+                    let synced = await MainActor.run { self.isSynced(record: record, target: target) }
+                    if synced { continue }
+                }
+                // Keep 是半自动导入：不调上传接口。真的把 FIT 文件落到本地 Activities 目录
+                //（已是 FIT 就用刚保存的文件；GPX 先转 FIT 再落盘），文件 URL 追加进
+                // keepExportURLs，等用户在 SyncView 分享后去 Keep App 内手动导入。
+                // 没分享前不记成功、不记已同步、不计上传数。
+                if target.isSemiAutoUpload {
+                    if let exportURL = keepExportFileURL(record: record, data: data, savedURL: savedURL) {
+                        await MainActor.run {
+                            self.keepExportURLs.append(exportURL)
+                            self.keepExportSyncKeys[exportURL] = self.syncKey(record: record, target: target)
+                        }
+                        await MainActor.run {
+                            self.log("📲 Keep 半自动导入：已生成 FIT 文件，请分享后在 Keep App 内手动导入「\(record.title)」", level: .info)
+                        }
+                    } else {
+                        failed += 1
+                        await MainActor.run {
+                            self.log("❌ Keep 导出失败：没能生成 FIT 文件「\(record.title)」", level: .fail)
+                        }
+                    }
+                    continue
+                }
+                guard let targetPlatform = platformProvider(target) else {
+                    failed += 1
+                    await MainActor.run { self.log("❌ \(target.displayName) 待接入：「\(record.title)」未上传", level: .fail) }
+                    continue
+                }
+                if await !targetPlatform.isLoggedIn() {
+                    // 目标登录失效先自愈一次（佳明/Keep 不在名单，直接落到请先登录）。
+                    _ = await healLogin(target)
+                }
+                guard await targetPlatform.isLoggedIn() else {
+                    failed += 1
+                    await MainActor.run { self.log("❌ 请先登录\(target.displayName)", level: .fail) }
+                    continue
+                }
+                // delay 分级：佳明/Keep 目标上传前间隔 300ms 防限流，其余目标不加间隔；
+                // 失败重试间隔 1 秒（见下面重试循环）。
+                if Self.isSerialOnly(target) {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                }
+                // 上传前适配（iGP 手动时区 / 行者 GPX 自动补偿 / 佳明伪装，
+                // 见 adaptUploadData）：重试共用同一份已适配的数据。
+                let uploadData = adaptUploadData(data, source: source, target: target,
+                                                 record: record, opts: opts)
+                // 失败重试一次；遇登录失效且自愈成功时再多试一次（不算普通重试）。
+                var uploaded = false
+                var lastError: Error?
+                var attempt = 0
+                var healed = false
+                while attempt < 2 {
+                    attempt += 1
+                    do {
+                        try await targetPlatform.uploadActivity(
+                            data: uploadData, fileName: uploadFileName, activity: record)
+                        uploaded = true
+                        break
+                    } catch {
+                        lastError = error
+                        if !healed, let pe = error as? PlatformError, Self.isAuthError(pe),
+                           await healLogin(target) {
+                            healed = true
+                            attempt -= 1
+                            continue
+                        }
+                        if attempt < 2 {
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        }
+                    }
+                }
+                if uploaded {
+                    ok += 1
+                    await MainActor.run {
+                        self.markSynced(record: record, target: target)
+                        self.log("✅ 已同步到\(target.displayName)：\(record.title)", level: .success)
+                        self.recordUpload(platformRawValue: target.rawValue)
+                    }
+                } else {
+                    failed += 1
+                    await MainActor.run {
+                        self.log("❌ 上传到\(target.displayName)失败：\(record.title)（\(lastError?.localizedDescription ?? "未知错误")）", level: .fail)
+                    }
+                }
+            }
+            // 三段计时：下载 / 上传 / 本条总耗时。
+            let uploadSec = Date().timeIntervalSince(uploadStart)
+            let totalSec = Date().timeIntervalSince(recordStart)
+            await MainActor.run {
+                self.log(String(format: "⏱️ 「%@」下载 %.1fs · 上传 %.1fs · 共 %.1fs",
+                                record.title, downloadSec, uploadSec, totalSec))
+            }
+            return (ok, 0, failed)
+        } catch {
+            await MainActor.run { self.log("❌ 下载失败：\(record.title)（\(error.localizedDescription)）", level: .fail) }
             return (0, 0, 1)
         }
     }

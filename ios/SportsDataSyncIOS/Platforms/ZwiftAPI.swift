@@ -186,6 +186,8 @@ private final class ZwiftEngine {
             let expiresIn = (json["expires_in"] as? NSNumber)?.int64Value ?? 3600
             session.expiresAt = Int64(Date().timeIntervalSince1970) + expiresIn
             saveSession(session)
+            // 9.8.5 手动登录成功写回账号密码，供同步前自愈重登。
+            LoginStore.saveCredentials(username: username, password: password, for: .zwift)
         } catch let e as PlatformError {
             throw e
         } catch {

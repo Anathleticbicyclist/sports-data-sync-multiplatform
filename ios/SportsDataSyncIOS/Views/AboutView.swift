@@ -1,6 +1,6 @@
 // 待真机验证
-// 关于页：版本 9.8.4、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
-// 本次更新（v9.8.4）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
+// 关于页：版本 9.8.5、检查更新、记录中心 / 轨迹合并 / 热力图 / 临时码表 / 实验室入口、
+// 本次更新（v9.8.5）、开发者俱乐部链接、鸣谢、开源免费与赞赏、
 // 体验许可证入口、邮件申请临时体验码卡片。
 // 对应安卓 ui/AboutFragment.kt + fragment_about.xml，文案按安卓原文。
 //
@@ -74,7 +74,7 @@ struct AboutView: View {
                 Text("让运动数据自由流动")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.textSecondary)
-                Text("开发体验版 v9.8.4")
+                Text("开发体验版 v9.8.5")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
@@ -215,7 +215,7 @@ struct AboutView: View {
     private var updateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("📋 本次更新 (v9.8.4)")
+                Text("📋 本次更新 (v9.8.5)")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
@@ -223,9 +223,9 @@ struct AboutView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Color.brandBlue)
             }
-            Text("📦 v9.8.4 修复咕咚下载空文件，室内记录可同步。")
+            Text("📦 v9.8.5 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。")
+            Text("📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。")
             Text("📦 v9.8.3 修复佳明国际账号登录失败。")
-            Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
                                 }
         .font(.system(size: 14))
         .foregroundStyle(Color.textPrimary)
@@ -343,8 +343,9 @@ struct AboutView: View {
             Text("🙏 鸣谢")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.brandBlue)
-            Text("感谢iGPSPORT、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰、佳明、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto为运动用户提供的数据记录与存储服务")
-            Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾")
+            Text("感谢iGPSPORT（含国际区）、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰（中国/国际）、佳明（中国/国际）、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto、Strava、Zwift、MyWhoosh、智骑ThinkRider、CyCity、Intervals.icu、两步路为运动用户提供的数据记录与存储服务")
+            Text("平台说明：Strava仅上传（网页登录）；Zwift、MyWhoosh、咕咚、Zepp仅下载；Keep半自动导入；两步路目前不能正常同步；Suunto内置凭证为空、暂不可用；Polar、Withings只有登录骨架、未接入同步。入口不等于完善，以上如实标注。")
+            Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾、Blue、D、lesoserious、Nyota、peng、PUMA、阿阳、不瘦20斤不改名、不会摇车的Rui.Rui、曹威操、多多、郭冠含、江鹏、眷V恋、老朴、李善青、罗昊、满城风雨、毛毛、骑士、青丝暮成雪、清风过扇、全季以赴、言成、夜壶君、易石、一道杠红领巾、Moy1")
             Text("鸣谢青岛AUV俱乐部")
             Text("如有问题，欢迎加入Outbase俱乐部跟主理人反馈。开发者:多吃两口")
         }
@@ -421,10 +422,10 @@ private struct ChangelogSheet: View {
 var body: some View {
 NavigationStack {
 List {
-Section("本次更新 (v9.8.4)") {
-            Text("📦 v9.8.4 修复咕咚下载空文件，室内记录可同步。")
+Section("本次更新 (v9.8.5)") {
+            Text("📦 v9.8.5 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。")
+            Text("📦 v9.8.4 修复咕咚轨迹下载为空，室内轨迹冲编译。")
             Text("📦 v9.8.3 修复佳明国际账号登录失败。")
-            Text("📦 v9.8.2 修复智骑上传iGPSPORT时间早8小时。")
                         }
 Section("已知待验证") {
 Text("• 各平台登录与上传需真机逐个验证")

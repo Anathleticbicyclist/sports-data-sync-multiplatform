@@ -54,7 +54,7 @@ struct OutbaseAPI: PlatformAPI {
         switch await validateSession(sessionId) {
         case .some(true): return true
         case .some(false):
-            LoginStore.clearToken(for: .outbase)
+            LoginStore.markTokenExpired(for: .outbase)
             return false
         case .none: return true
         }
@@ -115,7 +115,7 @@ struct OutbaseAPI: PlatformAPI {
             throw PlatformError.notLoggedIn
         }
         if await validateSession(sessionId) == false {
-            LoginStore.clearToken(for: .outbase)
+            LoginStore.markTokenExpired(for: .outbase)
             throw PlatformError.authFailed("Outbase 登录态已失效，请到登录页重新登录 Outbase 后再同步")
         }
         let fitGuid = UUID().uuidString

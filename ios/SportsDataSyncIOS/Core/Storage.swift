@@ -89,8 +89,15 @@ public enum LoginStore {
         return !token.isEmpty
     }
 
-    /// 退出登录：清掉这个平台的凭证。
+    /// 清掉这个平台的 token（手动退出与失效清理共用底层动作，口径见下面两个入口）。
     public static func clearToken(for source: DataSource) {
+        KeychainStore.delete(tokenKey(for: source))
+    }
+
+    /// 9.8.5 登录失效清理：只清 token，保留账号密码供同步前自愈重登。
+    /// 与手动退出拆开——手动退出（LoginView/LabLoginView）清 token + 账号密码，
+    /// 失效路径绝不能连账号密码一起清，否则自愈无从重登。
+    public static func markTokenExpired(for source: DataSource) {
         KeychainStore.delete(tokenKey(for: source))
     }
 

@@ -50,8 +50,8 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
 
     /// 当前 access token（登录后由 login 写入钥匙串；App 层也可直接注入已保存的 token）。
     func setToken(_ token: String, refreshToken: String? = nil) {
-        let (_, oldRefresh) = Self.parseBlob(LoginStore.token(for: source) ?? "")
-        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refreshToken ?? oldRefresh), for: source)
+        let (_, oldRefresh, oldUid) = Self.parseBlob(LoginStore.token(for: source) ?? "")
+        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refreshToken ?? oldRefresh, uid: oldUid), for: source)
     }
 
     /// 只看钥匙串里有没有 token，不发网络请求（协议口径）。
@@ -98,15 +98,23 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
         }
         var token = ""
         var refresh = ""
+        var uid = ""
         for item in array where item["token"] != nil {
             token = (item["token"] as? String) ?? ""
             refresh = (item["refresh_token"] as? String) ?? ""
+            // uid 在 data[i].userinfo.uid（也可能是数字）；预导入 capability_list 要用它定位账号。
+            if let userinfo = item["userinfo"] as? [String: Any] {
+                uid = (userinfo["uid"] as? String) ?? (userinfo["uid"] as? NSNumber)?.stringValue ?? ""
+            }
+            if uid.isEmpty {
+                uid = (item["uid"] as? String) ?? (item["uid"] as? NSNumber)?.stringValue ?? ""
+            }
             break
         }
         guard !token.isEmpty else {
             throw PlatformError.parse("迈金登录失败：登录响应无 token")
         }
-        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refresh), for: source)
+        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refresh, uid: uid), for: source)
         LoginStore.saveCredentials(username: username, password: password, for: source)
     }
 
@@ -125,13 +133,17 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
               !token.isEmpty else {
             return nil
         }
-        // 刷新出的新 token 写回钥匙串（refresh_token 不变，继续用旧的）。
-        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refreshToken), for: source)
+        // 刷新出的新 token 写回钥匙串（refresh_token 与 uid 不变，继续用旧的）。
+        let (_, _, oldUid) = Self.parseBlob(LoginStore.token(for: source) ?? "")
+        LoginStore.saveToken(Self.tokenBlob(token: token, refreshToken: refreshToken, uid: oldUid), for: source)
         return token
     }
 
     func fetchActivities(limit: Int, skip: Int) async throws -> [ActivityRecord] {
         let token = try requireToken()
+        // 9.8.5 预导入：新记录先在顽鹿服务端、未落入 OTM 活动列表时 list 看不见，
+        // 拉列表前先调 capability_list 触发服务端导入（安卓 9.6.6 / 顽爪爪同款）。
+        await preImportLatest(token: token)
         var result: [ActivityRecord] = []
         var page = skip / Self.perPage + 1
         var skipLeft = skip % Self.perPage
@@ -172,8 +184,11 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
                 if id.isEmpty { continue }
                 let startTime = (item["start_riding_time"] as? String) ?? ""
                 let startRaw = (item["start_riding_time"] as? NSNumber)?.int64Value ?? 0
+                // start_riding_time 实测是 "yyyy-MM-dd HH:mm:ss" 字符串（旧代码只认数字
+                // 时间戳，startDate 全落 1970）；数字与字符串两种都解析。
                 let startMs = startRaw > 1_000_000_000
-                    ? (startRaw > 1_000_000_000_000 ? startRaw : startRaw * 1000) : 0
+                    ? (startRaw > 1_000_000_000_000 ? startRaw : startRaw * 1000)
+                    : Self.parseStartTimeMs(startTime)
                 var name = (item["name"] as? String) ?? ""
                 if name == "null" { name = "" }
                 let title = name.isEmpty
@@ -304,9 +319,61 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
 
     // MARK: - 内部
 
-    /// token + refresh_token 的钥匙串存法：一个 JSON 串（Garmin 同款做法），只存本机。
-    private static func tokenBlob(token: String, refreshToken: String) -> String {
-        let obj: [String: String] = ["token": token, "refresh_token": refreshToken]
+    // MARK: - 预导入（capability_list）
+
+    /// 同一 token 20 秒内只预导入一次（安卓 MageneCapabilitySync 同口径）。
+    private static var lastCapabilityToken = ""
+    private static var lastCapabilityAt = Date.distantPast
+
+    /// 拉列表前触发服务端把最新记录导入 OTM 列表：POST capability_list {uid}。
+    /// 最多 3 轮，仅当 inserted 满一窗（>=20）才继续下一轮追赶长间隔；
+    /// 异常全部吞掉不阻断列表主流程；无 uid（老版本登录态）跳过，重新登录后生效。
+    private func preImportLatest(token: String) async {
+        let (_, _, uid) = Self.parseBlob(LoginStore.token(for: source) ?? "")
+        guard !uid.isEmpty else { return }
+        if Self.lastCapabilityToken == token,
+           Date().timeIntervalSince(Self.lastCapabilityAt) < 20 { return }
+        Self.lastCapabilityToken = token
+        Self.lastCapabilityAt = Date()
+        for _ in 0..<3 {
+            do {
+                let (data, http) = try await postJSON(
+                    url: URL(string: "\(Self.base)/api/otm/ride_record/capability_list")!,
+                    jsonBody: ["uid": uid], token: token)
+                guard http.statusCode == 200,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      (json["code"] as? Int) == 200,
+                      let sync = (json["data"] as? [String: Any])?["sync"] as? [String: Any] else {
+                    return
+                }
+                let inserted = (sync["inserted"] as? NSNumber)?.intValue ?? 0
+                if inserted < Self.perPage { return }
+            } catch {
+                return
+            }
+        }
+    }
+
+    /// "yyyy-MM-dd HH:mm:ss" / "yyyy-MM-dd'T'HH:mm:ss" / "yyyy-MM-dd" → 毫秒（Asia/Shanghai）。
+    private static func parseStartTimeMs(_ s: String) -> Int64 {
+        let text = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return 0 }
+        for format in ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd"] {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.timeZone = TimeZone(identifier: "Asia/Shanghai")
+            f.dateFormat = format
+            if let date = f.date(from: String(text.prefix(format.count))) {
+                return Int64(date.timeIntervalSince1970 * 1000)
+            }
+        }
+        return 0
+    }
+
+    /// token + refresh_token + uid 的钥匙串存法：一个 JSON 串（Garmin 同款做法），只存本机。
+    /// uid 为 9.8.5 新增字段，旧 blob 没有 uid 时 parseBlob 返回空串，兼容旧登录态。
+    private static func tokenBlob(token: String, refreshToken: String, uid: String = "") -> String {
+        let obj: [String: String] = ["token": token, "refresh_token": refreshToken, "uid": uid]
         if let data = try? JSONSerialization.data(withJSONObject: obj),
            let json = String(data: data, encoding: .utf8) {
             return json
@@ -314,13 +381,15 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
         return token
     }
 
-    /// 解析钥匙串里的 token 串：JSON 串取 token/refresh_token，否则整串就是 token（兼容旧值）。
-    private static func parseBlob(_ stored: String) -> (token: String, refreshToken: String) {
+    /// 解析钥匙串里的 token 串：JSON 串取 token/refresh_token/uid，否则整串就是 token（兼容旧值）。
+    private static func parseBlob(_ stored: String) -> (token: String, refreshToken: String, uid: String) {
         if let data = stored.data(using: .utf8),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            return ((json["token"] as? String) ?? "", (json["refresh_token"] as? String) ?? "")
+            return ((json["token"] as? String) ?? "",
+                    (json["refresh_token"] as? String) ?? "",
+                    (json["uid"] as? String) ?? (json["uid"] as? NSNumber)?.stringValue ?? "")
         }
-        return (stored, "")
+        return (stored, "", "")
     }
 
     /// GPX 转 FIT 后文件名改成 .fit 后缀。
@@ -335,7 +404,7 @@ struct MageneAPI: PlatformAPI, CoordinateConvertible {
         guard let stored = LoginStore.token(for: source), !stored.isEmpty else {
             throw PlatformError.notLoggedIn
         }
-        let (token, _) = Self.parseBlob(stored)
+        let (token, _, _) = Self.parseBlob(stored)
         guard !token.isEmpty else {
             throw PlatformError.notLoggedIn
         }

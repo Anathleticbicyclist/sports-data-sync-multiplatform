@@ -422,6 +422,8 @@ private final class WahooEngine {
         // 先复用已有 token，避免每次重新授权产生新 token
         if let usable = await getUsableTokenOrNull(clientId: clientId, clientSecret: clientSecret) {
             saveTokens(usable)
+            // 9.8.5 手动登录写回账号密码（复用 token 成功也写回，保证是最新密码）。
+            LoginStore.saveCredentials(username: username, password: password, for: .wahoo)
             return
         }
         guard let pair = await samlLogin(email: username, password: password, clientId: clientId, clientSecret: clientSecret) else {
@@ -432,6 +434,7 @@ private final class WahooEngine {
             throw PlatformError.authFailed(detail.map { "Wahoo 登录失败：\($0.prefix(200))" } ?? "Wahoo 登录失败，请检查账号密码后重试")
         }
         saveTokens(pair)
+        LoginStore.saveCredentials(username: username, password: password, for: .wahoo)
     }
 
     /// SAML 登录全流程（WahooOAuth2Service.login）。成功返回 token 对，失败返回 nil。
