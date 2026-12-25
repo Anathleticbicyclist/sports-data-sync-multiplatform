@@ -344,7 +344,7 @@ struct AboutView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.brandBlue)
             Text("感谢iGPSPORT（含国际区）、迈金、黑鸟单车、百锐腾、行者、捷安特、高驰（中国/国际）、佳明（中国/国际）、Wahoo、Outbase、Keep、咕咚、Zepp、Komoot、Suunto、Strava、Zwift、MyWhoosh、智骑ThinkRider、CyCity、Intervals.icu、两步路为运动用户提供的数据记录与存储服务")
-            Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾、Blue、D、lesoserious、Nyota、peng、PUMA、阿阳、不瘦20斤不改名、不会摇车的Rui.Rui、曹威操、多多、郭冠含、江鹏、眷V恋、老朴、李善青、罗昊、满城风雨、毛毛、骑士、青丝暮成雪、清风过扇、全季以赴、言成、夜壶君、易石、一道杠红领巾、Moy1")
+            Text("感谢以下人员(均为骑行爱称)为软件测试提供的帮助：素甲粉、青岛AUV阿哲、清茶、萧、洪斌大哥、鸽子王腰果、rockozhao、胶州一哥大沽河河长赵铁柱、海参、兰兰大王、。、初夏飞雪bab、心急吃不了热豆付、青山依旧张指导、阿泽阿、泽、无名氏、我有一个朋友、N1d、ongoing33、七诗君、赵烨龙、狂踹瘸子那条好腿👊、小果冻儿、今晚打老虎、仗义多、凤倾、Blue、D、lesoserious、Nyota、peng、PUMA、阿阳、不瘦20斤不改名、不会摇车的Rui.Rui、曹威操、多多、郭冠含、江鹏、眷V恋、老朴、李善青、罗昊、满城风雨、毛毛、骑士、青丝暮成雪、清风过扇、全季以赴、言成、夜壶君、易石、一道杠红领巾、Moy1、羡阳")
             Text("鸣谢青岛AUV俱乐部")
             Text("如有问题，欢迎加入Outbase俱乐部跟主理人反馈。开发者:多吃两口")
         }
