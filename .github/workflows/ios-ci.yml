@@ -103,10 +103,10 @@ jobs:
           path: ios/build/*.ipa
 
       - name: 挂到 v9.8.4 Release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v9.8.4
+          tag_name: v9.8.5
           files: ios/build/*.ipa
           append_body: true
-          body: 'iOS版 v9.8.4：修复咕咚下载空文件，室内记录可同步；未签名 IPA，需自签安装。若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。'
+          body: 'iOS版 v9.8.5：修复迈金拉不到最新记录（拉列表前预导入）、记录时间解析；未签名 IPA，需自签安装。若github无法下载软件可关注抖音【多吃两口】从主页抖音群获取。'
