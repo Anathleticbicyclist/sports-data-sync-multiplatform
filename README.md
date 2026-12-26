@@ -9,7 +9,7 @@
 [![Android](https://img.shields.io/badge/Platform-Android-green)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-MIT%20%2B%20NO%20CLAUDE-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v9.8.5-brightgreen)]()
+[![Version](https://img.shields.io/badge/Version-v9.8.6-brightgreen)]()
 [![Dev](https://img.shields.io/badge/Type-开发体验版-orange)]()
 
 一款 Android 运动数据迁移工具，支持在 **iGPSPORT（国内/国际）/ 行者 / 迈金 / 黑鸟单车 / 百锐腾 / 捷安特 / Outbase / Intervals.icu / 佳明（国际/中国）/ 高驰（中国/国际）/ Wahoo / Strava / MyWhoosh / Zwift / Keep / 咕咚 / Zepp / Komoot / 智骑 ThinkRider / CyCity / Suunto / 两步路 / Fitbit / Polar / Withings / TrainingPeaks** 等 25+ 家平台之间同步运动记录（FIT/GPX），支持国内区与国际区互传。能力边界如实标注：百锐腾支持下载（FIT/GPX）、上传开发中；捷安特、Outbase 仅支持上传；MyWhoosh、Zwift、咕咚、Zepp 仅作下载来源；Keep 下载 + 半自动导入；Strava 仅作上传目标（网页版上传，需网页登录），代码内有下载分支但需自备 Strava API 客户端凭证、App 未内置；Suunto 的 OAuth2 代码已接入但内置客户端凭证为空，需自备凭证后才可用；两步路登录可校验，记录仅读本地缓存、上传未实现，暂不能正常同步；Fitbit 仅拉取活动列表、无文件下载；Polar、Withings、TrainingPeaks 为实验室骨架，暂不可用；本地文件夹为手机本机存储目标，非平台。
@@ -28,13 +28,13 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 |------|------|
 | 应用名称 | 鸡翅幸哲迈进OB(开发体验版) |
 | 包名 | `com.jichi.ob.dev` |
-| 当前版本 | v9.8.5 |
+| 当前版本 | v9.8.6 |
 | 最低系统 | Android 8.0 (API 26) |
 | 目标系统 | Android 16 (API 36) |
 | 开发语言 | Kotlin |
 | 稳定版下载 | [点击下载稳定版](https://github.com/Anathleticbicyclist/sync-igpsport-magene-onelap-xingzhe-data-to-outbase)（日常使用建议稳定版，更加稳定） |
-| 体验版下载 | [v9.8.5 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.5/jichi-ob-dev-9.8.5.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
-| iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.4 未签名 IPA，需自签安装，见下方说明） |
+| 体验版下载 | [v9.8.6 APK](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.6/jichi-ob-dev-9.8.6.apk)（APK 仅作为 Release 资产，代码仓内不含安装包） |
+| iOS 版 | [SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.6/SportsDataSyncIOS-unsigned.ipa)（iOS 9.8.6 未签名 IPA，需自签安装，见下方说明） |
 | 用户手册 | [v9.8.4 完整使用手册 (PDF)](docs/manual-v9.8.4.pdf) |
 | 联系我们 | [加入Outbase俱乐部](https://outbase.cn/zeusfit/zeusfit-mk/sharePage.html?_bid=1005477&type=club&clubId=MTAxMjgz&timestamp=1787569599904&sign=b4604ad9041551e64ce90ea385a0029f)（反馈问题、测试新功能、与主理人交流） |
 
@@ -42,10 +42,10 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 
 ### 🍎 iOS 版说明（未签名 IPA）
 
-- 版本：iOS 9.8.4，界面对标安卓四页（登录 / 设置 / 同步 / 关于），全屏显示。
+- 版本：iOS 9.8.6，界面对标安卓四页（登录 / 设置 / 同步 / 关于），全屏显示。
 - 功能与界面对齐安卓版，支持二十+平台运动数据互传，新增智骑 ThinkRider 训练记录拉取与 ICU 课表推送智骑&迈金（顽鹿），关于页含体验码邮件申请入口。体验功能可能有 Bug，欢迎邮件反馈。
 - 安装方式：IPA 未签名，需用 AltStore 或 Sideloadly 自签安装到 iPhone；免费 Apple ID 签名证书 7 天过期，到期后需重新自签。
-- 下载：[SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.4/SportsDataSyncIOS-unsigned.ipa)，与 Android APK 同在 v9.8.4 Release 资产中。
+- 下载：[SportsDataSyncIOS-unsigned.ipa](https://github.com/Anathleticbicyclist/sports-data-sync-multiplatform/releases/download/v9.8.6/SportsDataSyncIOS-unsigned.ipa)，与 Android APK 同在 v9.8.6 Release 资产中。
 
 > 🧩 源码说明（重要）：`smali_source/` 是 v9.7.4 时期的出包源历史快照（仅作结构参考，**勿据此回编 9.8.1**；其 `res/layout/fragment_about.xml` 已按 9.8.1 补齐关于页两卡，但 smali 指令仍是 9.7.4 快照；见 [smali_source/README.md](smali_source/README.md) 防呆说明，9.8.1 出包源以 Release 全量源码包为准）；`app/src/main/java/` 是 9.7.0 APK 的 Java/Kotlin 反编译参考树，文件已补齐（118 个，含合并、新建任务、体验码、热力图、临时码表），但**不能直接 gradle 编译**——它是反编译产物，且模型层仍是 9.6.8 版本。详见 [源码说明.md](源码说明.md)。
 
@@ -72,7 +72,7 @@ An Android workout-data migration tool that syncs workout records (FIT/GPX) acro
 | 登录 | 顶部品牌横幅；一键登录检测（检测按钮 + 自动检查登录态开关）；Outbase 独立专区；已登录平台(8)以卡片展示条数与上/下传统计，可重新登录；底部四 Tab |
 | 数据同步设置 | 数据来源（单选）、同步目标（可多选，Keep 标注半自动导入）；提示已隐藏的来源/目标数量；同步数量与跳过条数滑块；迈金坐标 GCJ-02→WGS-84 三开关（七牛云建议关、fit_content 建议开、文件夹本地转换） |
 | 同步 | 同步任务卡片（多来源×多目标，可运行、增量自动）、新建任务；统计卡片（上传/跳过/失败）；后台自动同步（检测间隔 15 分钟，WorkManager 跨开机恢复）；开始同步，停止/测试/复制/清记忆；运行日志（前台显示最近 3 条，可看完整日志、暂停滚动、清空） |
-| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.8.5)；开源免费与赞赏支持 |
+| 关于 | 版本信息与检查更新；记录中心、轨迹合并&透明贴纸、热力图、临时码表、实验室入口；本次更新(v9.8.6)；开源免费与赞赏支持 |
 
 > **v7.7.7 起全面 UI 重塑**：扁平化、清新、前卫的设计风格（参考现代移动端设计语言），主色统一为天蓝 `#2B8CFF`，四个页面风格继承统一；平台品牌色小圆点是设计亮点（设置页选中时圆点点亮为对应品牌色）。
 
@@ -447,7 +447,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 再往后，需求又往前走了一步。有人想把 iGPSPORT 的记录同步到迈金，也有人正好相反，想从迈金同步回 iGPSPORT。既然单向的路已经走通，何不让平台之间彼此相通？于是有了开发体验版「鸡翅幸哲迈进OB」，开始做多平台互传。
 
-互传听起来只是多走几个方向，真正做起来，工作量却远比单向同步大得多。每个平台都要单独适配；同一份 FIT 文件，到了不同平台手里，解析的规矩并不一样，时间怎么算、数据怎么接收、哪些字段认、哪些不认，都可能冒出新的问题。常常是这边刚传通，那边又对不上；一个问题改好，另一个平台、另一个账号又出现新的情况。从 6.x 一路迭代到今天的 9.8.5，这个软件就是这样在一次次反馈、一次次修改里慢慢长大的。
+互传听起来只是多走几个方向，真正做起来，工作量却远比单向同步大得多。每个平台都要单独适配；同一份 FIT 文件，到了不同平台手里，解析的规矩并不一样，时间怎么算、数据怎么接收、哪些字段认、哪些不认，都可能冒出新的问题。常常是这边刚传通，那边又对不上；一个问题改好，另一个平台、另一个账号又出现新的情况。从 6.x 一路迭代到今天的 9.8.6，这个软件就是这样在一次次反馈、一次次修改里慢慢长大的。
 
 说实话，我自己的需求，在 6.x 的时候其实就已经满足了。后来接进来的许多平台，我平时甚至用不上。支撑我继续往下做的，是看到越来越多的人真的在用它：记录不再被困在某一个平台里，想汇到 Outbase 可以汇，想在二十多个平台之间互传、单向同步也有路可走。运动数据能够自然流动，这件事本身，就值得开心。
 
@@ -508,6 +508,14 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 ---
 
 ## 📋 更新日志
+
+### v9.8.6
+
+- 修复 Strava 重复记录判失败反复重试触发限流：重复判跳过并写同步标记，限流自动退避（15→30→60 分钟）；黑鸟重复同样判跳过。
+- 修复本地文件夹授权只存读、重启后失效：改为读写一起存，老用户升级后请重新选择一次本地文件夹。
+- 鸣谢新增羡阳，共 56 人。
+
+iOS 版 v9.8.6 同步修复 Strava/黑鸟重复判跳过与限流退避，未签名 IPA 挂同一 Release。
 
 ### v9.8.5
 - 修复佳明、咕咚等登录失效不自动重登与手动登录密码未更新，同步前自动恢复登录；上传记录并行提速并加分段计时。
